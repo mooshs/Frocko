@@ -39,11 +39,29 @@ select{font:inherit;color:inherit;background:#353c4c;border:1px solid #6c7885;bo
 .privacyrow a{display:inline-block;margin-top:12px}
 @media(max-width:620px){.stats{grid-template-columns:1fr}}
 </style>
-<main><header><h1>Frocko Settings</h1><a href="#privacy">Privacy</a><a href="/scientist">Scientist Sounds &#8599;</a></header>
+<main><header><h1>Frocko Settings</h1><a href="#layout">Layout</a><a href="#about">About</a><a href="#privacy">Privacy</a><a href="/scientist">Scientist Sounds &#8599;</a></header>
 <div id="pond">POND_SCENE<div class="caption"><strong id="pet"></strong><p id="message" aria-live="polite"></p></div>
 <div class="row"><label>Name <input type="text" id="name" maxlength="24"></label><button id="feed">Feed a fly</button><button id="jump">Jump</button><small id="flies"></small></div></div>
 <h2>Browser theme</h2><div id="themes"></div>
 <div class="row"><label><input type="checkbox" id="compact"> Compact toolbar</label><label><input type="checkbox" id="motion"> Animate Moonlit Pond</label></div>
+<section id="layout">
+<h2>Make your own theme</h2>
+<div class="row"><label><input type="checkbox" id="custom"> Use custom colors</label>
+<label>Toolbar <input id="panelColor" type="color"></label><label>Accent <input id="accentColor" type="color"></label></div>
+<div id="preview" style="padding:16px;border-radius:14px;margin:14px 0"><b style="border-top:3px solid var(--edge);padding:6px">Frocko</b>　＋<div style="margin-top:14px">←　→　↻　　Search or enter address</div></div>
+<p>Text and low-contrast accents switch to black or white for readability. Selecting a preset turns off custom colors.</p>
+<h2>Tabs and toolbar</h2><div class="row">
+<label><input type="checkbox" id="vertical"> Vertical tabs · expand on hover</label>
+<label><input type="checkbox" id="rightMenu"> Menu on the right</label></div>
+<p>Right-click a blank area of the toolbar and choose Customize Toolbar to drag buttons into place. Use the sidebar button to collapse or expand vertical tabs.</p>
+<h2>New tab</h2><div class="row">
+<label><input type="checkbox" id="shortcuts"> Frequent sites and pinned shortcuts</label>
+<label><input type="checkbox" id="clock"> Clock</label>
+<label><input type="checkbox" id="marks"> Recent bookmarks</label></div>
+<p>Shortcuts can reveal frequently visited sites. Recent bookmarks appear when available.</p>
+<h2>Moonlit Pond</h2><div class="row"><label>Weather <select id="weather"><option>Clear</option><option>Rain</option><option>Snow</option></select></label>
+<label>Light <select id="light"><option>Moonlight</option><option>Daylight</option><option>Sunset</option><option>Local time at startup</option></select></label></div>
+<p>Simulated weather uses no location data. Reset your personal wallpaper to see the pond.</p></section>
 <h2>Playback</h2>
 <label><input type="checkbox" id="autoplay"> Allow YouTube videos to play automatically with sound</label>
 <p>Applies after restart. Other websites keep their usual autoplay settings.</p>
@@ -65,7 +83,10 @@ select{font:inherit;color:inherit;background:#353c4c;border:1px solid #6c7885;bo
 <div class="privacyrow"><b>Cookie banner choices</b><p>Consent-O-Matic can decline optional cookies on supported sites. Review its permissions and choose your consent preferences after installation.</p>
 <a href="https://addons.mozilla.org/firefox/addon/consent-o-matic/" target="_blank" rel="noreferrer">Get Consent-O-Matic ↗</a></div>
 <div class="privacyrow"><b>Firefox engine · ENGINE_VERSION</b><p>Update download notifications are enabled. Use the Frocko menu → Help → About Firefox to check for engine updates. This version number does not confirm the latest security fixes are installed.</p></div>
-</section><footer><span role="status" id="status">Restart Frocko after saving to apply changes.</span><button id="save">Save settings</button></footer></main>
+</section><section id="about"><h2>About Frocko</h2><div class="privacyrow"><b>Frocko 0.10.0 · Customization Update</b>
+<p>Built on Mozilla Firefox ENGINE_VERSION. Frocko uses a separate profile and launcher.</p>
+<p>To check the engine, open Help → About Firefox. For Frocko installers, use Verify Frocko update in Start with the matching .sig file. Verification is manual.</p>
+<a href="#layout">Customize Frocko ↑</a></div></section><footer><span role="status" id="status">Restart Frocko after saving to apply changes.</span><button id="save">Save settings</button></footer></main>
 <script nonce="NONCE">
 const $=id=>document.getElementById(id), palettes=PALETTES, initial=CURRENT_STATE;
 $('autoplay').checked=initial[5]==='1';
@@ -101,14 +122,31 @@ palettes.forEach(([name,base,panel,field,hover,text,accent,r],i)=>{
  const b=document.createElement('button');b.innerHTML='<span class="sample"><span class="tab"></span><span class="bar">&#8592; &#8635;<span class="field">Frocko</span></span></span>';
  b.append(name);b.style.cssText='--base:#'+base+';--panel:#'+panel+';--field:#'+field+';--selected:#'+hover+';--text:#'+text+';--accent:#'+accent+';--radius:'+r+'px';
  b.setAttribute('aria-pressed',String(i===selected));
- b.onclick=()=>{selected=i;[...$('themes').children].forEach((el,j)=>el.setAttribute('aria-pressed',String(i===j)));};
+ b.onclick=()=>{selected=i;$('custom').checked=false;paint();[...$('themes').children].forEach((el,j)=>el.setAttribute('aria-pressed',String(i===j)));};
  $('themes').append(b);
 });
+const layoutIds=['vertical','shortcuts','clock','marks','rightMenu','custom'],o=initial[7];
+layoutIds.forEach((id,i)=>$(id).checked=o[i]==='1');
+$('weather').selectedIndex=+o[6];$('light').selectedIndex=+o[7];
+$('panelColor').value='#'+o.slice(8,14);$('accentColor').value='#'+o.slice(14);
+function layoutValues(){
+ return layoutIds.map(id=>+$(id).checked).join('')+$('weather').selectedIndex+$('light').selectedIndex+$('panelColor').value.slice(1)+$('accentColor').value.slice(1);
+}
+function paint(){
+ const theme=palettes[selected],custom=$('custom').checked,bg=custom?$('panelColor').value:'#'+theme[2];
+ const lightValue=color=>color.slice(1).match(/../g).reduce((v,x,i)=>{const c=parseInt(x,16)/255;return v+[.2126,.7152,.0722][i]*(c<=.04045?c/12.92:((c+.055)/1.055)**2.4)},0);
+ const lum=lightValue(bg)+.05,ratio=lum/(lightValue($('accentColor').value)+.05);
+ const style=$('preview').style;style.background=bg;style.color=custom?(lum>Math.sqrt(1.05*.05)?'black':'white'):'#'+theme[5];
+ style.setProperty('--edge',custom?(Math.max(ratio,1/ratio)<4.5?style.color:$('accentColor').value):'#'+theme[6]);
+}
+$('custom').onchange=paint;
+for(const id of ['panelColor','accentColor'])$(id).oninput=()=>{$('custom').checked=true;paint()};
+paint();
 $('save').onclick=async()=>{
  const name=$('name').value.trim()||'Frocko';
  if(name.includes('|')){$('status').textContent='Remove the vertical bar from the name.';return}
  try{
- const response=await fetch('/settings',{method:'POST',headers:{'X-Froggo':'NONCE'},body:encodeURIComponent([selected,+$('compact').checked,+$('motion').checked,name,flies,+$('autoplay').checked,privacyValues()].join('|'))});
+ const response=await fetch('/settings',{method:'POST',headers:{'X-Froggo':'NONCE'},body:encodeURIComponent([selected,+$('compact').checked,+$('motion').checked,name,flies,+$('autoplay').checked,privacyValues(),layoutValues()].join('|'))});
  if(!response.ok)throw Error();
  $('status').textContent='Saved. Restart Frocko to apply your changes.';
  }catch{$('status').textContent='Save failed. Reopen Frocko Settings and try again.'}

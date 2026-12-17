@@ -55,6 +55,32 @@ class TestAppearance {
             }
         }
         if(Privacy.Counts(profile)!="[1,0,0,0,0,0,5]")throw new Exception("Daily totals");
+        string option="11111113213431acf095";
+        if(!Appearance.Save("0|1|1|Frocko|0|1|11100|"+option) ||
+            Appearance.Save("0|1|1|Frocko|0|1|11100|"+option+";") ||
+            !Appearance.Save("0|1|1|Frocko|0") || !Appearance.Page("abc").Contains(option))throw new Exception("Layout migration");
+        File.WriteAllText(Path.Combine(profile,"user.js"),"");
+        File.Copy(Path.Combine(path,"chrome","userChrome.css"),Path.Combine(profile,"chrome","userChrome.css"),true);
+        Appearance.Apply(profile);
+        string layout=File.ReadAllText(Path.Combine(profile,"user.js"));
+        foreach(string pref in new[]{"sidebar.verticalTabs","feeds.topsites","widgets.clocks.enabled","section.highlights.includeBookmarks"})
+            if(!layout.Contains(pref+"\", true"))throw new Exception(pref);
+        if(!File.ReadAllText(Path.Combine(profile,"chrome","userChrome.css")).Contains("order: 10"))throw new Exception("Menu");
+        foreach(var color in new[]{"ffffff","000000","777777","757575","aaaaaa"}){
+            var palette=Customize.Palette("11111113"+color+color);
+            Check(palette[5],color);Check(palette[6],color);
+        }
+        if(Customize.Scene('0','3',1)!="" || !Customize.Scene('1','3',12).Contains("92dfed") ||
+            !Customize.Scene('2','3',18).Contains("<circle"))throw new Exception("Pond");
+        string sample=Path.Combine(profile,"scream01.wav");
+        File.WriteAllBytes(sample,Convert.FromBase64String("UklGRiYAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQIAAACAgA=="));
+        SoundPack.Import(profile,new[]{sample});
+        string pack=SoundPack.Active(profile);
+        if(!File.Exists(Path.Combine(pack,"scream01.wav")))throw new Exception("Import");
+        File.WriteAllText(sample,"bad");
+        try{SoundPack.Import(profile,new[]{sample});throw new Exception("Accepted invalid WAV");}catch(InvalidDataException){}
+        if(SoundPack.Active(profile)!=pack)throw new Exception("Lost pack");
+        Console.WriteLine("Layout migration, widgets, custom contrast, pond and sound pack tests passed");
         Console.WriteLine("48 privacy combinations, migration, invalid input and seven-day totals passed");
         Console.WriteLine("Contrast checks and autoplay migration, off, invalid, on passed");
         Console.WriteLine("Nine unique themes, invalid inputs and name persistence passed");

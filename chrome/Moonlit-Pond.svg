@@ -1,6 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 960" preserveAspectRatio="xMidYMid slice">
 <style>
 @media (prefers-reduced-motion: no-preference) {
+  .fall { animation:fall var(--fall,5s) linear infinite; }
+  @keyframes fall { to {transform:translate(-30px,110px);opacity:0} }
   .eyes { transform-box:fill-box; transform-origin:center; animation:blink 19s linear infinite; }
   .firefly { animation:drift var(--flight) ease-in-out var(--offset) infinite; }
   .light { animation:breathe var(--pulse) ease-in-out var(--offset) infinite; }

@@ -1,0 +1,65 @@
+using System;
+using System.Text;
+using System.IO;
+using System.Text.RegularExpressions;
+
+static class Customize {
+    // Vertical tabs, shortcuts, clock, bookmarks, right menu, custom colors, weather, light, panel and accent.
+    internal const string Default="000000002b2a339ce582";
+    internal static bool Valid(string s){return Regex.IsMatch(s,@"\A[01]{6}[0-2][0-3][a-f0-9]{12}\z");}
+    static double Light(string panel){
+        double l=0;
+        for(int i=0;i<3;i++){
+            double c=Convert.ToInt32(panel.Substring(2*i,2),16)/255.0;
+            l+=new[]{0.2126,0.7152,0.0722}[i]*(c<=.04045?c/12.92:Math.Pow((c+.055)/1.055,2.4));
+        }
+        return l+.05;
+    }
+    internal static string[] Palette(string o){
+        string panel=o.Substring(8,6),accent=o.Substring(14);
+        double l=Light(panel),ratio=l/Light(accent);
+        string text=l>Math.Sqrt(1.05*.05)?"000000":"ffffff";
+        if(Math.Max(ratio,1/ratio)<4.5)accent=text;
+        return new[]{"Custom",panel,panel,panel,panel,text,accent,"9"};
+    }
+    static string Pref(string key,bool enabled){
+        return "\nuser_pref(\""+key+"\", "+(enabled?"true":"false")+");";
+    }
+    internal static string Layout(string o){
+        const string at="browser.newtabpage.activity-stream.";
+        var prefs=Pref("sidebar.verticalTabs",o[0]=='1');
+        if(o[0]=='1')prefs+=Pref("sidebar.revamp",true)+"\nuser_pref(\"sidebar.visibility\", \"expand-on-hover\");";
+        prefs+=Pref(at+"feeds.topsites",o[1]=='1')+Pref(at+"feeds.section.highlights",o[3]=='1');
+        if(o[3]=='1')prefs+=Pref(at+"section.highlights.includeBookmarks",true)+Pref(at+"section.highlights.includeVisited",false)+Pref(at+"section.highlights.includeDownloads",false);
+        prefs+=Pref(at+"widgets.clocks.enabled",o[2]=='1');
+        if(o[2]=='1')prefs+=Pref(at+"widgets.system.enabled",true)+Pref(at+"widgets.enabled",true)+Pref(at+"widgets.system.clocks.enabled",true);
+        return prefs+"\n";
+    }
+    internal static void Wallpaper(string dir,string profile,string o,bool motion){
+        var path=Path.Combine(profile,"chrome","userContent.css");
+        var content=File.ReadAllText(path);
+        var svg=File.ReadAllText(Path.Combine(dir,"chrome","Moonlit-Pond.svg")).Replace("\r\n","\n");
+        int start=svg.IndexOf("<style>"),end=svg.IndexOf("</style>");
+        if(!motion && start>=0 && end>start)svg=svg.Remove(start,end+8-start);
+        svg=svg.Replace("</svg>",Scene(o[6],o[7],DateTime.Now.Hour)+"</svg>");
+        const string marker="background-image: url(\"data:image/svg+xml;base64,";
+        int pos=content.IndexOf(marker);
+        if(pos<0)return;
+        pos+=marker.Length;
+        File.WriteAllText(path,content.Substring(0,pos)+Convert.ToBase64String(Encoding.UTF8.GetBytes(svg))+content.Substring(content.IndexOf('"',pos)));
+    }
+    internal static string Scene(char weather,char light,int hour){
+        if(light=='3')light=hour>=7 && hour<17?'1':hour>=5 && hour<20?'2':'0';
+        var scene=new StringBuilder();
+        if(light!='0')scene.Append("<rect width='1600' height='960' fill='"+(light=='1'?"#92dfed":"#ff955a")+"' opacity='.24'/>");
+        if(weather=='0')return scene.ToString();
+        bool rain=weather=='1';
+        var rnd=new Random(27);
+        scene.Append("<g class='fall' style='--fall:"+(rain?"0.8s":"5s")+"' fill='#e1f7ff' opacity='.56'>");
+        for(int i=0;i<220;i++){
+            int x=rnd.Next(1650),y=rnd.Next(-120,960);
+            scene.Append(rain?"<path stroke='#b4def9' d='M"+x+" "+y+"l-5 17'/>":"<circle cx='"+x+"' cy='"+y+"' r='"+rnd.Next(1,5)+"'/>");
+        }
+        return scene.Append("</g>").ToString();
+    }
+}

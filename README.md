@@ -1,8 +1,23 @@
-# Frocko 0.9.0 | Windows x64
+# Frocko 0.10.0 | Windows x64
 
-Formerly Froggo Gecko. The project folder name is retained for existing profile paths.
+Frocko began as Froggo Gecko, a Windows browser project built around a separate copy of **Mozilla Firefox**. The Frocko project customizes that copy with its own launcher, profile, policies, themes and local tools. The Firefox engine comes from Mozilla. This repository contains the Frocko customization layer and has no fork of the Mozilla engine source tree. The original project folder name preserves profile paths.
+
+**Credits**
+
+**mooshs** created Frocko, directed its design and tested it on Windows. **ChatGPT (OpenAI Codex)** contributed implementation, debugging, automated tests and documentation. Thanks to Mozilla and the Firefox contributors for the browser underneath, and to the independent extension developers. Frocko is an independent project.
 
 Double-click **Frocko.exe**. Keep the executable, frog.ico, assets, configuration and private runtime together. The executable is unsigned. Keep SmartScreen enabled.
+
+## 0.10.0 - Customization
+
+Open **Frocko Settings → Layout** from the bookmarks toolbar. Save changes and restart through Frocko.exe. Older appearance settings migrate automatically.
+
+- Choose vertical tabs with a collapsible sidebar that expands on hover. Move the Frocko menu to either side. Right-click a blank area on the toolbar and select **Customize Toolbar** to drag native buttons into place.
+- Choose toolbar and accent colors with a live preview. Text and faint accents automatically adjust for contrast. Picking a preset restores its full palette.
+- Add shortcuts, world clocks and recent bookmarks to new tabs. Shortcuts may include frequently visited sites. Recent Activity is configured to show bookmarks only.
+- Set Moonlit Pond to clear skies, rain or snow. Choose moonlight, daylight, sunset or automatic light based on local time at launch. This uses no location or weather service. Your own wallpaper takes precedence.
+- From **Scientist Sounds**, import a selection of WAVs. Each import creates a separate local pack. Switch back with **Use original pack** and restart. Use scream01.wav through scream25.wav for randomized tab-close sounds. Other names appear on the soundboard. Matching filenames such as hello.wav also supply browser reactions.
+- Find **About Frocko** in Settings for version and update instructions. Standard window titles now use Frocko. Firefox remains visible in Mozilla notices, process names, some dialogs and the engine updater.
 
 ## 0.9.0 - Distribution
 
@@ -16,7 +31,7 @@ For manual verification put the original setup filename and matching .exe.sig to
 
 Use Windows x64 with .NET Framework 4.8, PowerShell 7 and a project Python environment with PySide6. Run python make_icon.py if frog.ico is missing, then Build Frocko.bat. Supply a separately prepared private engine matching engine.sha256 under runtime/engine-162.0.1 including its .ready marker. Run python test_frocko.py.
 
-Run python build_setup.py with the path to NSIS 3.13 makensis.exe. It expects a fresh sibling review-0.9.0/final output directory. Test-Setup.ps1 runs the isolated lab build with redirected shortcuts and no registry writes. Run it only on your own build. Sign-Frocko.ps1 requires the original developer account and external private key. Run python test_distribution.py after signing. Never commit installers, profiles, clips or key material other than the public XML.
+Run python build_setup.py with the path to NSIS 3.13 makensis.exe. It expects a fresh sibling review-0.10.0/final output directory. Test-Setup.ps1 runs the isolated lab build with redirected shortcuts and no registry writes. Run it only on your own build. Sign-Frocko.ps1 requires the original developer account and external private key. Run python test_distribution.py after signing. Never commit installers, profiles, clips or key material other than the public XML.
 
 ## 0.8.0 - Privacy
 

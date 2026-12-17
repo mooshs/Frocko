@@ -26,5 +26,5 @@ with tempfile.TemporaryDirectory(dir=preview) as tmp:
     exe = lab/'TestAppearance.exe'
     env = dict(os.environ, TMP=tmp, TEMP=tmp)
     subprocess.run([compiler,'/nologo','/out:'+str(exe),'/r:System.Web.Extensions.dll',
-                    'Appearance.cs','Privacy.cs','TestAppearance.cs'],env=env,cwd=root,check=True)
+                    'Appearance.cs','Customize.cs','SoundPack.cs','Privacy.cs','TestAppearance.cs'],env=env,cwd=root,check=True)
     subprocess.run([exe], cwd=lab, env=env, check=True)

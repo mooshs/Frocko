@@ -9,7 +9,7 @@ using System.Web.Script.Serialization;
 using System.Reflection;
 [assembly:AssemblyTitle("Frocko")]
 [assembly:AssemblyProduct("Frocko")]
-[assembly:AssemblyVersion("0.9.0.0")]
+[assembly:AssemblyVersion("0.10.0.0")]
 
 static class Frocko {
     const string AppId="Frocko.Browser.Desktop";
@@ -57,7 +57,20 @@ static class Frocko {
         Value v=new Value{type=31,data=Marshal.StringToCoTaskMemUni(s)};
         try{store.SetValue(ref key,ref v);}finally{PropVariantClear(ref v);}
     }
+    [DllImport("user32.dll",CharSet=CharSet.Unicode)]
+    static extern int GetWindowText(IntPtr h,System.Text.StringBuilder text,int count);
+    [DllImport("user32.dll",CharSet=CharSet.Unicode)]
+    static extern IntPtr SendMessageTimeout(IntPtr h,uint msg,IntPtr w,string text,uint flags,uint timeout,out IntPtr result);
     internal static void Brand(IntPtr h){
+        var caption=new System.Text.StringBuilder(2048);
+        int length=GetWindowText(h,caption,caption.Capacity);
+        string title=caption.ToString();
+        const string suffix=" — Mozilla Firefox";
+        if(length<2047 && (title=="Mozilla Firefox" || title.EndsWith(suffix,StringComparison.Ordinal))){
+            IntPtr ignored;
+            string branded=title=="Mozilla Firefox"?"Frocko":title.Substring(0,title.Length-suffix.Length)+" — Frocko";
+            SendMessageTimeout(h,12,IntPtr.Zero,branded,2,100,out ignored);
+        }
         DateTime last;
         if(applied.TryGetValue(h,out last) && (DateTime.UtcNow-last).TotalSeconds<3)return;
         applied[h]=DateTime.UtcNow;
@@ -137,7 +150,7 @@ static class Frocko {
         var autoplay=new Dictionary<string,string[]>();
         autoplay[Appearance.YoutubeAutoplay?"Allow":"Block"]=youtube;
         cfg["policies"]["Permissions"]=new{Autoplay=autoplay};
-        cfg["policies"]["Bookmarks"]=new[]{new{Title="Frocko Settings",Placement="toolbar",URL="CONFIG_URL"}};
+        cfg["policies"]["Bookmarks"]=new[]{new{Title="Frocko Settings",Placement="toolbar",URL="CONFIG_URL"},new{Title="About Frocko",Placement="menu",URL="CONFIG_URL#about"}};
         string policy=Path.Combine(dist,"policies.json");Local(policy);
         File.WriteAllText(policy,json.Serialize(cfg));
         return binary;

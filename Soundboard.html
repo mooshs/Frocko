@@ -24,6 +24,9 @@ p,#status,#count{color:#bbc1cf;font-size:14px}#status{margin-left:auto}#status.e
 <label>Volume <output id="vol"></output><input id="volume" type="range"></label>
 <label>Frequency <output id="freq"></output><input id="frequency" type="range"></label></div>
 <p id="hint"></p></section>
+<section><h2>Sound packs</h2>
+<p>Select up to 150 WAVs (8 MiB each, 100 MiB total). Use letters, numbers, hyphens or underscores. Name tab-close clips scream01.wav through scream25.wav. Restart after switching packs.</p>
+<div class="row"><button id="importPack">Import WAVs</button><button id="originalPack">Use original pack</button></div></section>
 <div class="row" id="library"><h2>Soundboard <span id="count"></span></h2><input type="search" id="search" placeholder="Search clips" aria-label="Search clips"></div>
 <div class="row"><button data-filter="all" aria-pressed="true">All</button><button data-filter="voice" aria-pressed="false">Voice lines</button><button data-filter="scream" aria-pressed="false">Screams</button></div>
 <div id="grid"></div></main>
@@ -35,7 +38,7 @@ function send(action,message){
   const r=await fetch(location.href,{method:'POST',body:action,headers:{'X-Froggo':'NONCE'}});
   if(!r.ok)throw Error();
   $('status').className='';$('status').textContent=message;
- }).catch(()=>{$('status').className='error';$('status').textContent='Reopen Scientist Sounds from the bookmarks bar.'});
+ }).catch(()=>{$('status').className='error';$('status').textContent=action==='import'?'Import cancelled or failed.':'Reopen Scientist Sounds from Frocko Settings.'});
 }
 function display(){
  $('vol').textContent=$('volume').value+'%';$('freq').textContent=$('frequency').value+'%';
@@ -61,5 +64,7 @@ for(const b of document.querySelectorAll('[data-filter]'))b.onclick=()=>{
 };
 $('search').oninput=draw;$('random').onclick=()=>send('random','Random scream');
 $('stop').onclick=()=>{document.querySelector('.active')?.classList.remove('active');send('stop','Sounds stopped')};
+$('importPack').onclick=()=>send('import','Imported. Restart Frocko to switch packs.');
+$('originalPack').onclick=()=>send('original','Restart Frocko to use the original pack.');
 display();draw();
 </script></html>

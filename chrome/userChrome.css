@@ -1,4 +1,4 @@
-/* Frocko 0.7.1 - native Firefox controls, Modern Dark */
+/* Frocko 0.10.0 - native Firefox controls, Modern Dark */
 @-moz-document url("chrome://browser/content/browser.xhtml") {
   :root {
     --fg-base: #1c1b22; --fg-panel: #2b2a33; --fg-field: #1c1b22;
@@ -38,14 +38,15 @@
   #urlbar[focused] > #urlbar-background { outline-color: var(--fg-accent) !important; }
   #urlbar[breakout-extend] > #urlbar-background { border-radius: 12px !important; }
   #PanelUI-button { order: -10 !important; margin-inline: 3px !important; }
+  #PanelUI-menu-button::after {content:"Frocko";font-weight:600;margin-inline:4px;}
   #PanelUI-menu-button { color: var(--fg-accent) !important; }
   #tabs-newtab-button, #new-tab-button { color: var(--fg-accent) !important; }
 }
 
 @-moz-document url("chrome://browser/content/browser.xhtml") {
-  #firefox-view-button, #sidebar-button, #alltabs-button,
+  :root:not([customizing]) :is(#firefox-view-button, #sidebar-button, #alltabs-button,
   #ipprotection-button, #ipprotection-toolbarbutton,
-  #nav-bar toolbarspring, #vertical-spacer {
+  #nav-bar toolbarspring, #vertical-spacer) {
     display: none !important;
   }
 }

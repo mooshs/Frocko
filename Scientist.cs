@@ -18,13 +18,15 @@ using Color=System.Drawing.Color;
 class Scientist : Form {
     static readonly string root=Path.Combine(Path.GetDirectoryName(Application.ExecutablePath),"runtime");
     static readonly string project=Directory.GetParent(root).FullName;
-    static readonly string clips=Path.Combine(root,"scientist");
+    static readonly string clips=SoundPack.Active(root);
     static readonly string choices=Path.Combine(root,"addon-choice.txt");
     static readonly string prefs=Path.Combine(root,"scientist.ini");
     readonly string[] names=Directory.GetFiles(clips,"*.wav").Select(Path.GetFileNameWithoutExtension).OrderBy(x=>x).ToArray();
     readonly Random rng=new Random();
     readonly MediaPlayer[] voices=Enumerable.Range(0,8).Select(i=>new MediaPlayer()).ToArray();
     int next=0,last=-1;
+    readonly string[] screams=Directory.GetFiles(clips,"*.wav").Select(Path.GetFileNameWithoutExtension)
+        .Where(n=>System.Text.RegularExpressions.Regex.IsMatch(n,@"\Ascream(0[1-9]|1[0-9]|2[0-5])\z",System.Text.RegularExpressions.RegexOptions.IgnoreCase)).ToArray();
     int mode,volume,frequency;
     string Settings {get{return mode+","+volume+","+frequency;}}
     readonly Timer timer=new Timer();
@@ -47,9 +49,10 @@ class Scientist : Form {
         v.Open(new Uri(Path.Combine(clips,name+".wav"))); v.Play();
     }
     void Scream() {
+        if(screams.Length==0)return;
         int n;
-        do {n=rng.Next(1,26);} while(n==last);
-        last=n;Play("scream"+n.ToString("00"));
+        do {n=rng.Next(screams.Length);} while(screams.Length>1 && n==last);
+        last=n;Play(screams[n]);
     }
     void React(params string[] group) {
         if(mode==0 || DateTime.Now<cooldown || rng.Next(100)>=frequency)return;
@@ -58,7 +61,14 @@ class Scientist : Form {
     }
     bool Command(string action) {
         int id;
-        if(action=="stop"){foreach(var v in voices)v.Stop();}
+        if(action=="import"){
+            using(var dialog=new OpenFileDialog{Multiselect=true,Filter="WAV audio|*.wav",InitialDirectory=clips,RestoreDirectory=true,Title="Choose Frocko sound pack clips"}){
+                if(dialog.ShowDialog()!=DialogResult.OK)return false;
+                try{SoundPack.Import(root,dialog.FileNames);}
+                catch(Exception e){MessageBox.Show(e.Message,"Could not import WAVs");return false;}
+            }
+        }else if(action=="original")File.WriteAllText(Path.Combine(root,"soundpack.txt"),"");
+        else if(action=="stop"){foreach(var v in voices)v.Stop();}
         else if(action=="random")Scream();
         else if(action.StartsWith("clip:") && int.TryParse(action.Substring(5),out id) && id>=0 && id<names.Length)Play(names[id]);
         else if(action.StartsWith("set:")){
