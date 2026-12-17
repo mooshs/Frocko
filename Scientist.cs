@@ -1,0 +1,223 @@
+using System;
+using System.IO;
+using System.Linq;
+using System.Drawing;
+using System.Diagnostics;
+using System.Collections.Generic;
+using System.Windows.Automation;
+using System.Windows.Forms;
+using System.Windows.Media;
+using System.Net;
+using System.Net.Sockets;
+using System.Text;
+using System.Threading;
+using System.Runtime.InteropServices;
+using Timer=System.Windows.Forms.Timer;
+using Color=System.Drawing.Color;
+
+class Scientist : Form {
+    static readonly string root=Path.Combine(Path.GetDirectoryName(Application.ExecutablePath),"runtime");
+    static readonly string project=Directory.GetParent(root).FullName;
+    static readonly string clips=Path.Combine(root,"scientist");
+    static readonly string choices=Path.Combine(root,"addon-choice.txt");
+    static readonly string prefs=Path.Combine(root,"scientist.ini");
+    readonly string[] names=Directory.GetFiles(clips,"*.wav").Select(Path.GetFileNameWithoutExtension).OrderBy(x=>x).ToArray();
+    readonly Random rng=new Random();
+    readonly MediaPlayer[] voices=Enumerable.Range(0,8).Select(i=>new MediaPlayer()).ToArray();
+    int next=0,last=-1;
+    int mode,volume,frequency;
+    string Settings {get{return mode+","+volume+","+frequency;}}
+    readonly Timer timer=new Timer();
+    readonly string engine;
+    DateTime ready=DateTime.Now.AddSeconds(30),cooldown;
+    bool scanning;
+    Dictionary<IntPtr,int> counts=new Dictionary<IntPtr,int>();
+    static readonly bool audibleTest=Environment.GetEnvironmentVariable("FROGGO_SOUND_TEST")=="audio";
+    static readonly bool audit=audibleTest || Environment.GetEnvironmentVariable("FROGGO_SOUND_TEST")=="1";
+    [DllImport("user32.dll")] static extern bool EnumWindows(WindowProc callback, IntPtr data);
+    delegate bool WindowProc(IntPtr h,IntPtr data);
+    [DllImport("user32.dll")] static extern uint GetWindowThreadProcessId(IntPtr h,out uint pid);
+    [DllImport("user32.dll")] static extern bool IsWindowVisible(IntPtr h);
+
+    void Play(string name) {
+        if(!File.Exists(Path.Combine(clips,name+".wav")))return;
+        if(audit){File.AppendAllText(Path.Combine(root,"events.txt"),name+Environment.NewLine);if(!audibleTest)return;}
+        var v=voices[next++%voices.Length];
+        v.Stop(); v.Volume=volume/100.0;
+        v.Open(new Uri(Path.Combine(clips,name+".wav"))); v.Play();
+    }
+    void Scream() {
+        int n;
+        do {n=rng.Next(1,26);} while(n==last);
+        last=n;Play("scream"+n.ToString("00"));
+    }
+    void React(params string[] group) {
+        if(mode==0 || DateTime.Now<cooldown || rng.Next(100)>=frequency)return;
+        cooldown=DateTime.Now.AddSeconds(mode==2?1:6);
+        Play(group[rng.Next(group.Length)]);
+    }
+    bool Command(string action) {
+        int id;
+        if(action=="stop"){foreach(var v in voices)v.Stop();}
+        else if(action=="random")Scream();
+        else if(action.StartsWith("clip:") && int.TryParse(action.Substring(5),out id) && id>=0 && id<names.Length)Play(names[id]);
+        else if(action.StartsWith("set:")){
+            var parts=action.Substring(4).Split(',');
+            int m,v,f;
+            if(parts.Length!=3 || !int.TryParse(parts[0],out m) || !int.TryParse(parts[1],out v) ||
+               !int.TryParse(parts[2],out f) || m<0 || m>2 || v<0 || v>100 || f<0 || f>100)return false;
+            File.WriteAllText(prefs,m+","+v+","+f);
+            mode=m;volume=v;frequency=f;
+            foreach(var voice in voices)voice.Volume=v/100.0;
+        }else return false;
+        return true;
+    }
+    public Scientist(string exe) {
+        engine=exe;
+        int[] settings={1,35,40};
+        if(File.Exists(prefs)){
+            var fields=File.ReadAllText(prefs).Split(',');
+            for(int i=0;i<Math.Min(3,fields.Length);i++){
+                int n;if(int.TryParse(fields[i],out n)&&n>=0&&n<=(i==0?2:100))settings[i]=n;
+            }
+        }
+        mode=settings[0];volume=settings[1];frequency=settings[2];
+        Application.ApplicationExit+=delegate{foreach(var v in voices)v.Close();};
+        timer.Interval=300;timer.Tick+=delegate{Scan();};timer.Start();
+        if(audibleTest)foreach(var player in voices){
+            player.MediaEnded+=delegate{File.AppendAllText(Path.Combine(root,"events.txt"),"ended "+player.Source.Segments.Last()+Environment.NewLine);};
+            player.MediaFailed+=delegate{File.AppendAllText(Path.Combine(root,"events.txt"),"audio failure"+Environment.NewLine);};
+        }
+        var handle=Handle;
+    }
+    void Scan(){
+        if(scanning)return;
+        scanning=true;
+        ThreadPool.QueueUserWorkItem(delegate {
+            var current=new Dictionary<IntPtr,int>();
+            bool running=false;
+            try{
+                var ids=new HashSet<int>();
+                foreach(var proc in Process.GetProcessesByName("firefox")){
+                    using(proc)try{
+                        if(proc.MainWindowHandle!=IntPtr.Zero && string.Equals(proc.MainModule.FileName,engine,StringComparison.OrdinalIgnoreCase))
+                            ids.Add(proc.Id);
+                    }catch(Exception){}
+                }
+                running=ids.Count>0;
+                EnumWindows(delegate(IntPtr h,IntPtr data){
+                    uint pid;GetWindowThreadProcessId(h,out pid);
+                    if(!ids.Contains((int)pid)||!IsWindowVisible(h))return true;
+                    try{
+                        var window=AutomationElement.FromHandle(h);
+                        var tabs=window.FindFirst(TreeScope.Descendants,new PropertyCondition(AutomationElement.AutomationIdProperty,"tabbrowser-tabs"));
+                        if(tabs!=null){
+                            Frocko.Brand(h);
+                            int n=tabs.FindAll(TreeScope.Children,new PropertyCondition(AutomationElement.ControlTypeProperty,ControlType.TabItem)).Count;
+                            if(n>0)current[h]=n;
+                        }
+                    }catch(Exception){}
+                    return true;
+                },IntPtr.Zero);
+            }finally{
+                if(!IsDisposed)BeginInvoke((Action)delegate{
+                    scanning=false;
+                    if(running)ready=DateTime.Now.AddSeconds(8);
+                    if(!running&&DateTime.Now>ready){Application.Exit();return;}
+                    foreach(var entry in current){
+                        int old;
+                        if(counts.TryGetValue(entry.Key,out old)){
+                            if(mode>0)for(int i=entry.Value;i<old;i++)Scream();
+                            if(entry.Value>old && mode==2)React("letsgo","yesletsgo","whatnext","alright");
+                        }else if(counts.Count==0)React("hello","greetings","goodtoseeyou");
+                    }
+                    if(audit && !counts.Values.SequenceEqual(current.Values)) File.AppendAllText(Path.Combine(root,"events.txt"),"tabs="+string.Join(",",current.Values)+Environment.NewLine);
+                    counts=current;
+                });
+            }
+        });
+    }
+    string Serve(bool board){
+        string endpoint=Path.Combine(root,"sound-port.txt");
+        int port=0;
+        if(board && File.Exists(endpoint))int.TryParse(File.ReadAllText(endpoint),out port);
+        var listener=new TcpListener(IPAddress.Loopback,port>=49152 && port<=65535?port:0);
+        listener.ExclusiveAddressUse=true;
+        try{listener.Start();}catch(SocketException){listener=new TcpListener(IPAddress.Loopback,0);}
+        if(!listener.Server.IsBound)listener.Start();
+        if(board)File.WriteAllText(endpoint,((IPEndPoint)listener.LocalEndpoint).Port.ToString());
+        string host="127.0.0.1:"+((IPEndPoint)listener.LocalEndpoint).Port;
+        string path=board?"/scientist":"/"+Guid.NewGuid().ToString("N");
+        string nonce=Guid.NewGuid().ToString("N");
+        string html=File.ReadAllText(Path.Combine(project,board?"Soundboard.html":"Welcome.html")).Replace("FROG_ICON","data:image/svg+xml;base64,"+Convert.ToBase64String(File.ReadAllBytes(Path.Combine(project,"chrome","frog.svg"))));
+        ThreadPool.QueueUserWorkItem(delegate{
+            try{
+                if(board){
+                    var safe=names.Select(n=>"\""+System.Text.RegularExpressions.Regex.Replace(n,"[^a-zA-Z0-9_-]","")+"\"");
+                    html=html.Replace("CLIP_LIST","["+string.Join(",",safe)+"]").Replace("NONCE",nonce);
+                }
+                bool saved=false;
+                while(!saved){
+                    try{
+                        using(var client=listener.AcceptTcpClient()){
+                            client.ReceiveTimeout=2000;client.SendTimeout=2000;
+                            var stream=client.GetStream();
+                            var headers=new StringBuilder();
+                            while(headers.Length<8192){
+                                int value=stream.ReadByte();if(value<0)break;
+                                headers.Append((char)value);
+                                if(value==10 && headers.ToString().EndsWith("\r\n\r\n"))break;
+                            }
+                            var lines=headers.ToString().Split(new[]{"\r\n"},StringSplitOptions.None);
+                            if(!lines.Contains("Host: "+host)||!headers.ToString().EndsWith("\r\n\r\n"))continue;
+                            bool settings=board && (lines[0]=="GET /settings HTTP/1.1" || lines[0]=="POST /settings HTTP/1.1");
+                            string route=settings?"/settings":path;
+                            string body=lines[0].StartsWith("POST ")?null:settings?Appearance.Page(nonce):board?html.Replace("SETTINGS",(string)Invoke((Func<string>)(()=>Settings))):html;
+                            if(lines[0]=="POST "+route+" HTTP/1.1"){
+                                if(!lines.Contains("Origin: http://"+host))continue;
+                                string len=lines.FirstOrDefault(x=>x.StartsWith("Content-Length: "));
+                                int n;if(len==null||!int.TryParse(len.Substring(16),out n)||n<0||n>(settings?512:32))continue;
+                                var bytes=new byte[n];int pos=0;
+                                while(pos<n){int read=stream.Read(bytes,pos,n-pos);if(read==0)break;pos+=read;}
+                                var form=Encoding.ASCII.GetString(bytes);
+                                if(board){
+                                    if(!lines.Any(line=>string.Equals(line,"X-Froggo: "+nonce,StringComparison.OrdinalIgnoreCase)))continue;
+                                    if(settings ? !Appearance.Save(form) : !(bool)Invoke((Func<bool>)(()=>Command(form))))continue;
+                                    body="OK";
+                                }else{
+                                if(!new[]{"","dark=Y","badger=Y","dark=Y&badger=Y"}.Contains(form))continue;
+                                var code=(form.Contains("dark=Y")?"Y":"N")+(form.Contains("badger=Y")?"Y":"N");
+                                File.WriteAllText(choices,code+"\r\n",Encoding.ASCII);
+                                saved=true;
+                                body=html.Substring(0,html.IndexOf("<h1>"))+"<h1>Choices saved</h1><p>"+(code=="NN"?"uBlock Origin is included.":"Close Frocko and reopen it from its launcher to install your selections.")+"</p><p>You can close this tab.</p></main>";
+                                }
+                            }else if(lines[0]!="GET "+route+" HTTP/1.1")continue;
+                            var output=Encoding.UTF8.GetBytes("HTTP/1.1 200 OK\r\nContent-Type: text/html; charset=utf-8\r\nCache-Control: no-store\r\nContent-Security-Policy: default-src 'none'; script-src 'nonce-"+nonce+"'; connect-src 'self'; style-src 'unsafe-inline'; img-src data:; form-action 'self'; frame-ancestors 'none'\r\nReferrer-Policy: same-origin\r\nConnection: close\r\n\r\n"+body);
+                            stream.Write(output,0,output.Length);
+                        }
+                    }catch(IOException){}catch(SocketException){}catch(InvalidOperationException){return;}catch(System.Reflection.TargetInvocationException){}
+                }
+            }finally{listener.Stop();}
+        });
+        return "http://"+host+path;
+    }
+    [STAThread] static void Main(string[] args){
+        Application.EnableVisualStyles();
+        try {
+        if(args.Length==1 && args[0]=="--verify"){Distribution.VerifyDialog();return;}
+        string link=Distribution.Link(args);
+        string engine=Frocko.Prepare(link);
+        if(engine==null)return;
+        var panel=new Scientist(engine);
+        string boardUrl=panel.Serve(true);
+        string policy=Path.Combine(Path.GetDirectoryName(engine),"distribution","policies.json");
+        File.WriteAllText(policy,File.ReadAllText(policy).Replace("BOARD_URL",boardUrl).Replace("CONFIG_URL",boardUrl.Replace("/scientist","/settings")));
+        var page=audit?boardUrl:File.Exists(choices) && Array.IndexOf(args,"addons")<0?"about:newtab":panel.Serve(false);
+        if(link!=null)page=(page=="about:newtab"?"":page+" ")+"\""+link+"\"";
+        Process.Start(new ProcessStartInfo(engine,"-profile \""+Path.Combine(root,"profile")+"\" "+page+(audibleTest?" about:blank about:blank about:blank about:blank":audit?" about:blank":"")){UseShellExecute=false});
+
+        Application.Run();
+        }catch(Exception ex){MessageBox.Show(ex.Message,"Frocko startup",MessageBoxButtons.OK,MessageBoxIcon.Error);}
+    }
+}
+

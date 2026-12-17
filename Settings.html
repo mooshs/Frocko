@@ -1,0 +1,116 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>Frocko Settings</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+*{box-sizing:border-box}body{color-scheme:dark;background:#191b23;color:#f5f5fa;font:16px/1.5 "Segoe UI",sans-serif;margin:0}
+main{max-width:1080px;margin:auto;padding:24px 4% 80px}
+header,footer,.row{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+h1,h2,p{margin:0}h1{font-size:30px;letter-spacing:-1px;margin-right:auto}h2{font-size:20px;margin:24px 0 12px}
+button,input,a{font:inherit;color:inherit}button,a,input[type=text]{border:1px solid #444958;border-radius:11px;padding:8px 15px;background:#303440;text-decoration:none}button,a{cursor:pointer}
+button:hover,a:hover,button[aria-pressed=true]{border-color:#ade897}button[aria-pressed=true]{color:#ade897;background:#293c35}
+input{accent-color:#acdf91}input[type=text]{width:160px}
+#pond{margin-top:20px;overflow:hidden;border-radius:20px;background:#182734;position:relative}
+#pond svg{width:100%;display:block;height:clamp(220px,26vw,300px)}
+#pond .caption{position:absolute;top:18px;left:24px;max-width:65%;overflow-wrap:anywhere}
+strong{font-size:24px}small,#status,p{color:#c2cbd5;font-size:14px}#pond .row{padding:12px 20px;background:#26333c}
+#pond-frog{cursor:pointer;transform-box:fill-box;transform-origin:center}
+#pond-frog.bounce{animation:jump .65s ease-in-out}
+@keyframes jump{0%,100%{translate:0 0}47%{translate:0 -68px;rotate:-9deg}}
+.still *{animation:none!important}
+@media(prefers-reduced-motion:reduce){#pond-frog.bounce{animation:none}}
+#themes{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;margin:12px 0 22px}
+#themes button{padding:9px;text-align:left;font-weight:600}
+.sample{background:var(--base);border-radius:7px;display:block;padding-top:8px;margin-bottom:7px}
+.tab{display:block;background:var(--selected);width:48%;height:17px;margin-left:9px;border-radius:var(--radius) var(--radius) 0 0;border-top:2px solid var(--accent)}
+.bar{display:flex;background:var(--panel);color:var(--text);padding:6px 9px;gap:10px;align-items:center;font-size:13px}
+.field{background:var(--field);border-radius:var(--radius);padding:3px 12px;flex:1}
+footer{position:sticky;bottom:0;background:#191b23;padding:14px 0;border-top:1px solid #383c46;z-index:2;margin-top:20px}
+#save{background:#a9e58b;color:#172920;font-weight:700;margin-left:auto}
+#privacy{scroll-margin-top:12px}
+.stats,.privacyrow{background:#272b36;padding:20px;border-radius:15px;margin:12px 0}
+.stats{display:grid;grid-template-columns:1fr 2fr;gap:16px;align-items:center;background:linear-gradient(120deg,#1d3d37,#242e39)}
+#week{display:block;color:#bcf59b;font-size:36px}
+#bars{display:flex;gap:6px;justify-content:space-around;align-items:end}
+#bars div{text-align:center;font-size:12px;flex:1}
+#bars i{display:block;background:#93d9b1;width:75%;margin:4px auto;border-radius:5px}
+.privacyrow label{display:flex;gap:10px;align-items:center;font-weight:600}
+.privacyrow p{margin:6px 0 0}
+.privacyrow input{width:18px;height:18px}
+select{font:inherit;color:inherit;background:#353c4c;border:1px solid #6c7885;border-radius:8px;padding:7px;max-width:100%}
+.privacyrow a{display:inline-block;margin-top:12px}
+@media(max-width:620px){.stats{grid-template-columns:1fr}}
+</style>
+<main><header><h1>Frocko Settings</h1><a href="#privacy">Privacy</a><a href="/scientist">Scientist Sounds &#8599;</a></header>
+<div id="pond">POND_SCENE<div class="caption"><strong id="pet"></strong><p id="message" aria-live="polite"></p></div>
+<div class="row"><label>Name <input type="text" id="name" maxlength="24"></label><button id="feed">Feed a fly</button><button id="jump">Jump</button><small id="flies"></small></div></div>
+<h2>Browser theme</h2><div id="themes"></div>
+<div class="row"><label><input type="checkbox" id="compact"> Compact toolbar</label><label><input type="checkbox" id="motion"> Animate Moonlit Pond</label></div>
+<h2>Playback</h2>
+<label><input type="checkbox" id="autoplay"> Allow YouTube videos to play automatically with sound</label>
+<p>Applies after restart. Other websites keep their usual autoplay settings.</p>
+<p>Choose your own wallpaper with the pencil on a new tab.</p>
+<section id="privacy"><h2>Privacy dashboard</h2>
+<div class="stats"><div><strong id="week">—</strong>Protection events<br><small>Last 7 days · UTC</small></div><div id="bars"></div></div>
+<p>Local Firefox protection events, not unique trackers. uBlock Origin counts are separate. Reload to refresh.</p>
+<div class="privacyrow"><label><input id="tracking" type="checkbox">Block known tracking content</label>
+<p>Applies to regular tabs. Private tabs keep tracking protection enabled. Some embedded content may stop working.</p></div>
+<div class="privacyrow"><label><input id="clean" type="checkbox">Remove tracking parameters from links</label>
+<p>Strip recognized campaign and advertising IDs such as utm_source and fbclid on eligible cross-site navigations.</p></div>
+<div class="privacyrow"><label><input id="gpc" type="checkbox">Send Global Privacy Control</label>
+<p>Ask sites not to sell or share personal information. Sites may respond differently.</p></div>
+<div class="privacyrow"><label><input id="containers" type="checkbox">Ask which container to use when I click +</label>
+<p>Keep logins and cookies separate. Right-click + for the container menu. Enter about:preferences#containers in the address bar to add, rename or remove containers.</p></div>
+<div class="privacyrow"><label for="rtc">WebRTC connections</label>
+<select id="rtc"><option>Standard</option><option>Use only the default network interface</option><option>Disable WebRTC</option></select>
+<p>Restricting interfaces may affect calls. Disabling WebRTC prevents browser-based WebRTC calls. Neither setting hides your public IP from websites.</p></div>
+<div class="privacyrow"><b>Cookie banner choices</b><p>Consent-O-Matic can decline optional cookies on supported sites. Review its permissions and choose your consent preferences after installation.</p>
+<a href="https://addons.mozilla.org/firefox/addon/consent-o-matic/" target="_blank" rel="noreferrer">Get Consent-O-Matic ↗</a></div>
+<div class="privacyrow"><b>Firefox engine · ENGINE_VERSION</b><p>Update download notifications are enabled. Use the Frocko menu → Help → About Firefox to check for engine updates. This version number does not confirm the latest security fixes are installed.</p></div>
+</section><footer><span role="status" id="status">Restart Frocko after saving to apply changes.</span><button id="save">Save settings</button></footer></main>
+<script nonce="NONCE">
+const $=id=>document.getElementById(id), palettes=PALETTES, initial=CURRENT_STATE;
+$('autoplay').checked=initial[5]==='1';
+const controls=['tracking','clean','gpc','containers'];
+controls.forEach((id,i)=>$(id).checked=initial[6][i]==='1');
+$('rtc').selectedIndex=Number(initial[6][4]);
+function privacyValues(){return controls.map(id=>Number($(id).checked)).join('')+$('rtc').selectedIndex}
+const days=DAILY_COUNTS;
+if(days){
+ $('week').textContent=days.reduce((a,b)=>a+b,0).toLocaleString();
+ days.forEach((n,i)=>{
+  const bar=document.createElement('div'),fill=document.createElement('i');
+  fill.style.height=(n?Math.max(3,n*56/Math.max(...days,1)):1)+'px';
+  const day=new Date(Date.now()-(6-i)*86400000).toLocaleDateString(undefined,{weekday:'short',timeZone:'UTC'});
+  bar.append(String(n),fill,day);$('bars').append(bar);
+ });
+}else $('bars').textContent='No local report available yet.';
+let selected=Number(initial[0]), flies=Number(initial[4]);
+$('name').value=initial[3];$('compact').checked=initial[1]==='1';$('motion').checked=initial[2]==='1';
+const frog=$('pond-frog');
+$('pond').querySelector('svg').setAttribute('preserveAspectRatio','xMidYMax slice');
+function render(){
+ $('pet').textContent=$('name').value.trim()||'Frocko';
+ $('flies').textContent='Flies eaten: '+flies;
+ $('pond').classList.toggle('still',!$('motion').checked);
+}
+function jump(){frog.classList.remove('bounce');void frog.getBoundingClientRect();frog.classList.add('bounce');$('message').textContent='Ribbit!'}
+frog.onclick=jump;$('jump').onclick=jump;
+$('feed').onclick=()=>{flies=Math.min(9999,flies+1);jump();render();$('message').textContent='Delicious!';};
+$('name').oninput=render;$('motion').onchange=render;render();
+$('message').textContent='Click the frog to say hello.';
+palettes.forEach(([name,base,panel,field,hover,text,accent,r],i)=>{
+ const b=document.createElement('button');b.innerHTML='<span class="sample"><span class="tab"></span><span class="bar">&#8592; &#8635;<span class="field">Frocko</span></span></span>';
+ b.append(name);b.style.cssText='--base:#'+base+';--panel:#'+panel+';--field:#'+field+';--selected:#'+hover+';--text:#'+text+';--accent:#'+accent+';--radius:'+r+'px';
+ b.setAttribute('aria-pressed',String(i===selected));
+ b.onclick=()=>{selected=i;[...$('themes').children].forEach((el,j)=>el.setAttribute('aria-pressed',String(i===j)));};
+ $('themes').append(b);
+});
+$('save').onclick=async()=>{
+ const name=$('name').value.trim()||'Frocko';
+ if(name.includes('|')){$('status').textContent='Remove the vertical bar from the name.';return}
+ try{
+ const response=await fetch('/settings',{method:'POST',headers:{'X-Froggo':'NONCE'},body:encodeURIComponent([selected,+$('compact').checked,+$('motion').checked,name,flies,+$('autoplay').checked,privacyValues()].join('|'))});
+ if(!response.ok)throw Error();
+ $('status').textContent='Saved. Restart Frocko to apply your changes.';
+ }catch{$('status').textContent='Save failed. Reopen Frocko Settings and try again.'}
+};
+</script></html>

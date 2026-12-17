@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Scientist Sounds | Frocko</title><link rel="icon" href="FROG_ICON">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#191b23;color:#f5f5fa;font:16px/1.5 "Segoe UI",sans-serif;color-scheme:dark}main{max-width:1100px;padding:40px 5%;margin:auto}
+header,.row,label{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header{gap:18px;margin-bottom:28px}h1,h2,p{margin:0}h1{font-size:clamp(26px,4vw,36px);letter-spacing:-1px}h2{font-size:21px;margin-right:auto}
+small,output{color:#b3e79d;font-weight:600}section{background:#272b36;border:1px solid #3b404b;border-radius:20px;padding:22px;margin-bottom:32px}
+.settings{display:grid;grid-template-columns:repeat(auto-fit,minmax(195px,1fr));gap:24px;margin:22px 0 12px}
+label{justify-content:space-between;gap:6px}input,button,select{font:inherit;accent-color:#a7e78a}input[type=range],select{width:100%}
+button,select,input[type=search]{padding:10px 14px;background:#373c48;color:inherit;border:1px solid #494e59;border-radius:11px}
+button{cursor:pointer}button:hover,button.active,button[aria-pressed=true]{background:#414f48;border-color:#99d986;color:#cbf5aa}
+#random{background:#a7e78a;color:#17281b;font-weight:600;margin-left:auto}
+p,#status,#count{color:#bbc1cf;font-size:14px}#status{margin-left:auto}#status.error{color:#ffb195}
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(165px,1fr));gap:9px;margin:16px 0}
+#grid button{text-align:left;font-size:15px;background-color:#2a2e39;overflow-wrap:anywhere}
+#grid button:before{content:"\25B6";color:#ade799;padding-right:10px;font-size:12px}
+#search{flex:1;min-width:140px}#library{margin-bottom:16px}#grid button.active{background:#354940}
+</style>
+<main><a style="color:#a7e78a" href="/settings">&larr; Frocko Settings</a><header><img src="FROG_ICON" alt="" width="68"><div><small>FROCKO</small><h1>Scientist Sounds</h1></div>
+<button id="random">Random scream</button><button id="stop">Stop sounds</button></header>
+<section><div class="row"><h2>Automatic reactions</h2><span role="status" id="status">Ready</span></div>
+<div class="settings"><label>Reaction mode<select id="mode"><option>Off</option><option>Normal</option><option>Extreme</option></select></label>
+<label>Volume <output id="vol"></output><input id="volume" type="range"></label>
+<label>Frequency <output id="freq"></output><input id="frequency" type="range"></label></div>
+<p id="hint"></p></section>
+<div class="row" id="library"><h2>Soundboard <span id="count"></span></h2><input type="search" id="search" placeholder="Search clips" aria-label="Search clips"></div>
+<div class="row"><button data-filter="all" aria-pressed="true">All</button><button data-filter="voice" aria-pressed="false">Voice lines</button><button data-filter="scream" aria-pressed="false">Screams</button></div>
+<div id="grid"></div></main>
+<script nonce="NONCE">
+const clips=CLIP_LIST, $=id=>document.getElementById(id);
+let filter='all',previous=Promise.resolve();
+function send(action,message){
+ previous=previous.then(async()=>{
+  const r=await fetch(location.href,{method:'POST',body:action,headers:{'X-Froggo':'NONCE'}});
+  if(!r.ok)throw Error();
+  $('status').className='';$('status').textContent=message;
+ }).catch(()=>{$('status').className='error';$('status').textContent='Reopen Scientist Sounds from the bookmarks bar.'});
+}
+function display(){
+ $('vol').textContent=$('volume').value+'%';$('freq').textContent=$('frequency').value+'%';
+ $('hint').textContent=['Automatic sounds are off. You can still play clips below.','Greetings and tab-close screams.','Greetings, new-tab lines and tab-close screams.'][$('mode').selectedIndex]+($('mode').selectedIndex?' Screams ignore frequency and cooldown.':'');
+}
+function save(){display();send('set:'+[$('mode').selectedIndex,$('volume').value,$('frequency').value].join(','),'Settings saved')}
+const initial=[SETTINGS];$('mode').selectedIndex=initial[0];$('volume').value=initial[1];$('frequency').value=initial[2];
+for(const id of ['mode','volume','frequency']){$(id).oninput=display;$(id).onchange=save}
+function draw(){
+ const term=$('search').value.toLowerCase().replace(/\s/g,'');
+ $('grid').replaceChildren();
+ clips.forEach((name,i)=>{
+  if(!name.includes(term)||(filter!=='all'&&name.startsWith('scream')!==(filter==='scream')))return;
+  const b=document.createElement('button');b.textContent=name.replace('scream','Scream ');
+  b.onclick=()=>{document.querySelector('.active')?.classList.remove('active');b.classList.add('active');send('clip:'+i,'Playing '+b.textContent)};
+  $('grid').append(b);
+ });
+ const n=$('grid').childElementCount;$('count').textContent=n+' / '+clips.length;
+ if(!n)$('grid').textContent=clips.length?'No matching clips.':'No audio pack installed. Add licensed WAV clips to runtime/scientist and restart Frocko.';
+}
+for(const b of document.querySelectorAll('[data-filter]'))b.onclick=()=>{
+ filter=b.dataset.filter;for(const x of document.querySelectorAll('[data-filter]'))x.setAttribute('aria-pressed',String(x===b));draw();
+};
+$('search').oninput=draw;$('random').onclick=()=>send('random','Random scream');
+$('stop').onclick=()=>{document.querySelector('.active')?.classList.remove('active');send('stop','Sounds stopped')};
+display();draw();
+</script></html>

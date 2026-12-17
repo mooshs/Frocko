@@ -1,0 +1,62 @@
+using System;
+using System.IO;
+using System.Runtime.InteropServices;
+using System.Text;
+using System.Text.RegularExpressions;
+
+static class Privacy {
+    // Tracking protection, link cleanup, global privacy control, container picker, WebRTC.
+    internal const string Defaults="11100";
+    internal static bool Valid(string value){return Regex.IsMatch(value,@"\A[01]{4}[012]\z");}
+    internal static string Engine="Unknown";
+    internal static string Preferences(string bits){
+        if(!Valid(bits))throw new ArgumentException("Invalid privacy options");
+        var text=new StringBuilder();
+        Action<string,bool> flag=(key,on)=>text.AppendLine("user_pref(\""+key+"\", "+(on?"true":"false")+");");
+        flag("privacy.trackingprotection.enabled",bits[0]=='1');
+        flag("privacy.trackingprotection.pbmode.enabled",true);
+        flag("privacy.query_stripping.enabled",bits[1]=='1');
+        flag("privacy.query_stripping.enabled.pbmode",bits[1]=='1');
+        text.AppendLine("user_pref(\"privacy.query_stripping.strip_list\", \"utm_source utm_medium utm_campaign utm_term utm_content utm_id fbclid gclid dclid msclkid mc_cid mc_eid\");");
+        flag("privacy.globalprivacycontrol.enabled",bits[2]=='1');
+        flag("privacy.userContext.enabled",true);
+        flag("privacy.userContext.ui.enabled",true);
+        flag("privacy.userContext.newTabContainerOnLeftClick",bits[3]=='1');
+        flag("media.peerconnection.enabled",bits[4]!='2');
+        flag("media.peerconnection.ice.default_address_only",bits[4]!='0');
+        flag("app.update.notifyDuringDownload",true);
+        return Environment.NewLine+text;
+    }
+
+    // Read daily counts only. Never open places, cookies or extension storage.
+    [DllImport("winsqlite3.dll",CallingConvention=CallingConvention.Cdecl)]
+    static extern int sqlite3_open_v2(byte[] path,out IntPtr db,int flags,IntPtr vfs);
+    [DllImport("winsqlite3.dll",CallingConvention=CallingConvention.Cdecl)]
+    static extern int sqlite3_prepare_v2(IntPtr db,string sql,int size,out IntPtr stmt,IntPtr tail);
+    [DllImport("winsqlite3.dll",CallingConvention=CallingConvention.Cdecl)]
+    static extern int sqlite3_step(IntPtr stmt);
+    [DllImport("winsqlite3.dll",CallingConvention=CallingConvention.Cdecl)]
+    static extern long sqlite3_column_int64(IntPtr stmt,int column);
+    [DllImport("winsqlite3.dll",CallingConvention=CallingConvention.Cdecl)]
+    static extern int sqlite3_finalize(IntPtr stmt);
+    [DllImport("winsqlite3.dll",CallingConvention=CallingConvention.Cdecl)]
+    static extern int sqlite3_close(IntPtr db);
+    internal static string Counts(string profile){
+        string path=Path.Combine(profile,"protections.sqlite");
+        if(!File.Exists(path))return "null";
+        IntPtr db=IntPtr.Zero,stmt=IntPtr.Zero;
+        try{
+            if(sqlite3_open_v2(Encoding.UTF8.GetBytes(path+"\0"),out db,1,IntPtr.Zero)!=0)return "null";
+            const string query="SELECT CAST(julianday(date('now'))-julianday(timestamp) AS INTEGER),sum(count) FROM events WHERE timestamp BETWEEN date('now','-6 days') AND date('now') GROUP BY timestamp";
+            if(sqlite3_prepare_v2(db,query,-1,out stmt,IntPtr.Zero)!=0)return "null";
+            long[] days=new long[7];int rc;
+            while((rc=sqlite3_step(stmt))==100){
+                long age=sqlite3_column_int64(stmt,0);
+                if(age>=0&&age<7)days[6-age]=sqlite3_column_int64(stmt,1);
+            }
+            return rc==101?"["+string.Join(",",days)+"]":"null";
+        }catch(DllNotFoundException){return "null";}
+        catch(EntryPointNotFoundException){return "null";}
+        finally{if(stmt!=IntPtr.Zero)sqlite3_finalize(stmt);if(db!=IntPtr.Zero)sqlite3_close(db);}
+    }
+}

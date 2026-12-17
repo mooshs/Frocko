@@ -1,0 +1,64 @@
+# Frocko 0.9.0 | Windows x64
+
+Formerly Froggo Gecko. The project folder name is retained for existing profile paths.
+
+Double-click **Frocko.exe**. Keep the executable, frog.ico, assets, configuration and private runtime together. The executable is unsigned. Keep SmartScreen enabled.
+
+## 0.9.0 - Distribution
+
+Private development source. Keep builds local pending redistribution review. The installer installs for the current account, adds Start menu shortcuts and offers a desktop shortcut. Choose Frocko for HTTP and HTTPS in Windows Default apps if desired. Existing defaults stay unchanged. External links target the dedicated profile, including when the browser is open.
+
+The new installation has its own profile. It excludes personal files and sound packs. Close Frocko before uninstalling through Installed apps. Uninstall retains local browsing data and preferences under %LOCALAPPDATA%\Programs\Frocko\runtime. Uninstall before reinstalling in that location.
+
+For manual verification put the original setup filename and matching .exe.sig together. Choose Verify Frocko update in Start and select the installer. The launcher checks the filename, version and file digest against the embedded public key. This does not install anything, authenticate the initial launcher or provide Windows Authenticode signing.
+
+### Local build and checks
+
+Use Windows x64 with .NET Framework 4.8, PowerShell 7 and a project Python environment with PySide6. Run python make_icon.py if frog.ico is missing, then Build Frocko.bat. Supply a separately prepared private engine matching engine.sha256 under runtime/engine-162.0.1 including its .ready marker. Run python test_frocko.py.
+
+Run python build_setup.py with the path to NSIS 3.13 makensis.exe. It expects a fresh sibling review-0.9.0/final output directory. Test-Setup.ps1 runs the isolated lab build with redirected shortcuts and no registry writes. Run it only on your own build. Sign-Frocko.ps1 requires the original developer account and external private key. Run python test_distribution.py after signing. Never commit installers, profiles, clips or key material other than the public XML.
+
+## 0.8.0 - Privacy
+
+Open Frocko Settings and select Privacy. The dashboard reads seven UTC days of aggregate protection events from the local Frocko profile. These totals exclude uBlock Origin's own statistics. Reload to refresh. No report is uploaded.
+
+Tracking content protection, recognized tracking parameter removal and Global Privacy Control default to on. Right-click + for containers. The optional picker also works on left-click. Use about:preferences#containers to manage containers. WebRTC starts in standard mode for call compatibility. Save and restart after changing the controls. Privacy settings in this panel are reapplied on launch.
+
+Consent-O-Matic is an optional separate download from Mozilla Add-ons. Review its access and configure your choices after installation. Firefox update download notifications are enabled. Check for updates through Help > About Firefox. This is not a separate security advisory service.
+
+Developers can run test_frocko.py on Windows using the local project virtual environment.
+
+## 0.7.1 - YouTube autoplay and readable themes
+
+Frocko allows YouTube autoplay with sound by default. Use Frocko Settings to change the permission, save and restart. This does not control YouTube’s own next-video switch. Light themes now use dark text and dark themes use softer text, including tab labels and address bar suggestions.
+
+## 0.7.0 - Appearance and pond
+
+Open Frocko Settings on the bookmarks toolbar. Name the frog, feed it or click it to jump. Choose one of nine toolbar themes, compact spacing and pond animation. Select Save settings to keep the name, fly count and preferences. Restart Frocko for toolbar and wallpaper changes. Custom wallpapers still use the pencil on New Tab. Interactive controls live in Settings. The retro themes recreate colors and control shapes only.
+
+## 0.6.0 - Windows app
+
+Frocko.exe hosts the sound helper and sets a dedicated taskbar identity and frog icon on its browser windows. Pin Frocko.exe directly. Mozilla engine processes, dialogs and titles may still say Firefox. Close older prototype windows first. Build Frocko.bat rebuilds the launcher using the Windows .NET Framework compiler.
+
+The launcher runs a private copy of Firefox with an explicit runtime/profile folder. It copies the theme and user.js on launch. Edit the source files here with the prototype closed. Personal browsing data in runtime and temporary tests in preview are ignored by Git. Never distribute either folder. Leave Sync disconnected to keep this profile separate.
+
+This is a Firefox theme prototype. The menu, navigation, permissions, search, and new tabs are native Firefox. Firefox updates can change CSS selectors. Froggo's Python code and adblocker are separate from this prototype. The launcher does not make Firefox portable or isolate it from Windows services.
+## 0.2 - Moonlit Pond
+
+Close just the Frocko window and reopen it with the launcher to load stylesheet changes. Use the pencil on New Tab to choose or upload a wallpaper. Removing the selection restores the built-in pond. The compact layout hides the sidebar, Firefox View, tab list and VPN toolbar buttons, flexible spaces and the new-tab privacy card. These are visual changes only.
+
+
+## 0.3 - First launch extensions
+
+New profiles get a one-time local Firefox setup tab. Check the extensions you want, save and restart Frocko to install them. Existing choices are respected. uBlock Origin is included automatically. These extensions can access website data. Firefox downloads selected extensions directly from Mozilla Add-ons and checks their signatures. Allow time for installation before browsing. Check or disable extensions with Ctrl+Shift+A. Managed extensions can be reinstalled after removal.
+
+The launcher saves the two answers in runtime/addon-choice.txt. To repeat setup, close Frocko and use Choose Extensions.bat. Declining a previously installed extension does not uninstall it. Use the add-ons manager for that.
+
+Frocko runs the newest prepared runtime/engine-VERSION with .ready and firefox.exe. Check engine updates in Frocko separately. Regular Firefox updates no longer refresh this copy.
+
+## 0.5 - Scientist Sounds
+
+Open **Frocko Settings** on the bookmarks toolbar and click **Scientist Sounds** for the searchable soundboard, volume, frequency, and Off/Normal/Extreme modes. Normal includes a chance of a greeting and randomized tab-close screams. Extreme adds new-tab lines. The 25 screams skip the reaction cooldown and avoid immediate repeats. Choose Off to stop automatic reactions. Stop sounds interrupts current playback. Settings save automatically. The helper has no tray icon.
+
+Keep runtime/scientist private. Do not redistribute the clips. Windows UI Automation samples the visible Frocko tab strip every 300 ms. Closing a whole window, closing its final tab, grouped tabs or rapid simultaneous opens and closes can yield missed or extra reactions. No site scripts or page text are needed. The soundboard uses a local-only address while Frocko is running. The first-run page uses a temporary loopback listener with a random URL, closed on save or helper exit.
+

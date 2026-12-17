@@ -1,0 +1,11 @@
+/preview/
+/runtime/
+
+*.exe
+*.ico
+*.png
+*.wav
+*.sig
+*.dpapi
+*.zip
+__pycache__/

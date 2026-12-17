@@ -1,0 +1,145 @@
+using System;
+using System.IO;
+using System.Diagnostics;
+using System.Runtime.InteropServices;
+using System.Windows.Forms;
+using System.Drawing;
+using System.Collections.Generic;
+using System.Web.Script.Serialization;
+using System.Reflection;
+[assembly:AssemblyTitle("Frocko")]
+[assembly:AssemblyProduct("Frocko")]
+[assembly:AssemblyVersion("0.9.0.0")]
+
+static class Frocko {
+    const string AppId="Frocko.Browser.Desktop";
+    [StructLayout(LayoutKind.Sequential,Pack=4)]
+    struct Key {
+        public Guid fmt;
+        public uint pid;
+        public Key(uint n){fmt=new Guid("9F4C2855-9F79-4B39-A8D0-E1D42DE1D5F3");pid=n;}
+    }
+    [StructLayout(LayoutKind.Explicit,Size=24)]
+    struct Value {
+        [FieldOffset(0)] public ushort type;
+        [FieldOffset(8)] public IntPtr data;
+    }
+    [ComImport,Guid("886D8EEB-8CF2-4446-8D02-CDBA1DBDCF99"),InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
+    interface Store {
+        void GetCount(out uint count);
+        void GetAt(uint index,out Key key);
+        void GetValue(ref Key key,out Value value);
+        void SetValue(ref Key key,ref Value value);
+        void Commit();
+    }
+    [DllImport("shell32.dll",PreserveSig=false)]
+    static extern void SHGetPropertyStoreForWindow(IntPtr h,ref Guid iid,[MarshalAs(UnmanagedType.Interface)] out Store store);
+    [DllImport("shell32.dll",CharSet=CharSet.Unicode)]
+    internal static extern int SetCurrentProcessExplicitAppUserModelID(string id);
+    [DllImport("ole32.dll")]static extern int PropVariantClear(ref Value v);
+    [DllImport("user32.dll")]static extern IntPtr SendMessageTimeout(IntPtr h,uint msg,IntPtr w,IntPtr l,uint flags,uint timeout,out IntPtr result);
+    [DllImport("user32.dll")]static extern bool SetForegroundWindow(IntPtr h);
+    [DllImport("user32.dll")]static extern bool IsIconic(IntPtr h);
+    [DllImport("user32.dll")]static extern bool ShowWindowAsync(IntPtr h,int cmd);
+    static readonly string exe=Application.ExecutablePath;
+    static readonly string dir=Path.GetDirectoryName(exe);
+    static readonly Icon large=new Icon(Path.Combine(dir,"frog.ico"),48,48);
+    static readonly Icon small=new Icon(Path.Combine(dir,"frog.ico"),16,16);
+    static readonly Dictionary<IntPtr,DateTime> applied=new Dictionary<IntPtr,DateTime>();
+    static string Read(Store store,uint n){
+        Key key=new Key(n);Value v;
+        store.GetValue(ref key,out v);
+        try{return v.type==31?Marshal.PtrToStringUni(v.data):"";}
+        finally{PropVariantClear(ref v);}
+    }
+    static void Set(Store store,uint n,string s){
+        Key key=new Key(n);
+        Value v=new Value{type=31,data=Marshal.StringToCoTaskMemUni(s)};
+        try{store.SetValue(ref key,ref v);}finally{PropVariantClear(ref v);}
+    }
+    internal static void Brand(IntPtr h){
+        DateTime last;
+        if(applied.TryGetValue(h,out last) && (DateTime.UtcNow-last).TotalSeconds<3)return;
+        applied[h]=DateTime.UtcNow;
+        IntPtr result;
+        for(int i=0;i<2;i++){
+            var handle=i==0?small.Handle:large.Handle;
+            SendMessageTimeout(h,0x7f,(IntPtr)i,IntPtr.Zero,2,200,out result);
+            if(result!=handle)SendMessageTimeout(h,0x80,(IntPtr)i,handle,2,200,out result);
+        }
+        var iid=typeof(Store).GUID;Store store=null;
+        try{
+            SHGetPropertyStoreForWindow(h,ref iid,out store);
+            if(Read(store,5)!=AppId || Read(store,2)!="\""+exe+"\""){
+                Set(store,2,"\""+exe+"\"");
+                Set(store,3,exe+",0");
+                Set(store,4,"Frocko");
+                Set(store,5,AppId);
+                store.Commit();
+            }
+            if(Environment.GetEnvironmentVariable("FROCKO_VERIFY")=="1"){
+                SendMessageTimeout(h,0x7f,(IntPtr)1,IntPtr.Zero,2,200,out result);
+                File.WriteAllText(Path.Combine(dir,"runtime","identity.txt"),Read(store,5)+"\n"+Read(store,2)+"\n"+Read(store,3)+"\n"+Read(store,4)+"\nIcon match: "+(result==large.Handle));
+            }
+        }catch(COMException e){
+            if(Environment.GetEnvironmentVariable("FROCKO_VERIFY")=="1")File.WriteAllText(Path.Combine(dir,"runtime","identity.txt"),e.ToString());
+        }finally{if(store!=null)Marshal.ReleaseComObject(store);}
+    }
+    static void Local(string path){
+        if((File.Exists(path)||Directory.Exists(path)) && (File.GetAttributes(path)&FileAttributes.ReparsePoint)!=0)
+            throw new IOException("Unexpected linked path: "+path);
+    }
+    internal static string Prepare(string link){
+        SetCurrentProcessExplicitAppUserModelID(AppId);
+        string root=Path.Combine(dir,"runtime"),profile=Path.Combine(root,"profile");
+        Local(root);Local(profile);
+        string engine=null;Version latest=new Version();
+        foreach(string path in Directory.GetDirectories(root,"engine-*")){
+            Version v;
+            if(!Version.TryParse(Path.GetFileName(path).Substring(7),out v))continue;
+            Local(path);
+            if(v>latest && File.Exists(Path.Combine(path,".ready")) && File.Exists(Path.Combine(path,"firefox.exe"))){
+                latest=v;engine=path;
+            }
+        }
+        if(engine==null)throw new IOException("Missing Frocko engine. Keep Frocko.exe with its runtime folder.");
+        string binary=Path.Combine(engine,"firefox.exe");
+        Local(binary);
+        foreach(string key in new[]{"APPDATA","LOCALAPPDATA","TEMP","TMP"}){
+            string path=Path.Combine(root,key=="APPDATA"?"roaming":key=="LOCALAPPDATA"?"local":"temp");
+            Local(path);Directory.CreateDirectory(path);Environment.SetEnvironmentVariable(key,path);
+        }
+        foreach(var proc in Process.GetProcessesByName("firefox")){
+            using(proc)try{
+                var h=proc.MainWindowHandle;
+                if(h!=IntPtr.Zero && String.Equals(proc.MainModule.FileName,binary,StringComparison.OrdinalIgnoreCase)){
+                    if(IsIconic(h))ShowWindowAsync(h,9);
+                    if(link!=null)Process.Start(new ProcessStartInfo(binary,"-profile \""+profile+"\" -new-tab \""+link+"\""){UseShellExecute=false});
+                    SetForegroundWindow(h);return null;
+                }
+            }catch(System.ComponentModel.Win32Exception){}catch(InvalidOperationException){}
+        }
+        string chrome=Path.Combine(profile,"chrome"),dist=Path.Combine(engine,"distribution");
+        foreach(string path in new[]{chrome,dist,Path.Combine(root,"scientist")}){Local(path);Directory.CreateDirectory(path);}
+        string locker=Path.Combine(profile,"parent.lock");
+        if(File.Exists(locker))File.Open(locker,FileMode.Open,FileAccess.ReadWrite,FileShare.None).Dispose();
+        foreach(string file in new[]{@"chrome\userChrome.css",@"chrome\userContent.css",@"chrome\frog.svg","user.js"}){
+            string target=Path.Combine(profile,file);Local(target);File.Copy(Path.Combine(dir,file),target,true);
+        }
+        Privacy.Engine=System.Net.WebUtility.HtmlEncode(FileVersionInfo.GetVersionInfo(binary).ProductVersion);
+        Appearance.Apply(profile);
+        string choice=Path.Combine(root,"addon-choice.txt");
+        string pick=File.Exists(choice)?File.ReadAllText(choice).Trim():"NN";
+        if(!System.Text.RegularExpressions.Regex.IsMatch(pick,"^[YN]{2}$"))throw new IOException("Invalid extension choices.");
+        var json=new JavaScriptSerializer();
+        var cfg=json.Deserialize<Dictionary<string,Dictionary<string,object>>>(File.ReadAllText(Path.Combine(dir,"addons",pick+".json")));
+        var youtube=new[]{"https://www.youtube.com","https://youtube.com","https://m.youtube.com"};
+        var autoplay=new Dictionary<string,string[]>();
+        autoplay[Appearance.YoutubeAutoplay?"Allow":"Block"]=youtube;
+        cfg["policies"]["Permissions"]=new{Autoplay=autoplay};
+        cfg["policies"]["Bookmarks"]=new[]{new{Title="Frocko Settings",Placement="toolbar",URL="CONFIG_URL"}};
+        string policy=Path.Combine(dist,"policies.json");Local(policy);
+        File.WriteAllText(policy,json.Serialize(cfg));
+        return binary;
+    }
+}
