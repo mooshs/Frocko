@@ -6,7 +6,7 @@ using System.Text;
 using System.Windows.Forms;
 
 static class Distribution {
-    internal const string Version="0.12.0";
+    internal const string Version="0.13.0";
     internal static string Link(string[] args){
         if(args.Length==0 || (args.Length==1 && args[0]=="addons"))return null;
         Uri u;

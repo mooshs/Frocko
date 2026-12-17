@@ -49,6 +49,7 @@ static class Appearance {
         return File.ReadAllText(Path.Combine(dir,"Settings.html")).Replace("NONCE",nonce)
             .Replace("DAILY_COUNTS",Privacy.Counts(Path.Combine(dir,"runtime","profile")))
             .Replace("ENGINE_VERSION",Privacy.Engine)
+            .Replace("FROG_ICON","data:image/svg+xml;base64,"+Convert.ToBase64String(File.ReadAllBytes(Path.Combine(dir,"chrome","frog.svg"))))
             .Replace("POND_SCENE",pond).Replace("PALETTES",json.Serialize(themes))
             .Replace("CURRENT_STATE",json.Serialize(Read()).Replace("<",@"\u003c"));
     }

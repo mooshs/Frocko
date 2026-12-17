@@ -65,6 +65,10 @@ class Scientist : Form {
         Process.Start(new ProcessStartInfo(engine,"-profile \""+Path.Combine(root,"profile")+"\" "+args){UseShellExecute=false});
     }
     string Tools(string action){
+        if(action=="about"){
+            Process.Start(new ProcessStartInfo(Application.ExecutablePath,"--about"){UseShellExecute=false});
+            return "OK";
+        }
         if(action=="power")return new System.Web.Script.Serialization.JavaScriptSerializer().Serialize(new{config=Power.Current,error=Power.Error});
         if(action.StartsWith("savepower:")){
             try{Power.Save(Uri.UnescapeDataString(action.Substring(10)));return "OK";}
@@ -222,6 +226,7 @@ class Scientist : Form {
                     var safe=names.Select(n=>"\""+System.Text.RegularExpressions.Regex.Replace(n,"[^a-zA-Z0-9_-]","")+"\"");
                     html=html.Replace("CLIP_LIST","["+string.Join(",",safe)+"]").Replace("NONCE",nonce);
                 }
+                html=html.Replace("FROCKO_VERSION",Distribution.Version);
                 bool saved=false;
                 while(!saved){
                     try{
@@ -277,6 +282,7 @@ class Scientist : Form {
     [STAThread] static void Main(string[] args){
         Application.EnableVisualStyles();
         try {
+        if(args.Length==1 && args[0]=="--about"){Frocko.About();return;}
         if(args.Length==1 && args[0]=="--recover"){Recovery.Restore(root);return;}
         if(args.Length==1 && args[0]=="--verify"){Distribution.VerifyDialog();return;}
         string link=Distribution.Link(args);

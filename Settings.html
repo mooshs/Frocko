@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><title>Frocko Settings</title>
+<!doctype html><html lang="en"><meta charset="utf-8"><title>Frocko Settings</title><link rel="icon" href="FROG_ICON">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
 *{box-sizing:border-box}body{color-scheme:dark;background:#191b23;color:#f5f5fa;font:16px/1.5 "Segoe UI",sans-serif;margin:0}
@@ -224,10 +224,13 @@ select{font:inherit;color:inherit;background:#353c4c;border:1px solid #6c7885;bo
 <button data-tool="status">Refresh summary</button> <button data-tool="support">Open troubleshooting details</button></div>
 </section>
 <section id="about" hidden><h2 class="title" tabindex="-1">About Frocko</h2>
-<div class="privacyrow"><b>Frocko 0.12.0 · Power User Update</b>
-<p>Built on Mozilla Firefox ENGINE_VERSION. Frocko uses a separate profile and launcher.</p>
-<p>To check the engine, open Help → About Firefox. For Frocko installers, use Verify Frocko update in Start with the matching .sig file. <a href="#security">Update checks and recovery</a></p>
-<a href="#layout">Customize tabs</a></div></section>
+<div class="privacyrow" style="background:linear-gradient(125deg,#173b38,#252a37)">
+<img src="FROG_ICON" width="84" height="84" alt=""><h3 style="font-size:28px">Frocko</h3>
+<p>Identity preview · 0.13.0 · Windows x64</p><p>Powered by Mozilla Firefox ENGINE_VERSION</p>
+<button data-tool="about">Open About &amp; Updates</button></div>
+<div class="privacyrow"><h3>Independent by design</h3>
+<p>Frocko uses its own launcher, preferences and profile. Mozilla provides the Firefox engine. For engine updates, use Help → About Firefox in this window.</p>
+<a href="#security">Security &amp; recovery</a> <a href="#tools">Troubleshooting</a></div></section>
 <p role="status" id="toolStatus"></p><footer><span role="status" id="status">Changes apply after restarting Frocko.</span><button id="save">Save changes</button></footer></main>
 <script nonce="NONCE">
 const $=id=>document.getElementById(id), palettes=PALETTES, initial=CURRENT_STATE;
@@ -405,7 +408,7 @@ $('powerSave').onclick=async()=>{
 let powerLoaded=false;
 const pages=[...document.querySelectorAll('main > section')];
 const commands=[
- ['Process manager','processes'],['Tab unload order','unloads'],['Manage extensions','addons'],
+ ['About and updates','about'],['Process manager','processes'],['Tab unload order','unloads'],['Manage extensions','addons'],
  ['Import browser data','import'],['Troubleshooting details','support'],
  ...Array.from(document.querySelectorAll('nav a:not([href="#commands"])'),link=>[link.textContent.trim(),link.getAttribute('href')])
 ];

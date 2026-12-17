@@ -19,6 +19,9 @@ class TestAppearance {
         if(!path.Contains(@"\preview\"))throw new Exception("Run in a disposable preview copy only.");
         string profile=Path.Combine(path,"runtime","test");
         Directory.CreateDirectory(Path.Combine(profile,"chrome"));
+        string settings=Appearance.Page("identity-test");
+        if(settings.Contains("FROG_ICON") || !settings.Contains("data:image/svg+xml;base64,") ||
+            !settings.Contains("data-tool=\"about\""))throw new Exception("Missing Frocko identity");
         var themes=new HashSet<string>();
         for(int i=0;i<9;i++){
             if(!Appearance.Save(i+"%7C1%7C1%7CPip%7C3"))throw new Exception("Save failed");

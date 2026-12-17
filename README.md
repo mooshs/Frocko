@@ -1,4 +1,4 @@
-# Frocko 0.12.0 | Windows x64
+# Frocko 0.13.0 preview | Windows x64
 
 Frocko began as Froggo Gecko, a Windows browser project built around a separate copy of **Mozilla Firefox**. The Frocko project customizes that copy with its own launcher, profile, policies, themes and local tools. The Firefox engine comes from Mozilla. This repository contains the Frocko customization layer and has no fork of the Mozilla engine source tree. The original project folder name preserves profile paths.
 
@@ -7,6 +7,18 @@ Frocko began as Froggo Gecko, a Windows browser project built around a separate 
 **mooshs** created Frocko, directed its design and tested it on Windows. **ChatGPT (OpenAI Codex)** contributed implementation, debugging, automated tests and documentation. Thanks to Mozilla and the Firefox contributors for the browser underneath, and to the independent extension developers. Frocko is an independent project.
 
 Double-click **Frocko.exe**. Keep the executable, frog.ico, assets, configuration and private runtime together. The executable is unsigned. Keep SmartScreen enabled.
+
+## 0.13.0 - Identity Update preview
+
+Open **Frocko Settings → About Frocko → Open About & Updates**, search Commands for About and updates, or run `Frocko.exe --about`. The native Windows window shows the launcher version and reads the version of the newest prepared Frocko engine without starting a browser. Check now contacts Mozilla and the GitHub public release API. This private project has no public installer feed.
+
+The first-run extension chooser and settings use the Frocko icon. New installer builds include an About Frocko shortcut and frog uninstaller icon. Run Test-Identity.ps1 after building to verify the native window. Firefox remains identified in Mozilla notices, security prompts, engine processes and its updater.
+
+### Firefox source build investigation
+
+[Mozilla’s Windows build guide](https://firefox-source-docs.mozilla.org/setup/windows_build.html) calls for at least 40 GB free disk space, 4 GB RAM (8 GB or more recommended) and MozillaBuild. A separate source checkout, object directory and toolchain would be needed for an independent engine build. No Mozilla checkout or toolchain was installed for this preview.
+
+Before replacing the engine, compare an unmodified source build with the current private runtime. Test a distinct application identity, dedicated profile paths, extension signature checks, sandboxing, certificate warnings, startup registration and update delivery in a disposable Windows environment. Keep upstream security fixes and license notices traceable. The current installer pins a specific engine manifest and must be updated separately for any rebuilt engine.
 
 ## 0.12.0 - Power User Update
 
@@ -61,7 +73,7 @@ For manual verification put the original setup filename and matching .exe.sig to
 
 Use Windows x64 with .NET Framework 4.8, PowerShell 7 and a project Python environment with PySide6. Run python make_icon.py if frog.ico is missing, then Build Frocko.bat. Supply a separately prepared private engine matching engine.sha256 under runtime/engine-162.0.1 including its .ready marker. Run python test_frocko.py.
 
-Use --lab-only after the compiler path to build only the test installer. Run python build_setup.py with the path to NSIS 3.13 makensis.exe. It expects a fresh sibling review-0.12.0/final output directory. Test-Setup.ps1 runs the isolated lab build with redirected shortcuts and no registry writes. Run it only on your own build. Sign-Frocko.ps1 requires the original developer account and external private key. Run python test_distribution.py after signing. Never commit installers, profiles, clips or key material other than the public XML.
+Use --lab-only after the compiler path to build only the test installer. Run python build_setup.py with the path to NSIS 3.13 makensis.exe. It expects a fresh sibling review-0.13.0/final output directory. Test-Setup.ps1 runs the isolated lab build with redirected shortcuts and no registry writes. Run it only on your own build. Sign-Frocko.ps1 requires the original developer account and external private key. Run python test_distribution.py after signing. Never commit installers, profiles, clips or key material other than the public XML.
 
 ## 0.8.0 - Privacy
 

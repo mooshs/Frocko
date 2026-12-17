@@ -1,12 +1,12 @@
 $ErrorActionPreference='Stop'
 Add-Type -AssemblyName UIAutomationClient,UIAutomationTypes
-$root=(Resolve-Path "$PSScriptRoot\..\review-0.12.0\final").Path
+$root=(Resolve-Path "$PSScriptRoot\..\review-0.13.0\final").Path
 $env:TEMP=$root
 $env:TMP=$root
 $app="$root\lab\App"
 if(Test-Path "$root\lab"){throw "Use a fresh test directory"}
 if((Start-Process "$root\lab.exe" -WindowStyle Hidden -ArgumentList /S -Wait -PassThru).ExitCode){throw 'Install failed'}
-foreach($shortcut in 'Menu\Frocko','Menu\Verify Frocko update','Menu\Recover Frocko','Desktop\Frocko'){
+foreach($shortcut in 'Menu\Frocko','Menu\Verify Frocko update','Menu\Recover Frocko','Menu\About Frocko','Desktop\Frocko'){
     $lnk=(New-Object -ComObject WScript.Shell).CreateShortcut("$root\lab\$shortcut.lnk")
     if($lnk.TargetPath -ne "$app\Frocko.exe"){throw 'Wrong shortcut'}
 }
@@ -50,7 +50,7 @@ if(!$win.CloseMainWindow() -or !$win.WaitForExit(15000)){throw 'Second close fai
 'Power preferences, workspace tabs and audio policies after restart passed'
 Start-Process "$app\Uninstall.exe" -ArgumentList /S -WindowStyle Hidden -Wait
 for($i=0;$i -lt 45 -and (Test-Path "$app\Uninstall.exe");$i++){Start-Sleep 1}
-foreach($item in 'App\Frocko.exe','App\Uninstall.exe','App\runtime\engine-162.0.1\firefox.exe','Menu\Frocko.lnk','Desktop\Frocko.lnk','Menu\Verify Frocko update.lnk','Menu\Recover Frocko.lnk'){
+foreach($item in 'App\Frocko.exe','App\Uninstall.exe','App\runtime\engine-162.0.1\firefox.exe','Menu\Frocko.lnk','Desktop\Frocko.lnk','Menu\Verify Frocko update.lnk','Menu\Recover Frocko.lnk','Menu\About Frocko.lnk'){
     if(Test-Path "$root\lab\$item"){throw "Leftover $item"}
 }
 if(!(Test-Path "$app\runtime\profile\prefs.js")){throw 'Lost profile'}

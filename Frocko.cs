@@ -9,7 +9,7 @@ using System.Web.Script.Serialization;
 using System.Reflection;
 [assembly:AssemblyTitle("Frocko")]
 [assembly:AssemblyProduct("Frocko")]
-[assembly:AssemblyVersion("0.12.0.0")]
+[assembly:AssemblyVersion("0.13.0.0")]
 
 static class Frocko {
     const string AppId="Frocko.Browser.Desktop";
@@ -102,10 +102,8 @@ static class Frocko {
         if((File.Exists(path)||Directory.Exists(path)) && (File.GetAttributes(path)&FileAttributes.ReparsePoint)!=0)
             throw new IOException("Unexpected linked path: "+path);
     }
-    internal static string Prepare(string link){
-        SetCurrentProcessExplicitAppUserModelID(AppId);
-        string root=Path.Combine(dir,"runtime"),profile=Path.Combine(root,"profile");
-        Local(root);Local(profile);
+    static string EngineBinary(string root){
+        Local(root);
         string engine=null;Version latest=new Version();
         foreach(string path in Directory.GetDirectories(root,"engine-*")){
             Version v;
@@ -118,6 +116,22 @@ static class Frocko {
         if(engine==null)throw new IOException("Missing Frocko engine. Keep Frocko.exe with its runtime folder.");
         string binary=Path.Combine(engine,"firefox.exe");
         Local(binary);
+        return binary;
+    }
+    internal static void About(){
+        SetCurrentProcessExplicitAppUserModelID(AppId);
+        try{
+            var path=EngineBinary(Path.Combine(dir,"runtime"));
+            Privacy.Engine=FileVersionInfo.GetVersionInfo(path).ProductVersion;
+        }catch(IOException){Privacy.Engine="Unavailable";}
+        using(var window=new Identity())Application.Run(window);
+    }
+    internal static string Prepare(string link){
+        SetCurrentProcessExplicitAppUserModelID(AppId);
+        string root=Path.Combine(dir,"runtime"),profile=Path.Combine(root,"profile");
+        Local(root);Local(profile);
+        string binary=EngineBinary(root);
+        string engine=Path.GetDirectoryName(binary);
         foreach(string key in new[]{"APPDATA","LOCALAPPDATA","TEMP","TMP"}){
             string path=Path.Combine(root,key=="APPDATA"?"roaming":key=="LOCALAPPDATA"?"local":"temp");
             Local(path);Directory.CreateDirectory(path);Environment.SetEnvironmentVariable(key,path);

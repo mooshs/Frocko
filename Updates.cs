@@ -12,6 +12,8 @@ static class Updates {
     internal static volatile string App="Not checked";
     static volatile string release;
     static int active;
+    internal static bool Busy {get{return Volatile.Read(ref active)!=0;}}
+    internal static bool Available {get{return release!=null;}}
     static readonly string root=Path.Combine(AppDomain.CurrentDomain.BaseDirectory,"runtime");
     internal static bool Automatic {get{return !File.Exists(Path.Combine(root,"updates-off"));}}
     internal static void Toggle(bool enabled){

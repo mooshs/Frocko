@@ -1,4 +1,4 @@
-/* Frocko 0.12.0 - native Firefox controls, Modern Dark */
+/* Frocko 0.13.0 - native Firefox controls, Modern Dark */
 @-moz-document url("chrome://browser/content/browser.xhtml") {
   :root {
     --fg-base: #1c1b22; --fg-panel: #2b2a33; --fg-field: #1c1b22;
