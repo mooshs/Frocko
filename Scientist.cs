@@ -82,7 +82,7 @@ class Scientist : Form {
         else if(action=="on"||action=="off")Updates.Toggle(action=="on");
         else {
             string page=action=="addons"?"about:addons":action=="import"?"about:preferences#general":
-                action=="support"?"about:support":null;
+                action=="support"?"about:support":action=="unloads"?"about:unloads":action=="processes"?"about:processes":null;
             if(page==null)return null;
             Process.Start(new ProcessStartInfo(engine,"-profile \""+Path.Combine(root,"profile")+"\" -new-tab "+page){UseShellExecute=false});
         }

@@ -9,7 +9,7 @@ using System.Web.Script.Serialization;
 using System.Reflection;
 [assembly:AssemblyTitle("Frocko")]
 [assembly:AssemblyProduct("Frocko")]
-[assembly:AssemblyVersion("0.11.0.0")]
+[assembly:AssemblyVersion("0.12.0.0")]
 
 static class Frocko {
     const string AppId="Frocko.Browser.Desktop";
@@ -156,7 +156,7 @@ static class Frocko {
         var autoplay=new Dictionary<string,string[]>();
         autoplay[Appearance.YoutubeAutoplay?"Allow":"Block"]=youtube;
         cfg["policies"]["Permissions"]=new{Autoplay=autoplay};
-        cfg["policies"]["Bookmarks"]=new[]{new{Title="Frocko Settings",Placement="toolbar",URL="CONFIG_URL"},new{Title="Check download",Placement="toolbar",URL="CONFIG_URL#files"},new{Title="About Frocko",Placement="menu",URL="CONFIG_URL#about"}};
+        cfg["policies"]["Bookmarks"]=new[]{new{Title="Frocko Settings",Placement="toolbar",URL="CONFIG_URL"},new{Title="Commands",Placement="toolbar",URL="CONFIG_URL#commands"},new{Title="Check download",Placement="toolbar",URL="CONFIG_URL#files"},new{Title="About Frocko",Placement="menu",URL="CONFIG_URL#about"}};
         string policy=Path.Combine(dist,"policies.json");Local(policy);
         File.WriteAllText(policy,json.Serialize(cfg));
         return binary;

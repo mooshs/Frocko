@@ -6,7 +6,7 @@ using System.Text.RegularExpressions;
 static class Customize {
     // Vertical tabs, shortcuts, clock, bookmarks, right menu, custom colors, weather, light, panel and accent.
     internal const string Default="000000002b2a339ce582";
-    internal static bool Valid(string s){return Regex.IsMatch(s,@"\A[01]{6}[0-2][0-3][a-f0-9]{12}\z");}
+    internal static bool Valid(string s){return Regex.IsMatch(s,@"\A[01]{6}[0-2][0-3][a-f0-9]{12}([01]{2}[0-3])?\z");}
     static double Light(string panel){
         double l=0;
         for(int i=0;i<3;i++){
@@ -16,7 +16,7 @@ static class Customize {
         return l+.05;
     }
     internal static string[] Palette(string o){
-        string panel=o.Substring(8,6),accent=o.Substring(14);
+        string panel=o.Substring(8,6),accent=o.Substring(14,6);
         double l=Light(panel),ratio=l/Light(accent);
         string text=l>Math.Sqrt(1.05*.05)?"000000":"ffffff";
         if(Math.Max(ratio,1/ratio)<4.5)accent=text;
@@ -28,6 +28,13 @@ static class Customize {
     internal static string Layout(string o){
         const string at="browser.newtabpage.activity-stream.";
         var prefs=Pref("sidebar.verticalTabs",o[0]=='1');
+        // Legacy configurations retain the engine defaults.
+        string power=o.Length==20?"111":o.Substring(20);
+        int minutes=new[]{5,10,30,60}[power[2]-'0'];
+        prefs+=Pref("browser.tabs.splitView.enabled",power[0]=='1')
+            +Pref("browser.tabs.unloadOnLowMemory",power[1]=='1')
+            +Pref("browser.tabs.unloadTabInContextMenu",true)
+            +"\nuser_pref(\"browser.tabs.min_inactive_duration_before_unload\", "+(minutes*60000)+");";
         if(o[0]=='1')prefs+=Pref("sidebar.revamp",true)+"\nuser_pref(\"sidebar.visibility\", \"expand-on-hover\");";
         prefs+=Pref(at+"feeds.topsites",o[1]=='1')+Pref(at+"feeds.section.highlights",o[3]=='1');
         if(o[3]=='1')prefs+=Pref(at+"section.highlights.includeBookmarks",true)+Pref(at+"section.highlights.includeVisited",false)+Pref(at+"section.highlights.includeDownloads",false);

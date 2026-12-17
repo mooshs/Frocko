@@ -50,3 +50,25 @@ global.fetch=()=>{throw Error("Unexpected network access")};
 })().catch(e=>{console.error(e);process.exitCode=1});
 """
 subprocess.run(['node'],input=test.encode(),check=True)
+
+commands=script[script.index('const commands='):script.index('function showPage()')]
+fixture="""
+const assert=require('node:assert/strict');
+const items={}, $=id=>items[id]??={children:[],replaceChildren(){this.children=[]},append(b){this.children.push(b)},setAttribute(){},removeAttribute(){}};
+const document={querySelectorAll:()=>[],createElement:()=>({setAttribute(){},scrollIntoView(){},click(){this.onclick()}}),addEventListener(){}};
+let called;const tool=action=>called=action;
+"""+commands+"""
+$('query').value='TAB unload';
+$('query').oninput();
+assert.equal($('matches').children.length,1);
+$('query').onkeydown({key:'Enter'});
+assert.equal(called,'unloads');
+$('query').value='';$('query').oninput();
+$('query').onkeydown({key:'ArrowUp',preventDefault(){}});
+$('query').onkeydown({key:'Enter'});
+assert.equal(called,'support');
+$('query').value='none found';$('query').oninput();
+assert.equal($('matches').children.length,0);
+console.log('Command filtering, Enter, keyboard wrap and empty state passed');
+"""
+subprocess.run(['node'],input=fixture.encode(),check=True)

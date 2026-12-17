@@ -72,6 +72,18 @@ class TestAppearance {
         }
         if(Customize.Scene('0','3',1)!="" || !Customize.Scene('1','3',12).Contains("92dfed") ||
             !Customize.Scene('2','3',18).Contains("<circle"))throw new Exception("Pond");
+        if(!Customize.Layout(option).Contains("unload\", 600000"))throw new Exception("Legacy idle threshold");
+        for(int i=0;i<4;i++){
+            string power=option+"00"+i;
+            if(!Appearance.Save("0|1|1|Pip|0|1|11100|"+power) || !Appearance.Page("abc").Contains(power))
+                throw new Exception("Power settings persistence");
+            string config=Customize.Layout(power);
+            if(!config.Contains("splitView.enabled\", false") || !config.Contains("unloadOnLowMemory\", false") ||
+               !config.Contains("unload\", "+new[]{300000,600000,1800000,3600000}[i]+");") ||
+               Customize.Palette(power)[6]!=Customize.Palette(option)[6])throw new Exception("Power options");
+        }
+        if(Customize.Valid(option+"114")||Customize.Valid(option+"11"))throw new Exception("Invalid power settings");
+        Console.WriteLine("Split view, tab memory, preference migration and palette isolation passed");
         string sample=Path.Combine(profile,"scream01.wav");
         File.WriteAllBytes(sample,Convert.FromBase64String("UklGRiYAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQIAAACAgA=="));
         SoundPack.Import(profile,new[]{sample});

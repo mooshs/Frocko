@@ -84,6 +84,10 @@ footer{position:sticky;bottom:0;background:#181a21;padding:14px 0;border-top:1px
 select{font:inherit;color:inherit;background:#353c4c;border:1px solid #6c7885;border-radius:8px;padding:7px;max-width:100%}
 .privacyrow a{display:inline-block;margin-top:12px}
 @media(max-width:620px){.stats{grid-template-columns:1fr}}
+#query{background:#20252e;color:inherit;border:1px solid #66737f;border-radius:12px;padding:14px;width:100%;font:inherit}
+#matches{display:grid;gap:5px;margin-top:12px}
+#matches button{text-align:left;padding:12px 15px}
+#matches button[aria-selected=true]{background:#293e35;color:#c1f7ac;border-color:#97d982}
 </style>
 <aside><div class="brand"><svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="-28 -42 56 56">
 <ellipse cy="4" rx="26" ry="5" fill="#102e33" opacity=".64"/>
@@ -98,7 +102,8 @@ select{font:inherit;color:inherit;background:#353c4c;border:1px solid #6c7885;bo
 <path d="M4-30C7-39 18-35 16-26Q20-21 17-17" stroke="#bddc99" stroke-width="1.6" fill="none"/>
 <path d="M-13-29q4 2 8 0m11 0q4 2 8 0" stroke="#102e33" fill="none" stroke-width="1.5"/><g class="eyes"><g fill="#d1e4aa"><circle cx="-9" cy="-29" r="4.6"/><circle cx="10" cy="-29" r="4.6"/></g>
 <g fill="#102e33"><circle cx="-8" cy="-29" r="3"/><circle cx="11" cy="-29" r="3"/></g>
-<g fill="#edffd2"><circle cx="-7" cy="-30" r="1"/><circle cx="12" cy="-30" r="1"/></g></g></svg>Frocko</div><h1>Settings</h1><nav aria-label="Settings"><a href="#appearance"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h18v16H3z M3 9h18 M8 9v11"/></svg>Appearance</a>
+<g fill="#edffd2"><circle cx="-7" cy="-30" r="1"/><circle cx="12" cy="-30" r="1"/></g></g></svg>Frocko</div><h1>Settings</h1><nav aria-label="Settings"><a href="#commands"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6l6 6-6 6 M12 18h8"/></svg>Commands</a>
+<a href="#appearance"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h18v16H3z M3 9h18 M8 9v11"/></svg>Appearance</a>
 <a href="#layout"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18v14H3z M9 5v14 M5 9h2 M5 12h2"/></svg>Tabs & playback</a>
 <a href="#home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8 M5 10v11h5v-7h4v7h5V10"/></svg>New tab</a>
 <a href="#privacy"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l8 4v6q0 6-8 10-8-4-8-10V6z M8 12l3 3 5-6"/></svg>Privacy</a>
@@ -116,7 +121,20 @@ select{font:inherit;color:inherit;background:#353c4c;border:1px solid #6c7885;bo
 <div id="preview" style="padding:16px;border-radius:14px;margin:14px 0"><b style="border-top:3px solid var(--edge);padding:6px">Frocko</b>　＋<div style="margin-top:14px">←　→　↻　　Search or enter address</div></div>
 <p>Text and low-contrast accents switch to black or white for readability. Selecting a preset turns off custom colors.</p>
 </section>
+<section id="commands" hidden>
+<h2 class="title">Commands</h2>
+<input type="search" id="query" role="combobox" aria-controls="matches" aria-expanded="true" aria-label="Find a command" placeholder="Search settings and browser tools…" autocomplete="off">
+<div id="matches" role="listbox" aria-label="Commands"></div>
+<p id="hint">Use ↑ and ↓ to select, Enter to open and Esc to return. Press Alt+K inside Settings to search.</p></section>
 <section id="layout" hidden><h2 class="title" tabindex="-1">Tabs & playback</h2>
+<div class="privacyrow"><h3>Split view</h3>
+<label><input id="split" type="checkbox"> Show split view in the tab menu</label>
+<p>Ctrl-click two tabs, then right-click either selected tab and choose the split view option.</p></div>
+<div class="privacyrow"><h3>Tab memory</h3>
+<label><input type="checkbox" id="unload"> Unload inactive tabs when memory runs low</label>
+<div class="row"><label>Minimum idle time <select id="idle"><option>5 minutes</option><option>10 minutes</option><option>30 minutes</option><option>1 hour</option></select></label></div>
+<p>This sets eligibility under memory pressure. Tabs do not automatically close on a timer. Right-click a tab to unload it manually.</p>
+<button data-tool="unloads">Tab unload order</button> <button data-tool="processes">Process manager</button></div>
 <h2>Tabs and toolbar</h2><div class="row">
 <label><input type="checkbox" id="compact"> Compact toolbar</label><label><input type="checkbox" id="vertical"> Vertical tabs · expand on hover</label>
 <label><input type="checkbox" id="rightMenu"> Menu on the right</label></div>
@@ -185,7 +203,7 @@ select{font:inherit;color:inherit;background:#353c4c;border:1px solid #6c7885;bo
 <button data-tool="status">Refresh summary</button> <button data-tool="support">Open troubleshooting details</button></div>
 </section>
 <section id="about" hidden><h2 class="title" tabindex="-1">About Frocko</h2>
-<div class="privacyrow"><b>Frocko 0.11.0 · Security and Reliability</b>
+<div class="privacyrow"><b>Frocko 0.12.0 · Power User preview</b>
 <p>Built on Mozilla Firefox ENGINE_VERSION. Frocko uses a separate profile and launcher.</p>
 <p>To check the engine, open Help → About Firefox. For Frocko installers, use Verify Frocko update in Start with the matching .sig file. <a href="#security">Update checks and recovery</a></p>
 <a href="#layout">Customize tabs</a></div></section>
@@ -231,9 +249,13 @@ palettes.forEach(([name,base,panel,field,hover,text,accent,r],i)=>{
 const layoutIds=['vertical','shortcuts','clock','marks','rightMenu','custom'],o=initial[7];
 layoutIds.forEach((id,i)=>$(id).checked=o[i]==='1');
 $('weather').selectedIndex=+o[6];$('light').selectedIndex=+o[7];
-$('panelColor').value='#'+o.slice(8,14);$('accentColor').value='#'+o.slice(14);
+$('panelColor').value='#'+o.slice(8,14);$('accentColor').value='#'+o.slice(14,20);
+const power=o.slice(20)||'111';
+$('split').checked=power[0]==='1';$('unload').checked=power[1]==='1';$('idle').selectedIndex=+power[2];
+$('unload').onchange=()=>{$('idle').disabled=!$('unload').checked};
+$('unload').onchange();
 function layoutValues(){
- return layoutIds.map(id=>+$(id).checked).join('')+$('weather').selectedIndex+$('light').selectedIndex+$('panelColor').value.slice(1)+$('accentColor').value.slice(1);
+ return layoutIds.map(id=>+$(id).checked).join('')+$('weather').selectedIndex+$('light').selectedIndex+$('panelColor').value.slice(1)+$('accentColor').value.slice(1)+Number($('split').checked)+Number($('unload').checked)+$('idle').selectedIndex;
 }
 function paint(){
  const theme=palettes[selected],custom=$('custom').checked,bg=custom?$('panelColor').value:'#'+theme[2];
@@ -309,9 +331,44 @@ $('backups').onchange=()=>tool($('backups').checked?'backup-on':'backup-off');
 $('automatic').onchange=()=>tool($('automatic').checked?'on':'off');
 tool('status');
 const pages=[...document.querySelectorAll('main > section')];
+const commands=[
+ ['Process manager','processes'],['Tab unload order','unloads'],['Manage extensions','addons'],
+ ['Import browser data','import'],['Troubleshooting details','support'],
+ ...Array.from(document.querySelectorAll('nav a:not([href="#commands"])'),link=>[link.textContent.trim(),link.getAttribute('href')])
+];
+let previousPage='#appearance',cursor=0;
+function filterCommands(){
+ const query=$('query').value.trim().toLowerCase();
+ const results=commands.filter(([name])=>name.toLowerCase().includes(query));
+ $('matches').replaceChildren();
+ if(!results.length){$('matches').textContent='No matching commands.';$('query').removeAttribute('aria-activedescendant');return}
+ cursor=(cursor+results.length)%results.length;
+ results.forEach(([label,action],i)=>{
+  const b=document.createElement('button');b.textContent=label;b.id='cmd'+i;b.setAttribute('role','option');
+  b.setAttribute('aria-selected',String(i===cursor));
+  b.onclick=()=>{if(action.startsWith('#'))location.hash=action;else if(action==='/scientist')window.open(action,'_blank','noopener');else tool(action)};
+  $('matches').append(b);
+ });
+ $('query').setAttribute('aria-activedescendant','cmd'+cursor);
+}
+$('query').oninput=()=>{cursor=0;filterCommands()};
+$('query').onkeydown=e=>{
+ if(e.key==='Enter')$('matches').children[cursor]?.click();
+ if(e.key==='ArrowDown'||e.key==='ArrowUp'){
+  e.preventDefault();cursor+=e.key==='ArrowDown'?1:-1;filterCommands();
+  $('matches').children[cursor]?.scrollIntoView({block:'nearest'});
+ }
+ if(e.key==='Escape'){e.preventDefault();location.hash=previousPage}
+};
+document.addEventListener('keydown',e=>{
+ if(e.altKey && e.key.toLowerCase()==='k'){e.preventDefault();location.hash='#commands';$('query').focus()}
+});
 function showPage(){
  const active=pages.find(p=>'#'+p.id===location.hash)||pages[0];
  pages.forEach(p=>p.hidden=p!==active);
+ if(active.id==='commands'){
+  $('query').value='';cursor=0;filterCommands();$('query').focus();
+ }else previousPage='#'+active.id;
  for(const link of document.querySelectorAll('nav a')){
   if(link.hash==='#'+active.id)link.setAttribute('aria-current','page');
   else link.removeAttribute('aria-current');
@@ -326,7 +383,7 @@ function changed(){
  document.querySelector('footer').hidden=false;
 }
 document.querySelector('main').addEventListener('input',e=>{
- if(!['automatic','backups','pick'].includes(e.target.id))changed();
+ if(!['automatic','backups','pick','query'].includes(e.target.id))changed();
 });
 $('themes').addEventListener('click',changed);
 $('feed').addEventListener('click',changed);
