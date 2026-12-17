@@ -59,7 +59,22 @@ class Scientist : Form {
         cooldown=DateTime.Now.AddSeconds(mode==2?1:6);
         Play(group[rng.Next(group.Length)]);
     }
+    string settingsUrl;
+    readonly Timer powerTimer=new Timer();
+    void Forward(string args){
+        Process.Start(new ProcessStartInfo(engine,"-profile \""+Path.Combine(root,"profile")+"\" "+args){UseShellExecute=false});
+    }
     string Tools(string action){
+        if(action=="power")return new System.Web.Script.Serialization.JavaScriptSerializer().Serialize(new{config=Power.Current,error=Power.Error});
+        if(action.StartsWith("savepower:")){
+            try{Power.Save(Uri.UnescapeDataString(action.Substring(10)));return "OK";}
+            catch(Exception){return "Check workspace names, web addresses, limits and duplicate audio rules.";}
+        }
+        if(action.StartsWith("space:")){
+            int index;
+            if(!int.TryParse(action.Substring(6),out index)||index<0||index>=Power.Current.spaces.Length)return null;
+            Forward(Power.Current.Tabs(index));return "OK";
+        }
         if(action=="status"){
             var installed=new System.Collections.Generic.Dictionary<string,string>();
             try{
@@ -83,6 +98,7 @@ class Scientist : Form {
         else {
             string page=action=="addons"?"about:addons":action=="import"?"about:preferences#general":
                 action=="support"?"about:support":action=="unloads"?"about:unloads":action=="processes"?"about:processes":null;
+            if(action=="settings"||action=="commands"||action=="files")page=settingsUrl+"#"+action;
             if(page==null)return null;
             Process.Start(new ProcessStartInfo(engine,"-profile \""+Path.Combine(root,"profile")+"\" -new-tab "+page){UseShellExecute=false});
         }
@@ -127,6 +143,12 @@ class Scientist : Form {
         }
         mode=settings[0];volume=settings[1];frequency=settings[2];
         Application.ApplicationExit+=delegate{foreach(var v in voices)v.Close();};
+        powerTimer.Interval=40;
+        powerTimer.Tick+=delegate{
+            if(!Power.Current.gestures && Power.Current.keys.All(k=>k==""))return;
+            try{Power.Poll(h=>counts.ContainsKey(h),key=>Tools(key));}catch(System.ComponentModel.Win32Exception){}
+        };
+        powerTimer.Start();
         timer.Interval=300;timer.Tick+=delegate{Scan();};timer.Start();
         if(audibleTest)foreach(var player in voices){
             player.MediaEnded+=delegate{File.AppendAllText(Path.Combine(root,"events.txt"),"ended "+player.Source.Segments.Last()+Environment.NewLine);};
@@ -220,9 +242,10 @@ class Scientist : Form {
                             if(lines[0]=="POST "+route+" HTTP/1.1"){
                                 if(!lines.Contains("Origin: http://"+host))continue;
                                 string len=lines.FirstOrDefault(x=>x.StartsWith("Content-Length: "));
-                                int n;if(len==null||!int.TryParse(len.Substring(16),out n)||n<0||n>(settings?512:32))continue;
+                                int n;if(len==null||!int.TryParse(len.Substring(16),out n)||n<0||n>(settings?131072:32))continue;
                                 var bytes=new byte[n];int pos=0;
                                 while(pos<n){int read=stream.Read(bytes,pos,n-pos);if(read==0)break;pos+=read;}
+                                if(pos!=n)continue;
                                 var form=Encoding.ASCII.GetString(bytes);
                                 if(board){
                                     if(!lines.Any(line=>string.Equals(line,"X-Froggo: "+nonce,StringComparison.OrdinalIgnoreCase)))continue;
@@ -261,6 +284,7 @@ class Scientist : Form {
         if(engine==null)return;
         var panel=new Scientist(engine);
         string boardUrl=panel.Serve(true);
+        panel.settingsUrl=boardUrl.Replace("/scientist","/settings");
         string policy=Path.Combine(Path.GetDirectoryName(engine),"distribution","policies.json");
         File.WriteAllText(policy,File.ReadAllText(policy).Replace("BOARD_URL",boardUrl).Replace("CONFIG_URL",boardUrl.Replace("/scientist","/settings")));
         var page=audit?boardUrl:File.Exists(choices) && Array.IndexOf(args,"addons")<0?"about:newtab":panel.Serve(false);

@@ -23,9 +23,14 @@ with tempfile.TemporaryDirectory(dir=root/'preview') as tmp:
     compiler=Path(os.environ['WINDIR'])/'Microsoft.NET/Framework64/v4.0.30319/csc.exe'
     exe=Path(tmp)/'TestReliability.exe'
     subprocess.run([compiler,'/nologo','/out:'+str(exe),'/resource:'+str(Path(tmp)/'public.xml')+',FrockoKey',
-        '/r:System.Windows.Forms.dll,System.Security.dll,System.Web.Extensions.dll','Recovery.cs','Updates.cs',
-        'Privacy.cs','Distribution.cs','TestReliability.cs'],cwd=root,env=env,check=True)
+        '/r:System.Drawing.dll,System.Windows.Forms.dll,System.Security.dll,System.Web.Extensions.dll','Recovery.cs','Updates.cs',
+        'Power.cs','Privacy.cs','Distribution.cs','TestReliability.cs'],cwd=root,env=env,check=True)
     subprocess.run([exe],cwd=tmp,env=env,check=True)
+    # Also run the release verifier suite on a synthetic payload in this lab.
+    dist=Path(tmp)/'TestDistribution.exe'
+    subprocess.run([compiler,'/nologo','/out:'+str(dist),'/resource:'+str(Path(tmp)/'public.xml')+',FrockoKey',
+        '/r:System.Windows.Forms.dll','Distribution.cs','TestDistribution.cs'],cwd=root,env=env,check=True)
+    subprocess.run([dist,Path(tmp)/'fixture'/'Frocko-Setup-0.13.0-x64.exe'],cwd=tmp,env=env,check=True)
     subprocess.run(['powershell.exe','-NoProfile','-Command',"""
         if((Get-Content .\\test.part -Stream Zone.Identifier) -notcontains 'ZoneId=3'){throw 'Missing zone'}
     """],cwd=tmp,env=env,check=True)

@@ -152,9 +152,8 @@ static class Frocko {
         if(!System.Text.RegularExpressions.Regex.IsMatch(pick,"^[YN]{2}$"))throw new IOException("Invalid extension choices.");
         var json=new JavaScriptSerializer();
         var cfg=json.Deserialize<Dictionary<string,Dictionary<string,object>>>(File.ReadAllText(Path.Combine(dir,"addons",pick+".json")));
-        var youtube=new[]{"https://www.youtube.com","https://youtube.com","https://m.youtube.com"};
-        var autoplay=new Dictionary<string,string[]>();
-        autoplay[Appearance.YoutubeAutoplay?"Allow":"Block"]=youtube;
+        Power.Load();
+        var autoplay=Power.Current.Audio(Appearance.YoutubeAutoplay);
         cfg["policies"]["Permissions"]=new{Autoplay=autoplay};
         cfg["policies"]["Bookmarks"]=new[]{new{Title="Frocko Settings",Placement="toolbar",URL="CONFIG_URL"},new{Title="Commands",Placement="toolbar",URL="CONFIG_URL#commands"},new{Title="Check download",Placement="toolbar",URL="CONFIG_URL#files"},new{Title="About Frocko",Placement="menu",URL="CONFIG_URL#about"}};
         string policy=Path.Combine(dist,"policies.json");Local(policy);

@@ -26,7 +26,7 @@ for path in files:
     install.extend([f'SetOutPath "$INSTDIR\\{path.parent}"', f'File "{path}"'])
     remove.append(f'Delete "$INSTDIR\\{path}"')
 remove.extend(f'RMDir "$INSTDIR\\{d}"' for d in sorted(dirs,key=lambda d:-len(d.parts)) if d.parts)
-for lab in (True,False):
+for lab in ((True,) if '--lab-only' in sys.argv[2:] else (True,False)):
     dest = out / ('lab.exe' if lab else 'Frocko-Setup-0.12.0-x64.exe')
     if dest.exists():
         raise FileExistsError(dest)

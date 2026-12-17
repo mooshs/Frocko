@@ -88,6 +88,12 @@ select{font:inherit;color:inherit;background:#353c4c;border:1px solid #6c7885;bo
 #matches{display:grid;gap:5px;margin-top:12px}
 #matches button{text-align:left;padding:12px 15px}
 #matches button[aria-selected=true]{background:#293e35;color:#c1f7ac;border-color:#97d982}
+#power textarea,#power input[type=text]{display:block;width:100%;max-width:100%;margin:6px 0 12px;padding:10px;background:#181a21;border:1px solid #66737f;border-radius:9px;color:inherit;font:inherit;resize:vertical}
+#power .stack{display:block}
+#keyGrid{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(235px,100%),1fr))}
+#keyGrid label{justify-content:space-between;flex-wrap:wrap}
+#powerSave{background:#b9f49e;color:#18251c;font-weight:600}
+#powerBar{position:sticky;bottom:0;background:#181a21;padding:12px 0}
 </style>
 <aside><div class="brand"><svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="-28 -42 56 56">
 <ellipse cy="4" rx="26" ry="5" fill="#102e33" opacity=".64"/>
@@ -104,6 +110,7 @@ select{font:inherit;color:inherit;background:#353c4c;border:1px solid #6c7885;bo
 <g fill="#102e33"><circle cx="-8" cy="-29" r="3"/><circle cx="11" cy="-29" r="3"/></g>
 <g fill="#edffd2"><circle cx="-7" cy="-30" r="1"/><circle cx="12" cy="-30" r="1"/></g></g></svg>Frocko</div><h1>Settings</h1><nav aria-label="Settings"><a href="#commands"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6l6 6-6 6 M12 18h8"/></svg>Commands</a>
 <a href="#appearance"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h18v16H3z M3 9h18 M8 9v11"/></svg>Appearance</a>
+<a href="#power"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2L4 14h7l-1 8 10-13h-7z"/></svg>Power tools</a>
 <a href="#layout"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18v14H3z M9 5v14 M5 9h2 M5 12h2"/></svg>Tabs & playback</a>
 <a href="#home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8 M5 10v11h5v-7h4v7h5V10"/></svg>New tab</a>
 <a href="#privacy"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l8 4v6q0 6-8 10-8-4-8-10V6z M8 12l3 3 5-6"/></svg>Privacy</a>
@@ -126,6 +133,20 @@ select{font:inherit;color:inherit;background:#353c4c;border:1px solid #6c7885;bo
 <input type="search" id="query" role="combobox" aria-controls="matches" aria-expanded="true" aria-label="Find a command" placeholder="Search settings and browser tools…" autocomplete="off">
 <div id="matches" role="listbox" aria-label="Commands"></div>
 <p id="hint">Use ↑ and ↓ to select, Enter to open and Esc to return. Press Alt+K inside Settings to search.</p></section>
+<section id="power" hidden><h2 class="title">Power tools</h2>
+<fieldset id="powerFields" disabled style="border:0;margin:0;padding:0;min-width:0">
+<div class="privacyrow"><h3>Tab workspaces</h3>
+<p>Open a saved set of links alongside your tabs. Enter one HTTP or HTTPS address per line. Save up to 12 sets of 16 links. Avoid private or temporary login links.</p>
+<div id="spaces"></div><button id="addSpace">+ New workspace</button></div>
+<div class="privacyrow"><h3>Keyboard shortcuts</h3><div id="keyGrid"></div>
+<p>Hold Ctrl and Shift, then press the number on the top row. These extra shortcuts operate while Frocko is focused. Existing browser and website bindings still apply.</p></div>
+<div class="privacyrow"><h3>Mouse gestures</h3><label><input type="checkbox" id="gestures"> Enable Ctrl + Shift gestures</label>
+<p>Hold both keys and move the pointer at least 100 pixels in one direction. Release to act. Left goes back, right goes forward, up reloads and down opens home.</p></div>
+<div class="privacyrow"><h3>Autoplay with sound</h3>
+<p>Enter one site per line, including https:// and no page path. Keep YouTube in Tabs &amp; playback. Blocking autoplay still allows manual playback. Use the speaker on a tab to mute it completely.</p>
+<label class="stack">Allow<textarea rows="2" id="audioAllow" placeholder="https://music.example.org"></textarea></label>
+<label class="stack">Block<textarea rows="2" id="audioBlock" placeholder="https://news.example.org"></textarea></label></div>
+<div id="powerBar" class="row"><button id="powerSave">Save power tools</button><span id="powerMessage" role="status"></span></div></fieldset></section>
 <section id="layout" hidden><h2 class="title" tabindex="-1">Tabs & playback</h2>
 <div class="privacyrow"><h3>Split view</h3>
 <label><input id="split" type="checkbox"> Show split view in the tab menu</label>
@@ -203,7 +224,7 @@ select{font:inherit;color:inherit;background:#353c4c;border:1px solid #6c7885;bo
 <button data-tool="status">Refresh summary</button> <button data-tool="support">Open troubleshooting details</button></div>
 </section>
 <section id="about" hidden><h2 class="title" tabindex="-1">About Frocko</h2>
-<div class="privacyrow"><b>Frocko 0.12.0 · Power User preview</b>
+<div class="privacyrow"><b>Frocko 0.12.0 · Power User Update</b>
 <p>Built on Mozilla Firefox ENGINE_VERSION. Frocko uses a separate profile and launcher.</p>
 <p>To check the engine, open Help → About Firefox. For Frocko installers, use Verify Frocko update in Start with the matching .sig file. <a href="#security">Update checks and recovery</a></p>
 <a href="#layout">Customize tabs</a></div></section>
@@ -330,6 +351,58 @@ document.querySelectorAll('[data-tool]').forEach(b=>b.onclick=()=>tool(b.dataset
 $('backups').onchange=()=>tool($('backups').checked?'backup-on':'backup-off');
 $('automatic').onchange=()=>tool($('automatic').checked?'on':'off');
 tool('status');
+const powerMessage=$('powerMessage');
+async function powerRequest(action){
+ const r=await fetch('/settings',{method:'POST',headers:{'X-Froggo':'NONCE'},body:'tool:'+action});
+ if(!r.ok)throw Error();
+ return r.text();
+}
+const lines=value=>value.split(/\r?\n/).map(v=>v.trim()).filter(Boolean);
+function spaceEditor(item,index){
+ const box=document.createElement('div');
+ box.innerHTML='<hr><label class="stack">Name<input type="text" maxlength="40" placeholder="Research"></label><label class="stack">Links<textarea rows="3" placeholder="https://example.org"></textarea></label><div class="row"><button>Open saved tabs</button><button>Remove</button></div>';
+ box.querySelector('input').value=item.name;box.querySelector('textarea').value=item.urls.join('\n');
+ const [open,remove]=box.querySelectorAll('button');
+ open.disabled=index<0;
+ open.onclick=async()=>{try{await powerRequest('space:'+index);powerMessage.textContent='Requested saved tabs.'}catch{powerMessage.textContent='Could not open workspace.'}};
+ remove.onclick=()=>{box.remove();powerChanged()};
+ $('spaces').append(box);
+}
+function powerChanged(){
+ powerMessage.textContent='Unsaved power settings';
+ $('spaces').querySelectorAll('button:first-child').forEach(b=>b.disabled=true);
+}
+$('powerFields').oninput=powerChanged;
+$('addSpace').onclick=()=>{if($('spaces').children.length<12){spaceEditor({name:'',urls:[]},-1);powerChanged()}};
+async function readPower(){
+ try{
+  const {config,error}=JSON.parse(await powerRequest('power'));
+  $('spaces').replaceChildren();config.spaces.forEach(spaceEditor);
+  $('keyGrid').replaceChildren();
+  config.keys.forEach((value,i)=>{
+   const label=document.createElement('label');label.textContent='Ctrl + Shift + '+(i+1);
+   const select=document.createElement('select');
+   for(const [key,name] of Object.entries({'':'Off',commands:'Commands',settings:'Settings',files:'Check download',addons:'Extensions',unloads:'Tab memory',processes:'Processes'}))select.add(new Option(name,key));
+   select.value=value;label.append(select);$('keyGrid').append(label);
+  });
+  $('gestures').checked=config.gestures;
+  $('audioAllow').value=config.allow.join('\n');$('audioBlock').value=config.block.join('\n');
+  powerMessage.textContent=error;$('powerFields').disabled=false;
+ }catch{powerMessage.textContent='Power settings unavailable. Restart Frocko.'}
+}
+$('powerSave').onclick=async()=>{
+ const data={spaces:[...$('spaces').children].map(box=>({name:box.querySelector('input').value,urls:lines(box.querySelector('textarea').value)})),
+ keys:[...$('keyGrid').querySelectorAll('select')].map(s=>s.value),gestures:$('gestures').checked,
+ allow:lines($('audioAllow').value),block:lines($('audioBlock').value)};
+ try{
+  const body=encodeURIComponent(JSON.stringify(data));
+  if(body.length>131000){powerMessage.textContent='Shorten the list of links.';return}
+  const result=await powerRequest('savepower:'+body);
+  if(result!=='OK'){powerMessage.textContent=result;return}
+  await readPower();powerMessage.textContent='Saved. Restart Frocko for audio rules.';
+ }catch{powerMessage.textContent='Save failed.'}
+};
+let powerLoaded=false;
 const pages=[...document.querySelectorAll('main > section')];
 const commands=[
  ['Process manager','processes'],['Tab unload order','unloads'],['Manage extensions','addons'],
@@ -366,6 +439,7 @@ document.addEventListener('keydown',e=>{
 function showPage(){
  const active=pages.find(p=>'#'+p.id===location.hash)||pages[0];
  pages.forEach(p=>p.hidden=p!==active);
+ if(active.id==='power'&&!powerLoaded){powerLoaded=true;readPower()}
  if(active.id==='commands'){
   $('query').value='';cursor=0;filterCommands();$('query').focus();
  }else previousPage='#'+active.id;
@@ -383,6 +457,7 @@ function changed(){
  document.querySelector('footer').hidden=false;
 }
 document.querySelector('main').addEventListener('input',e=>{
+ if(e.target.closest('#power'))return;
  if(!['automatic','backups','pick','query'].includes(e.target.id))changed();
 });
 $('themes').addEventListener('click',changed);

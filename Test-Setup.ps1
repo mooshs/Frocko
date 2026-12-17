@@ -17,14 +17,37 @@ if($win.MainWindowTitle -notlike '*Welcome to Frocko*'){throw 'Missing onboardin
 $policy=Get-Content -Raw "$app\runtime\engine-162.0.1\distribution\policies.json" | ConvertFrom-Json
 if($policy.policies.DisableLaunchOnLogin -ne $true){throw 'Test engine could register for login'}
 $port=Get-Content "$app\runtime\sound-port.txt"
-Start-Process "$app\Frocko.exe" -WindowStyle Normal -ArgumentList "--url http://127.0.0.1:$port/settings"
+Start-Process "$app\Frocko.exe" -WindowStyle Normal -ArgumentList "--url http://127.0.0.1:$port/settings#power"
 Start-Sleep 5
 $el=[System.Windows.Automation.AutomationElement]::FromHandle($win.MainWindowHandle)
 $tabs=$el.FindAll([System.Windows.Automation.TreeScope]::Descendants,(New-Object System.Windows.Automation.PropertyCondition ([System.Windows.Automation.AutomationElement]::ControlTypeProperty),([System.Windows.Automation.ControlType]::TabItem))) | ForEach-Object {$_.Current.Name}
 $tabs
 if($tabs -notcontains 'Frocko Settings'){throw 'Link failed'}
+$base="http://127.0.0.1:$port"
+$markup=(Invoke-WebRequest "$base/settings" -UseBasicParsing).Content
+$nonce=[regex]::Match($markup,'<script nonce="([a-f0-9]+)"').Groups[1].Value
+if(!$nonce){throw 'Missing settings nonce'}
+function Invoke-LabCommand([string]$Command){
+    (Invoke-WebRequest "$base/settings" -Method Post -UseBasicParsing -Headers @{'X-Froggo'=$nonce;Origin=$base} -ContentType 'text/plain' -Body ("tool:"+$Command)).Content
+}
+$fixture=@{keys=@('commands','files','','');gestures=$true;spaces=@(@{name='Lab';urls=@("$base/settings#commands","$base/scientist")});allow=@('https://music.example.org');block=@('https://news.example.org')}
+if((Invoke-LabCommand ('savepower:'+ [uri]::EscapeDataString(($fixture | ConvertTo-Json -Depth 6 -Compress)))) -ne 'OK'){throw 'Save failed'}
+if((Invoke-LabCommand 'power' | ConvertFrom-Json).config.spaces[0].name -ne 'Lab'){throw 'Read failed'}
+if((Invoke-LabCommand 'space:0') -ne 'OK'){throw 'Workspace launch failed'}
+Start-Sleep 4
+$opened=$el.FindAll([System.Windows.Automation.TreeScope]::Descendants,(New-Object System.Windows.Automation.PropertyCondition ([System.Windows.Automation.AutomationElement]::ControlTypeProperty),([System.Windows.Automation.ControlType]::TabItem))) | ForEach-Object {$_.Current.Name}
+$opened
+if($opened.Count -lt ($tabs.Count+2)){throw 'Expected two more tabs'}
 if(!$win.CloseMainWindow()){throw 'Close failed'}
 if(!$win.WaitForExit(15000)){throw 'Browser still open'}
+Start-Sleep 10
+Start-Process "$app\Frocko.exe" -WindowStyle Normal
+Start-Sleep 7
+$policy=Get-Content -Raw "$app\runtime\engine-162.0.1\distribution\policies.json" | ConvertFrom-Json
+if($policy.policies.Permissions.Autoplay.Allow -notcontains 'https://music.example.org' -or $policy.policies.Permissions.Autoplay.Block -notcontains 'https://news.example.org'){throw 'Audio rules missing'}
+$win=Get-Process firefox | Where-Object {$_.Path -eq "$app\runtime\engine-162.0.1\firefox.exe" -and $_.MainWindowHandle -ne 0}
+if(!$win.CloseMainWindow() -or !$win.WaitForExit(15000)){throw 'Second close failed'}
+'Power preferences, workspace tabs and audio policies after restart passed'
 Start-Process "$app\Uninstall.exe" -ArgumentList /S -WindowStyle Hidden -Wait
 for($i=0;$i -lt 45 -and (Test-Path "$app\Uninstall.exe");$i++){Start-Sleep 1}
 foreach($item in 'App\Frocko.exe','App\Uninstall.exe','App\runtime\engine-162.0.1\firefox.exe','Menu\Frocko.lnk','Desktop\Frocko.lnk','Menu\Verify Frocko update.lnk','Menu\Recover Frocko.lnk'){

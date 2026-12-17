@@ -43,6 +43,26 @@ class TestReliability {
         Check(File.ReadAllText(Path.Combine(root,"appearance.txt"))=="testpalette" &&
             File.ReadAllText(Path.Combine(profile,"sessionstore.jsonlz4"))=="testsession" && File.Exists(Path.Combine(root,"resume-next")));
         Recovery.Toggle(root,true);Check(Recovery.Enabled(root));
+        var pref=new Power{gestures=true,keys=new[]{"commands","files","unloads",""},
+            spaces=new[]{new Power.Space{name="Research",urls=new[]{"https://example.org/a b","http://localhost:1234"}}},
+            allow=new[]{"https://music.example.org/"},block=new[]{"https://news.example.org"}};
+        var json=new System.Web.Script.Serialization.JavaScriptSerializer().Serialize(pref);
+        Power.Save(json);Power.Current=new Power();Power.Load();
+        var live=Power.Current;
+        Check(live.keys[0]=="commands" && live.gestures && live.spaces[0].name=="Research");
+        Check(live.Tabs(0)=="-new-tab \"https://example.org/a%20b\" -new-tab \"http://localhost:1234/\"");
+        Check(live.Audio(true)["Allow"].Length==4 && live.Audio(false)["Block"].Length==4);
+        Reject(()=>Power.Parse(json.Replace("commands","other")));
+        Reject(()=>Power.Parse(json.Replace("music.example.org/","news.example.org")));
+        Reject(()=>Power.Parse(json.Replace("music.example.org/","youtube.com")));
+        Reject(()=>Power.Parse(json.Replace("music.example.org/","music.example.org/path")));
+        foreach(var url in new[]{"javascript:alert(1)","file:///C:/","https://user:pass@example.org","https://example.org/\" -P"}){
+            try{Power.Url(url,false);throw new Exception("Accepted invalid link");}catch(ArgumentException){}
+        }
+        var origin=new System.Drawing.Point(0,0);
+        foreach(var d in new[]{new[]{-120,3,1},new[]{119,2,2},new[]{0,-150,3},new[]{0,130,5},new[]{15,10,0},new[]{150,155,0}})
+            Check(Power.Direction(origin,new System.Drawing.Point(d[0],d[1]))==d[2]);
+        Console.WriteLine("Workspace links, encrypted storage, shortcut actions, audio rules and gestures passed");
         Updates.Toggle(false);Check(!Updates.Automatic);Updates.Toggle(true);Check(Updates.Automatic);
         Check(Updates.Parse("162.0")==Updates.Parse("162.0.0"));
         Reject(()=>Updates.Asset("v0.10.0"));Reject(()=>Updates.Asset("v0.12.0"));Reject(()=>Updates.Asset("v0.13.0/../x"));
@@ -55,6 +75,8 @@ class TestReliability {
             File.WriteAllBytes(part+".sig",rsa.SignData(Encoding.UTF8.GetBytes(name+"\n"+hash),HashAlgorithmName.SHA256,RSASignaturePadding.Pkcs1));
             Check(Distribution.VerifyAs(part,name,part+".sig")==hash);
             Reject(()=>Distribution.VerifyAs(part,Updates.Asset("v0.14.0"),part+".sig"));
+            string fixture=Path.Combine(Directory.CreateDirectory(Path.Combine(dir,"fixture")).FullName,name);
+            File.Copy(part,fixture);File.Copy(part+".sig",fixture+".sig");
             File.AppendAllText(part,"!");Reject(()=>Distribution.VerifyAs(part,name,part+".sig"));
             File.WriteAllBytes(part+".sig",new byte[2]);Reject(()=>Distribution.VerifyAs(part,name,part+".sig"));
         }

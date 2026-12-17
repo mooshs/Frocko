@@ -1,4 +1,4 @@
-# Frocko 0.12.0 preview | Windows x64
+# Frocko 0.12.0 | Windows x64
 
 Frocko began as Froggo Gecko, a Windows browser project built around a separate copy of **Mozilla Firefox**. The Frocko project customizes that copy with its own launcher, profile, policies, themes and local tools. The Firefox engine comes from Mozilla. This repository contains the Frocko customization layer and has no fork of the Mozilla engine source tree. The original project folder name preserves profile paths.
 
@@ -8,7 +8,16 @@ Frocko began as Froggo Gecko, a Windows browser project built around a separate 
 
 Double-click **Frocko.exe**. Keep the executable, frog.ico, assets, configuration and private runtime together. The executable is unsigned. Keep SmartScreen enabled.
 
-## 0.12.0 - Power User preview
+## 0.12.0 - Power User Update
+
+Open **Frocko Settings → Power tools**. Use **Save power tools** for these options. They are stored in runtime/power.bin using Windows current-account encryption and are separate from recovery snapshots.
+
+- **Workspaces** open saved HTTP and HTTPS addresses together in new tabs, leaving current tabs open. Save up to 12 sets of 16 addresses. These are link lists, without tab history, container identity or login state.
+- **Shortcuts** assign actions to Ctrl+Shift+1 through 4 on the top row. They are off by default. The helper checks the configured chords while a recognized Frocko browser window is focused. Other keyboard bindings can also respond.
+- **Gestures** are opt-in. Hold Ctrl+Shift, move at least 100 pixels left, right, up or down and release for back, forward, reload or home. Diagonals are ignored.
+- **Site audio** sets autoplay permissions for HTTP and HTTPS origins after restart. Enter one origin per line without a page path. The main YouTube origins use Tabs & playback. Use tab mute to silence media you started manually.
+
+### Tab and command controls
 
 - Open **Commands** on the bookmarks toolbar or press Alt+K inside Settings. Type to filter, use the arrow keys and press Enter. Escape returns to the previous settings section.
 - **Tabs & playback** controls the native split view menu and automatic unloading under memory pressure. Choose a minimum idle time of 5, 10, 30 or 60 minutes. Save and restart Frocko to apply. Unloading a tab can discard unsaved page changes.
@@ -52,7 +61,7 @@ For manual verification put the original setup filename and matching .exe.sig to
 
 Use Windows x64 with .NET Framework 4.8, PowerShell 7 and a project Python environment with PySide6. Run python make_icon.py if frog.ico is missing, then Build Frocko.bat. Supply a separately prepared private engine matching engine.sha256 under runtime/engine-162.0.1 including its .ready marker. Run python test_frocko.py.
 
-Run python build_setup.py with the path to NSIS 3.13 makensis.exe. It expects a fresh sibling review-0.12.0/final output directory. Test-Setup.ps1 runs the isolated lab build with redirected shortcuts and no registry writes. Run it only on your own build. Sign-Frocko.ps1 requires the original developer account and external private key. Run python test_distribution.py after signing. Never commit installers, profiles, clips or key material other than the public XML.
+Use --lab-only after the compiler path to build only the test installer. Run python build_setup.py with the path to NSIS 3.13 makensis.exe. It expects a fresh sibling review-0.12.0/final output directory. Test-Setup.ps1 runs the isolated lab build with redirected shortcuts and no registry writes. Run it only on your own build. Sign-Frocko.ps1 requires the original developer account and external private key. Run python test_distribution.py after signing. Never commit installers, profiles, clips or key material other than the public XML.
 
 ## 0.8.0 - Privacy
 
