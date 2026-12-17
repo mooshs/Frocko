@@ -6,7 +6,7 @@ using System.Text;
 using System.Windows.Forms;
 
 static class Distribution {
-    internal const string Version="0.10.0";
+    internal const string Version="0.11.0";
     internal static string Link(string[] args){
         if(args.Length==0 || (args.Length==1 && args[0]=="addons"))return null;
         Uri u;
@@ -17,18 +17,20 @@ static class Distribution {
         return u.AbsoluteUri;
     }
     internal static string Verify(string path){
-        string name=Path.GetFileName(path);
+        return VerifyAs(path,Path.GetFileName(path),path+".sig");
+    }
+    internal static string VerifyAs(string path,string name,string signature){
         var match=System.Text.RegularExpressions.Regex.Match(name,@"\AFrocko-Setup-([0-9]+\.[0-9]+\.[0-9]+)-x64\.exe\z");
         if(!match.Success || new System.Version(match.Groups[1].Value)<new System.Version(Version))
             throw new InvalidDataException("Unexpected setup name or older version.");
-        if(new FileInfo(path+".sig").Length!=384)throw new InvalidDataException("Invalid signature length.");
+        if(new FileInfo(signature).Length!=384)throw new InvalidDataException("Invalid signature length.");
         using(var stream=File.OpenRead(path))
         using(var sha=SHA256.Create())
         using(var rsa=new RSACng())
         using(var key=new StreamReader(Assembly.GetExecutingAssembly().GetManifestResourceStream("FrockoKey"))){
             string hash=BitConverter.ToString(sha.ComputeHash(stream)).Replace("-","").ToLowerInvariant();
             rsa.FromXmlString(key.ReadToEnd());
-            if(!rsa.VerifyData(Encoding.UTF8.GetBytes(name+"\n"+hash),File.ReadAllBytes(path+".sig"),HashAlgorithmName.SHA256,RSASignaturePadding.Pkcs1))
+            if(!rsa.VerifyData(Encoding.UTF8.GetBytes(name+"\n"+hash),File.ReadAllBytes(signature),HashAlgorithmName.SHA256,RSASignaturePadding.Pkcs1))
                 throw new InvalidDataException("Frocko signature verification failed. Do not run this installer.");
             return hash;
         }

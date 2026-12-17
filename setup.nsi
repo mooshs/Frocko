@@ -1,6 +1,6 @@
 Unicode true
 RequestExecutionLevel user
-Name "Frocko 0.10.0"
+Name "Frocko 0.11.0"
 OutFile "@OUTPUT@"
 Icon "frog.ico"
 SetCompressor zlib
@@ -41,9 +41,10 @@ Section "Frocko"
  CreateDirectory "${MENU}"
  CreateShortcut "${MENU}\Frocko.lnk" "$INSTDIR\Frocko.exe"
  CreateShortcut "${MENU}\Verify Frocko update.lnk" "$INSTDIR\Frocko.exe" "--verify"
+ CreateShortcut "${MENU}\Recover Frocko.lnk" "$INSTDIR\Frocko.exe" "--recover"
 !ifndef LAB
  WriteRegStr HKCU "${ARP}" "DisplayName" "Frocko"
- WriteRegStr HKCU "${ARP}" "DisplayVersion" "0.10.0"
+ WriteRegStr HKCU "${ARP}" "DisplayVersion" "0.11.0"
  WriteRegStr HKCU "${ARP}" "DisplayIcon" "$INSTDIR\Frocko.exe"
  WriteRegStr HKCU "${ARP}" "UninstallString" '"$INSTDIR\Uninstall.exe"'
  WriteRegStr HKCU "${CLIENT}" "" "Frocko"
@@ -98,6 +99,7 @@ Section "Uninstall"
  Delete "$INSTDIR\desktop.marker"
  Delete "${MENU}\Frocko.lnk"
  Delete "${MENU}\Verify Frocko update.lnk"
+ Delete "${MENU}\Recover Frocko.lnk"
  RMDir "${MENU}"
 @REMOVE@
  Delete "$INSTDIR\Uninstall.exe"

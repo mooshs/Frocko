@@ -9,7 +9,7 @@ using System.Web.Script.Serialization;
 using System.Reflection;
 [assembly:AssemblyTitle("Frocko")]
 [assembly:AssemblyProduct("Frocko")]
-[assembly:AssemblyVersion("0.10.0.0")]
+[assembly:AssemblyVersion("0.11.0.0")]
 
 static class Frocko {
     const string AppId="Frocko.Browser.Desktop";
@@ -136,11 +136,17 @@ static class Frocko {
         foreach(string path in new[]{chrome,dist,Path.Combine(root,"scientist")}){Local(path);Directory.CreateDirectory(path);}
         string locker=Path.Combine(profile,"parent.lock");
         if(File.Exists(locker))File.Open(locker,FileMode.Open,FileAccess.ReadWrite,FileShare.None).Dispose();
+        try{Recovery.Save(root,false);}catch(Exception){Recovery.Status="Snapshot failed · check disk space or profile size";}
         foreach(string file in new[]{@"chrome\userChrome.css",@"chrome\userContent.css",@"chrome\frog.svg","user.js"}){
             string target=Path.Combine(profile,file);Local(target);File.Copy(Path.Combine(dir,file),target,true);
         }
         Privacy.Engine=System.Net.WebUtility.HtmlEncode(FileVersionInfo.GetVersionInfo(binary).ProductVersion);
         Appearance.Apply(profile);
+        string resume=Path.Combine(root,"resume-next");
+        if(File.Exists(resume)){
+            File.AppendAllText(Path.Combine(profile,"user.js"),"\nuser_pref(\"browser.sessionstore.resume_session_once\", true);\n");
+            File.Delete(resume);
+        }
         string choice=Path.Combine(root,"addon-choice.txt");
         string pick=File.Exists(choice)?File.ReadAllText(choice).Trim():"NN";
         if(!System.Text.RegularExpressions.Regex.IsMatch(pick,"^[YN]{2}$"))throw new IOException("Invalid extension choices.");
@@ -150,7 +156,7 @@ static class Frocko {
         var autoplay=new Dictionary<string,string[]>();
         autoplay[Appearance.YoutubeAutoplay?"Allow":"Block"]=youtube;
         cfg["policies"]["Permissions"]=new{Autoplay=autoplay};
-        cfg["policies"]["Bookmarks"]=new[]{new{Title="Frocko Settings",Placement="toolbar",URL="CONFIG_URL"},new{Title="About Frocko",Placement="menu",URL="CONFIG_URL#about"}};
+        cfg["policies"]["Bookmarks"]=new[]{new{Title="Frocko Settings",Placement="toolbar",URL="CONFIG_URL"},new{Title="Check download",Placement="toolbar",URL="CONFIG_URL#files"},new{Title="About Frocko",Placement="menu",URL="CONFIG_URL#about"}};
         string policy=Path.Combine(dist,"policies.json");Local(policy);
         File.WriteAllText(policy,json.Serialize(cfg));
         return binary;

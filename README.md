@@ -1,4 +1,4 @@
-# Frocko 0.10.0 | Windows x64
+# Frocko 0.11.0 | Windows x64
 
 Frocko began as Froggo Gecko, a Windows browser project built around a separate copy of **Mozilla Firefox**. The Frocko project customizes that copy with its own launcher, profile, policies, themes and local tools. The Firefox engine comes from Mozilla. This repository contains the Frocko customization layer and has no fork of the Mozilla engine source tree. The original project folder name preserves profile paths.
 
@@ -7,6 +7,21 @@ Frocko began as Froggo Gecko, a Windows browser project built around a separate 
 **mooshs** created Frocko, directed its design and tested it on Windows. **ChatGPT (OpenAI Codex)** contributed implementation, debugging, automated tests and documentation. Thanks to Mozilla and the Firefox contributors for the browser underneath, and to the independent extension developers. Frocko is an independent project.
 
 Double-click **Frocko.exe**. Keep the executable, frog.ico, assets, configuration and private runtime together. The executable is unsigned. Keep SmartScreen enabled.
+
+## 0.11.0 - Security and reliability
+
+Frocko disables engine launch at Windows sign-in for every extension configuration, including test copies. Start it with Frocko.exe to use the dedicated profile.
+
+Open **Frocko Settings → Security**. The daily engine check and daily snapshot are enabled by default and can be turned off separately.
+
+- **Check download** on the bookmarks toolbar lets you select or drop one file up to 128 MiB. SHA-256 is calculated locally. Only **Share hash and open VirusTotal** sends the hash to look for an existing report. [VirusTotal warns](https://docs.virustotal.com/docs/searching) that queried indicators can become public. Avoid sensitive files. Frocko never automatically uploads files. A missing or clean report does not establish safety.
+- **Updates** checks [Mozilla stable](https://product-details.mozilla.org/1.0/firefox_versions.json) at startup and caches successful checks for the UTC day. See Help → About Firefox for engine updates. Check now also checks the public GitHub release API without credentials. This private source-only project has no public package feed. Future releases need a vX.Y.Z tag, Frocko-Setup-X.Y.Z-x64.exe and matching .exe.sig. Downloads stay under runtime/update-* and require signature, version and Internet-zone checks before promotion. Run verified installers manually. Ignore incomplete .part files.
+- **Profile recovery** saves up to seven rotating snapshots under runtime/recovery, protected by Windows DPAPI for the current account. Snapshots include available appearance, sound and add-on preferences, the newest saved session and latest Firefox bookmark backup. Each snapshot is limited to 32 MiB. This excludes the passwords and cookies databases, history database, extensions and audio files. Session files can contain sensitive browsing data. Other processes running as you can potentially decrypt backups. Keep independent backups.
+- Close Frocko and run **Recover Frocko.bat** or the Start menu recovery shortcut. Choose a snapshot and items. Settings and tabs get a safety snapshot before replacement. Exported bookmark backups are unencrypted. Import them through Library → Import and Backup → Restore after reviewing the replacement prompt. Turning off automatic backups retains earlier snapshots.
+- **Extensions** reads Frocko's saved add-on inventory. Manage permissions and installed extensions in the native manager. **Import browser data** opens Frocko's General preferences. Use Import Data and choose your source and categories before confirming. **Troubleshooting** shows a local summary and opens detailed engine information on request.
+- Crash recovery stays enabled. Up to 50 closed tabs and five closed windows can be reopened subject to engine rules. Frocko enables built-in phishing, malware and download protections.
+
+Run python test_reliability.py in the project environment with Node.js available for the file checker test. Tests use disposable profiles and test-only keys.
 
 ## 0.10.0 - Customization
 
@@ -31,7 +46,7 @@ For manual verification put the original setup filename and matching .exe.sig to
 
 Use Windows x64 with .NET Framework 4.8, PowerShell 7 and a project Python environment with PySide6. Run python make_icon.py if frog.ico is missing, then Build Frocko.bat. Supply a separately prepared private engine matching engine.sha256 under runtime/engine-162.0.1 including its .ready marker. Run python test_frocko.py.
 
-Run python build_setup.py with the path to NSIS 3.13 makensis.exe. It expects a fresh sibling review-0.10.0/final output directory. Test-Setup.ps1 runs the isolated lab build with redirected shortcuts and no registry writes. Run it only on your own build. Sign-Frocko.ps1 requires the original developer account and external private key. Run python test_distribution.py after signing. Never commit installers, profiles, clips or key material other than the public XML.
+Run python build_setup.py with the path to NSIS 3.13 makensis.exe. It expects a fresh sibling review-0.11.0/final output directory. Test-Setup.ps1 runs the isolated lab build with redirected shortcuts and no registry writes. Run it only on your own build. Sign-Frocko.ps1 requires the original developer account and external private key. Run python test_distribution.py after signing. Never commit installers, profiles, clips or key material other than the public XML.
 
 ## 0.8.0 - Privacy
 

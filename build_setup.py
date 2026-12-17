@@ -4,11 +4,11 @@ import hashlib
 import subprocess
 import sys
 
-out = Path('../review-0.10.0/final').resolve()
+out = Path('../review-0.11.0/final').resolve()
 out.mkdir(parents=True, exist_ok=True)
 compiler = Path(sys.argv[1]).resolve()
 engine = Path('runtime/engine-162.0.1')
-files = list(map(Path, ['Frocko.exe', 'frog.ico', 'Choose Extensions.bat',
+files = list(map(Path, ['Frocko.exe', 'frog.ico', 'Choose Extensions.bat', 'Recover Frocko.bat',
     'user.js', 'Settings.html', 'Soundboard.html', 'Welcome.html',
     'chrome/frog.svg', 'chrome/Moonlit-Pond.svg', 'chrome/userContent.css',
     'chrome/userChrome.css', *['addons/'+s+'.json' for s in ('NN','NY','YN','YY')]]))
@@ -27,7 +27,7 @@ for path in files:
     remove.append(f'Delete "$INSTDIR\\{path}"')
 remove.extend(f'RMDir "$INSTDIR\\{d}"' for d in sorted(dirs,key=lambda d:-len(d.parts)) if d.parts)
 for lab in (True,False):
-    dest = out / ('lab.exe' if lab else 'Frocko-Setup-0.10.0-x64.exe')
+    dest = out / ('lab.exe' if lab else 'Frocko-Setup-0.11.0-x64.exe')
     if dest.exists():
         raise FileExistsError(dest)
     script = (Path('setup.nsi').read_text().replace('@OUTPUT@',str(dest))

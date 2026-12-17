@@ -59,6 +59,40 @@ class Scientist : Form {
         cooldown=DateTime.Now.AddSeconds(mode==2?1:6);
         Play(group[rng.Next(group.Length)]);
     }
+    string Tools(string action){
+        if(action=="status"){
+            var installed=new System.Collections.Generic.Dictionary<string,string>();
+            try{
+                var json=new System.Web.Script.Serialization.JavaScriptSerializer{MaxJsonLength=8388608};
+                string ext=Path.Combine(root,"profile","extensions.json");
+                if(new FileInfo(ext).Length>8388608)throw new InvalidDataException();
+                var db=json.Deserialize<ExtensionData>(File.ReadAllText(ext));
+                foreach(var item in db.addons){
+                    if(item.type=="extension" && !item.hidden && !item.isSystem && item.id!=null)
+                        installed[item.id]=(item.active?"Enabled":"Disabled")+" · "+item.version;
+                }
+            }catch(Exception){installed["error"]="Extension inventory unavailable";}
+            return new System.Web.Script.Serialization.JavaScriptSerializer().Serialize(new{
+                engine=Updates.Engine,app=Updates.App,automatic=Updates.Automatic,backup=Recovery.Status,backups=Recovery.Enabled(root),
+                extensions=installed,version=Distribution.Version,engineVersion=Privacy.Engine});
+        }
+        if(action=="check")Updates.Check(true);
+        else if(action=="download")Updates.Download();
+        else if(action=="backup-on"||action=="backup-off")Recovery.Toggle(root,action=="backup-on");
+        else if(action=="on"||action=="off")Updates.Toggle(action=="on");
+        else {
+            string page=action=="addons"?"about:addons":action=="import"?"about:preferences#general":
+                action=="support"?"about:support":null;
+            if(page==null)return null;
+            Process.Start(new ProcessStartInfo(engine,"-profile \""+Path.Combine(root,"profile")+"\" -new-tab "+page){UseShellExecute=false});
+        }
+        return "OK";
+    }
+    public class ExtensionData {public Addon[] addons {get;set;}}
+    public class Addon {
+        public string id {get;set;} public string version {get;set;} public string type {get;set;}
+        public bool hidden {get;set;} public bool active {get;set;} public bool isSystem {get;set;}
+    }
     bool Command(string action) {
         int id;
         if(action=="import"){
@@ -192,8 +226,13 @@ class Scientist : Form {
                                 var form=Encoding.ASCII.GetString(bytes);
                                 if(board){
                                     if(!lines.Any(line=>string.Equals(line,"X-Froggo: "+nonce,StringComparison.OrdinalIgnoreCase)))continue;
+                                    if(settings && form.StartsWith("tool:")){
+                                        try{body=Tools(form.Substring(5));}catch(Exception){continue;}
+                                        if(body==null)continue;
+                                    }else{
                                     if(settings ? !Appearance.Save(form) : !(bool)Invoke((Func<bool>)(()=>Command(form))))continue;
                                     body="OK";
+                                    }
                                 }else{
                                 if(!new[]{"","dark=Y","badger=Y","dark=Y&badger=Y"}.Contains(form))continue;
                                 var code=(form.Contains("dark=Y")?"Y":"N")+(form.Contains("badger=Y")?"Y":"N");
@@ -202,7 +241,8 @@ class Scientist : Form {
                                 body=html.Substring(0,html.IndexOf("<h1>"))+"<h1>Choices saved</h1><p>"+(code=="NN"?"uBlock Origin is included.":"Close Frocko and reopen it from its launcher to install your selections.")+"</p><p>You can close this tab.</p></main>";
                                 }
                             }else if(lines[0]!="GET "+route+" HTTP/1.1")continue;
-                            var output=Encoding.UTF8.GetBytes("HTTP/1.1 200 OK\r\nContent-Type: text/html; charset=utf-8\r\nCache-Control: no-store\r\nContent-Security-Policy: default-src 'none'; script-src 'nonce-"+nonce+"'; connect-src 'self'; style-src 'unsafe-inline'; img-src data:; form-action 'self'; frame-ancestors 'none'\r\nReferrer-Policy: same-origin\r\nConnection: close\r\n\r\n"+body);
+                            string type=lines[0].StartsWith("POST ") && board?"text/plain":"text/html";
+                            var output=Encoding.UTF8.GetBytes("HTTP/1.1 200 OK\r\nX-Content-Type-Options: nosniff\r\nContent-Type: "+type+"; charset=utf-8\r\nCache-Control: no-store\r\nContent-Security-Policy: default-src 'none'; script-src 'nonce-"+nonce+"'; connect-src 'self'; style-src 'unsafe-inline'; img-src data:; form-action 'self'; frame-ancestors 'none'\r\nReferrer-Policy: same-origin\r\nConnection: close\r\n\r\n"+body);
                             stream.Write(output,0,output.Length);
                         }
                     }catch(IOException){}catch(SocketException){}catch(InvalidOperationException){return;}catch(System.Reflection.TargetInvocationException){}
@@ -214,6 +254,7 @@ class Scientist : Form {
     [STAThread] static void Main(string[] args){
         Application.EnableVisualStyles();
         try {
+        if(args.Length==1 && args[0]=="--recover"){Recovery.Restore(root);return;}
         if(args.Length==1 && args[0]=="--verify"){Distribution.VerifyDialog();return;}
         string link=Distribution.Link(args);
         string engine=Frocko.Prepare(link);
@@ -226,6 +267,7 @@ class Scientist : Form {
         if(link!=null)page=(page=="about:newtab"?"":page+" ")+"\""+link+"\"";
         Process.Start(new ProcessStartInfo(engine,"-profile \""+Path.Combine(root,"profile")+"\" "+page+(audibleTest?" about:blank about:blank about:blank about:blank":audit?" about:blank":"")){UseShellExecute=false});
 
+        Updates.Check(false);
         Application.Run();
         }catch(Exception ex){MessageBox.Show(ex.Message,"Frocko startup",MessageBoxButtons.OK,MessageBoxIcon.Error);}
     }

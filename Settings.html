@@ -2,7 +2,50 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
 *{box-sizing:border-box}body{color-scheme:dark;background:#191b23;color:#f5f5fa;font:16px/1.5 "Segoe UI",sans-serif;margin:0}
-main{max-width:1080px;margin:auto;padding:24px 4% 80px}
+[hidden]{display:none!important}
+body{display:grid;grid-template-columns:242px minmax(0,900px);justify-content:center;gap:clamp(28px,5vw,80px);padding:0 4%;background:#181a21;font-size:15px}
+aside{position:sticky;top:0;align-self:start;max-height:100vh;overflow:auto;padding:36px 0}
+.brand{display:flex;align-items:center;gap:10px;font-size:23px;font-weight:700;letter-spacing:-.7px}
+.brand svg{width:40px;height:40px}
+aside h1{font-size:12px;letter-spacing:1.6px;text-transform:uppercase;color:#a0acbc;margin:32px 12px 10px}
+nav{display:grid;gap:4px}
+nav a{display:flex;align-items:center;gap:12px;padding:11px 13px;color:#c8cfdb;background:none;border:none;font-weight:500}
+nav a:hover{background:#272b35}
+nav svg{width:19px;height:19px;flex:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;fill:none}
+nav a[aria-current]{color:#b9f49e;background:#273c33}
+nav a:last-child{margin-top:16px;border-top:1px solid #343943;border-radius:0;padding-top:18px}
+main{min-width:0;padding:38px 0 16px;overflow-wrap:anywhere}
+.title{font-size:29px;line-height:40px;letter-spacing:-.8px;margin:0 0 20px}
+h3{font-size:17px;margin:0 0 10px}
+section>.row{margin:10px 0 14px}
+.row label{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+label{cursor:pointer}
+input[type=checkbox]{width:17px;height:17px;flex:none}
+input[type=color]{width:42px;height:32px;border:1px solid #525b69;border-radius:8px;padding:3px;background:#303440}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid #acf095;outline-offset:3px}
+.privacyrow button{margin-top:10px}
+#drop:hover,#drop:focus-within{background:#263a34}
+#pond .caption{background:#101c28ba;padding:8px 16px;border-radius:14px}
+#pond .caption p{color:#e2ebe7}
+#bars{min-width:0}
+#bars div{min-width:0}
+#themes button[aria-pressed=true]::after{content:"✓";float:right}
+@media(max-width:850px){
+ body{display:block}
+ aside{position:static;max-height:none;padding:16px 0 4px}
+ .brand,aside h1{display:inline-flex;vertical-align:middle;margin:0 10px 12px 0}
+ nav{display:flex;flex-wrap:wrap}
+ nav a,nav a:last-child{padding:7px 10px;font-size:14px;gap:7px;border:none;border-radius:9px;margin:0}
+ main{padding-top:16px}
+}
+@media(max-width:520px){
+ nav svg{display:none}
+ main .privacyrow,main .stats{padding:14px}
+ main #themes{grid-template-columns:1fr}
+ main #pond .row{gap:8px;padding:12px}
+ main #pond .caption{left:12px;top:12px}
+ footer #status{flex:1;min-width:90px;font-size:13px}
+}
 header,footer,.row{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
 h1,h2,p{margin:0}h1{font-size:30px;letter-spacing:-1px;margin-right:auto}h2{font-size:20px;margin:24px 0 12px}
 button,input,a{font:inherit;color:inherit}button,a,input[type=text]{border:1px solid #444958;border-radius:11px;padding:8px 15px;background:#303440;text-decoration:none}button,a{cursor:pointer}
@@ -17,13 +60,13 @@ strong{font-size:24px}small,#status,p{color:#c2cbd5;font-size:14px}#pond .row{pa
 @keyframes jump{0%,100%{translate:0 0}47%{translate:0 -68px;rotate:-9deg}}
 .still *{animation:none!important}
 @media(prefers-reduced-motion:reduce){#pond-frog.bounce{animation:none}}
-#themes{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;margin:12px 0 22px}
+#themes{display:grid;grid-template-columns:repeat(auto-fit,minmax(205px,1fr));gap:12px;margin:12px 0 22px}
 #themes button{padding:9px;text-align:left;font-weight:600}
 .sample{background:var(--base);border-radius:7px;display:block;padding-top:8px;margin-bottom:7px}
 .tab{display:block;background:var(--selected);width:48%;height:17px;margin-left:9px;border-radius:var(--radius) var(--radius) 0 0;border-top:2px solid var(--accent)}
 .bar{display:flex;background:var(--panel);color:var(--text);padding:6px 9px;gap:10px;align-items:center;font-size:13px}
 .field{background:var(--field);border-radius:var(--radius);padding:3px 12px;flex:1}
-footer{position:sticky;bottom:0;background:#191b23;padding:14px 0;border-top:1px solid #383c46;z-index:2;margin-top:20px}
+footer{position:sticky;bottom:0;background:#181a21;padding:14px 0;border-top:1px solid #383c46;z-index:2;margin-top:20px}
 #save{background:#a9e58b;color:#172920;font-weight:700;margin-left:auto}
 #privacy{scroll-margin-top:12px}
 .stats,.privacyrow{background:#272b36;padding:20px;border-radius:15px;margin:12px 0}
@@ -34,39 +77,66 @@ footer{position:sticky;bottom:0;background:#191b23;padding:14px 0;border-top:1px
 #bars i{display:block;background:#93d9b1;width:75%;margin:4px auto;border-radius:5px}
 .privacyrow label{display:flex;gap:10px;align-items:center;font-weight:600}
 .privacyrow p{margin:6px 0 0}
-.privacyrow input{width:18px;height:18px}
+.privacyrow input[type=checkbox]{width:18px;height:18px}
+#pick{display:block;width:100%;height:auto;min-width:0;cursor:pointer}
+#pick::file-selector-button{font:inherit;background:#ade897;color:#162319;border:0;border-radius:8px;padding:8px 14px;margin-right:12px;cursor:pointer}
+#pick::file-selector-button:hover{background:#c6f5b5}
 select{font:inherit;color:inherit;background:#353c4c;border:1px solid #6c7885;border-radius:8px;padding:7px;max-width:100%}
 .privacyrow a{display:inline-block;margin-top:12px}
 @media(max-width:620px){.stats{grid-template-columns:1fr}}
 </style>
-<main><header><h1>Frocko Settings</h1><a href="#layout">Layout</a><a href="#about">About</a><a href="#privacy">Privacy</a><a href="/scientist">Scientist Sounds &#8599;</a></header>
+<aside><div class="brand"><svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="-28 -42 56 56">
+<ellipse cy="4" rx="26" ry="5" fill="#102e33" opacity=".64"/>
+<g stroke="#102e33" stroke-width="1.6" stroke-linejoin="round">
+<path d="M-9 2Q-30 7-24-8Q-20-16-10-9M9 2Q30 7 24-8Q20-16 10-9" fill="#38695c"/>
+<ellipse cy="-9" rx="16" ry="14" fill="#53876b"/>
+<ellipse cy="-6" rx="10" ry="9" fill="#9aba89" stroke="none"/>
+<path d="M-11-9L-13 3l-5 1m6-1 3 2M11-9l2 12 5 1m-6-1-3 2" stroke-linecap="round" stroke="#6b9f77" stroke-width="3" fill="none"/>
+<path d="M-18-19Q-19-24-15-27C-16-37-4-38-3-30L4-30C7-39 18-35 16-26Q21-20 16-15C9-8-13-8-18-19Z" fill="#659a73"/>
+<path d="M-8-18Q0-12 8-18" stroke-linecap="round" fill="none"/>
+</g>
+<path d="M4-30C7-39 18-35 16-26Q20-21 17-17" stroke="#bddc99" stroke-width="1.6" fill="none"/>
+<path d="M-13-29q4 2 8 0m11 0q4 2 8 0" stroke="#102e33" fill="none" stroke-width="1.5"/><g class="eyes"><g fill="#d1e4aa"><circle cx="-9" cy="-29" r="4.6"/><circle cx="10" cy="-29" r="4.6"/></g>
+<g fill="#102e33"><circle cx="-8" cy="-29" r="3"/><circle cx="11" cy="-29" r="3"/></g>
+<g fill="#edffd2"><circle cx="-7" cy="-30" r="1"/><circle cx="12" cy="-30" r="1"/></g></g></svg>Frocko</div><h1>Settings</h1><nav aria-label="Settings"><a href="#appearance"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h18v16H3z M3 9h18 M8 9v11"/></svg>Appearance</a>
+<a href="#layout"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18v14H3z M9 5v14 M5 9h2 M5 12h2"/></svg>Tabs & playback</a>
+<a href="#home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8 M5 10v11h5v-7h4v7h5V10"/></svg>New tab</a>
+<a href="#privacy"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l8 4v6q0 6-8 10-8-4-8-10V6z M8 12l3 3 5-6"/></svg>Privacy</a>
+<a href="#files"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12 M7 10l5 5 5-5 M4 15v5h16v-5"/></svg>Check download</a>
+<a href="#security"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 10h14v11H5z M8 10V7a4 4 0 0 1 8 0v3 M12 14v3"/></svg>Security & recovery</a>
+<a href="#tools"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z"/></svg>Browser tools</a>
+<a href="#about"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 7v.2 M11 11h1v6h1 M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0"/></svg>About Frocko</a>
+<a href="/scientist"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l5-5v16l-5-5H3z M16 8q4 4 0 8 M19 5q7 7 0 14"/></svg>Scientist Sounds ↗</a></nav></aside><main><section id="appearance" hidden><h2 class="title" tabindex="-1">Appearance</h2>
 <div id="pond">POND_SCENE<div class="caption"><strong id="pet"></strong><p id="message" aria-live="polite"></p></div>
 <div class="row"><label>Name <input type="text" id="name" maxlength="24"></label><button id="feed">Feed a fly</button><button id="jump">Jump</button><small id="flies"></small></div></div>
 <h2>Browser theme</h2><div id="themes"></div>
-<div class="row"><label><input type="checkbox" id="compact"> Compact toolbar</label><label><input type="checkbox" id="motion"> Animate Moonlit Pond</label></div>
-<section id="layout">
 <h2>Make your own theme</h2>
 <div class="row"><label><input type="checkbox" id="custom"> Use custom colors</label>
 <label>Toolbar <input id="panelColor" type="color"></label><label>Accent <input id="accentColor" type="color"></label></div>
 <div id="preview" style="padding:16px;border-radius:14px;margin:14px 0"><b style="border-top:3px solid var(--edge);padding:6px">Frocko</b>　＋<div style="margin-top:14px">←　→　↻　　Search or enter address</div></div>
 <p>Text and low-contrast accents switch to black or white for readability. Selecting a preset turns off custom colors.</p>
+</section>
+<section id="layout" hidden><h2 class="title" tabindex="-1">Tabs & playback</h2>
 <h2>Tabs and toolbar</h2><div class="row">
-<label><input type="checkbox" id="vertical"> Vertical tabs · expand on hover</label>
+<label><input type="checkbox" id="compact"> Compact toolbar</label><label><input type="checkbox" id="vertical"> Vertical tabs · expand on hover</label>
 <label><input type="checkbox" id="rightMenu"> Menu on the right</label></div>
 <p>Right-click a blank area of the toolbar and choose Customize Toolbar to drag buttons into place. Use the sidebar button to collapse or expand vertical tabs.</p>
-<h2>New tab</h2><div class="row">
+<h2>Playback</h2>
+<label><input type="checkbox" id="autoplay"> Allow YouTube videos to play automatically with sound</label>
+<p>Applies after restart. Other websites keep their usual autoplay settings.</p>
+</section>
+<section id="home" hidden><h2 class="title" tabindex="-1">New tab</h2>
+<h2>Widgets</h2><div class="row">
 <label><input type="checkbox" id="shortcuts"> Frequent sites and pinned shortcuts</label>
 <label><input type="checkbox" id="clock"> Clock</label>
 <label><input type="checkbox" id="marks"> Recent bookmarks</label></div>
 <p>Shortcuts can reveal frequently visited sites. Recent bookmarks appear when available.</p>
-<h2>Moonlit Pond</h2><div class="row"><label>Weather <select id="weather"><option>Clear</option><option>Rain</option><option>Snow</option></select></label>
+<h2>Moonlit Pond</h2><div class="row"><label><input type="checkbox" id="motion"> Animate pond</label><label>Weather <select id="weather"><option>Clear</option><option>Rain</option><option>Snow</option></select></label>
 <label>Light <select id="light"><option>Moonlight</option><option>Daylight</option><option>Sunset</option><option>Local time at startup</option></select></label></div>
-<p>Simulated weather uses no location data. Reset your personal wallpaper to see the pond.</p></section>
-<h2>Playback</h2>
-<label><input type="checkbox" id="autoplay"> Allow YouTube videos to play automatically with sound</label>
-<p>Applies after restart. Other websites keep their usual autoplay settings.</p>
-<p>Choose your own wallpaper with the pencil on a new tab.</p>
-<section id="privacy"><h2>Privacy dashboard</h2>
+<p>Simulated weather uses no location data. Reset your personal wallpaper to see the pond.</p><p>Choose your own wallpaper with the pencil on a new tab.</p>
+</section>
+<section id="privacy" hidden><h2 class="title" tabindex="-1">Privacy</h2>
+
 <div class="stats"><div><strong id="week">—</strong>Protection events<br><small>Last 7 days · UTC</small></div><div id="bars"></div></div>
 <p>Local Firefox protection events, not unique trackers. uBlock Origin counts are separate. Reload to refresh.</p>
 <div class="privacyrow"><label><input id="tracking" type="checkbox">Block known tracking content</label>
@@ -83,10 +153,43 @@ select{font:inherit;color:inherit;background:#353c4c;border:1px solid #6c7885;bo
 <div class="privacyrow"><b>Cookie banner choices</b><p>Consent-O-Matic can decline optional cookies on supported sites. Review its permissions and choose your consent preferences after installation.</p>
 <a href="https://addons.mozilla.org/firefox/addon/consent-o-matic/" target="_blank" rel="noreferrer">Get Consent-O-Matic ↗</a></div>
 <div class="privacyrow"><b>Firefox engine · ENGINE_VERSION</b><p>Update download notifications are enabled. Use the Frocko menu → Help → About Firefox to check for engine updates. This version number does not confirm the latest security fixes are installed.</p></div>
-</section><section id="about"><h2>About Frocko</h2><div class="privacyrow"><b>Frocko 0.10.0 · Customization Update</b>
+</section>
+<section id="files" hidden><h2 class="title" tabindex="-1">Check download</h2>
+<div class="privacyrow"><h3>Check a download with VirusTotal</h3>
+<p>Choose a file or drop it here. Frocko calculates SHA-256 locally for files up to 128 MiB. Nothing goes to VirusTotal until you open the report.</p>
+<label id="drop" style="display:block;border:1px dashed #9ae68f;border-radius:12px;padding:18px;margin:14px 0">
+<input type="file" id="pick" aria-label="Choose a file to check"></label>
+<output id="digest" style="overflow-wrap:anywhere;display:block" aria-live="polite"></output>
+<div id="share" hidden><p>VirusTotal will receive the hash and your connection information. The hash can identify the file and may become public in the VirusTotal dataset. Avoid sensitive files. No file contents or filename will be uploaded. Unknown files have no report. Zero detections do not guarantee safety.</p>
+<button id="report">Share hash and open VirusTotal ↗</button> <button id="clearFile">Clear</button></div></div>
+</section>
+<section id="security" hidden><h2 class="title" tabindex="-1">Security & recovery</h2>
+<div class="privacyrow"><h3>Updates</h3>
+<label><input type="checkbox" id="automatic" disabled> Check Mozilla stable once daily at startup</label>
+<p id="engineCheck">Reading status…</p><p id="appCheck"></p>
+<p>Check now contacts Mozilla and GitHub. The private source repository has no public installer feed. A verified download still requires manual installation.</p>
+<div class="row"><button data-tool="check">Check now</button><button data-tool="download" id="getUpdate" disabled>Download signed update</button></div></div>
+<div class="privacyrow"><h3>Profile recovery</h3><label><input type="checkbox" id="backups" disabled> Save a daily snapshot at startup</label><p id="snapshot"></p>
+<p>Frocko keeps up to seven Windows-account-encrypted snapshots on this device. Close Frocko, then use Recover Frocko in Start or run Frocko.exe --recover. Sessions and bookmark backups depend on what Firefox saved. Login and cookie databases are excluded. Saved tabs can contain sensitive page and session data. Turning backups off retains previous snapshots.</p>
+<p>After a crash, use History → Restore Previous Session. Ctrl+Shift+T reopens closed tabs.</p></div>
+</section>
+<section id="tools" hidden><h2 class="title" tabindex="-1">Browser tools</h2>
+<div class="privacyrow"><h3>Extensions</h3><div id="inventory"></div>
+<p>Local inventory from the last saved extension state. Use the add-ons manager to review permissions, enable, disable or remove extensions.</p>
+<button data-tool="addons">Manage extensions</button></div>
+<div class="privacyrow"><h3>Import browser data</h3>
+<p>Open General settings, then choose Import Data. Choose a source and review bookmarks, history and saved passwords before confirming. Available choices depend on the source. Opening settings imports nothing.</p>
+<button data-tool="import">Open import settings</button></div>
+<div class="privacyrow"><h3>Troubleshooting</h3><pre id="diagnosis" style="white-space:pre-wrap"></pre>
+<p>Copy the summary above for support. Review detailed troubleshooting data before sharing it. It can contain personal information.</p>
+<button data-tool="status">Refresh summary</button> <button data-tool="support">Open troubleshooting details</button></div>
+</section>
+<section id="about" hidden><h2 class="title" tabindex="-1">About Frocko</h2>
+<div class="privacyrow"><b>Frocko 0.11.0 · Security and Reliability</b>
 <p>Built on Mozilla Firefox ENGINE_VERSION. Frocko uses a separate profile and launcher.</p>
-<p>To check the engine, open Help → About Firefox. For Frocko installers, use Verify Frocko update in Start with the matching .sig file. Verification is manual.</p>
-<a href="#layout">Customize Frocko ↑</a></div></section><footer><span role="status" id="status">Restart Frocko after saving to apply changes.</span><button id="save">Save settings</button></footer></main>
+<p>To check the engine, open Help → About Firefox. For Frocko installers, use Verify Frocko update in Start with the matching .sig file. <a href="#security">Update checks and recovery</a></p>
+<a href="#layout">Customize tabs</a></div></section>
+<p role="status" id="toolStatus"></p><footer><span role="status" id="status">Changes apply after restarting Frocko.</span><button id="save">Save changes</button></footer></main>
 <script nonce="NONCE">
 const $=id=>document.getElementById(id), palettes=PALETTES, initial=CURRENT_STATE;
 $('autoplay').checked=initial[5]==='1';
@@ -148,7 +251,85 @@ $('save').onclick=async()=>{
  try{
  const response=await fetch('/settings',{method:'POST',headers:{'X-Froggo':'NONCE'},body:encodeURIComponent([selected,+$('compact').checked,+$('motion').checked,name,flies,+$('autoplay').checked,privacyValues(),layoutValues()].join('|'))});
  if(!response.ok)throw Error();
- $('status').textContent='Saved. Restart Frocko to apply your changes.';
+ dirty=false;$('status').textContent='Saved. Restart Frocko to apply your changes.';
  }catch{$('status').textContent='Save failed. Reopen Frocko Settings and try again.'}
 };
+
+let revision=0;
+function clearReport(){
+ ++revision;$('share').hidden=true;$('report').onclick=null;$('digest').textContent='';$('pick').value='';
+}
+async function fingerprint(file){
+ clearReport();if(!file)return;
+ const ticket=revision;
+ if(file.size>128*1024*1024){$('digest').textContent='Choose a file up to 128 MiB.';return}
+ $('digest').textContent='Calculating locally…';
+ try{
+  const bytes=await crypto.subtle.digest('SHA-256',await file.arrayBuffer());
+  if(ticket!==revision)return;
+  const hash=Array.from(new Uint8Array(bytes),b=>b.toString(16).padStart(2,'0')).join('');
+  $('digest').textContent=file.name+' · SHA-256 '+hash;
+  $('report').onclick=()=>window.open('https://www.virustotal.com/gui/file/'+hash,'_blank','noopener,noreferrer');$('share').hidden=false;
+ }catch{if(ticket===revision)$('digest').textContent='Could not read this file.'}
+}
+$('pick').onchange=e=>fingerprint(e.target.files[0]);
+$('drop').ondragover=e=>e.preventDefault();
+$('drop').ondrop=e=>{e.preventDefault();fingerprint(e.dataTransfer.files[0])};
+$('clearFile').onclick=clearReport;
+const labels={'uBlock0@raymondhill.net':'uBlock Origin','addon@darkreader.org':'Dark Reader','jid1-MnnxcxisBPnSXQ@jetpack':'Privacy Badger'};
+let followUp;
+async function tool(action){
+ try{
+  const r=await fetch('/settings',{method:'POST',headers:{'X-Froggo':'NONCE'},body:'tool:'+action});
+  if(!r.ok)throw Error();
+  if(action!=='status'){
+   if(['check','download','on','off','backup-on','backup-off'].includes(action)){clearTimeout(followUp);followUp=setTimeout(()=>tool('status'),500)}
+   return;
+  }
+  const data=await r.json();
+  $('automatic').checked=data.automatic;$('automatic').disabled=false;
+  $('engineCheck').textContent='Engine '+data.engineVersion+' · '+data.engine;
+  $('appCheck').textContent='Frocko '+data.version+' · '+data.app;
+  $('getUpdate').disabled=!data.app.startsWith('Available');
+  $('backups').checked=data.backups;$('backups').disabled=false;
+  $('snapshot').textContent=data.backup;
+  $('inventory').replaceChildren();
+  for(const [id,value] of Object.entries(data.extensions)){
+   const row=document.createElement('p');row.textContent=(labels[id]||id)+' · '+value;$('inventory').append(row)
+  }
+  if(!$('inventory').childElementCount)$('inventory').textContent='No saved extensions found.';
+  $('diagnosis').textContent=[$('engineCheck').textContent,$('appCheck').textContent,data.backup,'Settings service online'].join('\n');
+  $('toolStatus').textContent='';
+  clearTimeout(followUp);
+  if(/Checking|Downloading/.test(data.engine+data.app))followUp=setTimeout(()=>tool('status'),2500);
+ }catch{$('toolStatus').textContent='Service unavailable. Reopen Frocko Settings.'}
+}
+document.querySelectorAll('[data-tool]').forEach(b=>b.onclick=()=>tool(b.dataset.tool));
+$('backups').onchange=()=>tool($('backups').checked?'backup-on':'backup-off');
+$('automatic').onchange=()=>tool($('automatic').checked?'on':'off');
+tool('status');
+const pages=[...document.querySelectorAll('main > section')];
+function showPage(){
+ const active=pages.find(p=>'#'+p.id===location.hash)||pages[0];
+ pages.forEach(p=>p.hidden=p!==active);
+ for(const link of document.querySelectorAll('nav a')){
+  if(link.hash==='#'+active.id)link.setAttribute('aria-current','page');
+  else link.removeAttribute('aria-current');
+ }
+ document.querySelector('footer').hidden=!['appearance','layout','home','privacy'].includes(active.id)&&!dirty;
+ window.scrollTo(0,0);
+}
+let dirty=false;
+function changed(){
+ dirty=true;
+ $('status').textContent='Unsaved changes';
+ document.querySelector('footer').hidden=false;
+}
+document.querySelector('main').addEventListener('input',e=>{
+ if(!['automatic','backups','pick'].includes(e.target.id))changed();
+});
+$('themes').addEventListener('click',changed);
+$('feed').addEventListener('click',changed);
+window.addEventListener('hashchange',showPage);
+showPage();
 </script></html>

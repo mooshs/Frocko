@@ -1,0 +1,52 @@
+from pathlib import Path
+import tempfile
+import json
+import subprocess
+import os
+import re
+
+root = Path(__file__).resolve().parent
+(root/'preview').mkdir(exist_ok=True)
+for choice in ('NN','NY','YN','YY'):
+    policy=json.loads((root/'addons'/(choice+'.json')).read_bytes())
+    assert policy['policies']['DisableLaunchOnLogin'] is True, choice
+print('Windows sign-in disabled for all four Frocko extension configurations')
+with tempfile.TemporaryDirectory(dir=root/'preview') as tmp:
+    env = dict(os.environ, TEMP=tmp, TMP=tmp)
+    # Only ephemeral fixture keys. Never use the real release key in tests.
+    subprocess.run(['powershell.exe','-NoProfile','-Command',"""
+        $key = [Security.Cryptography.RSACng]::new(3072)
+        [IO.File]::WriteAllText("$PWD\\test-key.xml",$key.ToXmlString($true))
+        [IO.File]::WriteAllText("$PWD\\public.xml",$key.ToXmlString($false))
+        $key.Dispose()
+    """],cwd=tmp,env=env,check=True)
+    compiler=Path(os.environ['WINDIR'])/'Microsoft.NET/Framework64/v4.0.30319/csc.exe'
+    exe=Path(tmp)/'TestReliability.exe'
+    subprocess.run([compiler,'/nologo','/out:'+str(exe),'/resource:'+str(Path(tmp)/'public.xml')+',FrockoKey',
+        '/r:System.Windows.Forms.dll,System.Security.dll,System.Web.Extensions.dll','Recovery.cs','Updates.cs',
+        'Privacy.cs','Distribution.cs','TestReliability.cs'],cwd=root,env=env,check=True)
+    subprocess.run([exe],cwd=tmp,env=env,check=True)
+    subprocess.run(['powershell.exe','-NoProfile','-Command',"""
+        if((Get-Content .\\test.part -Stream Zone.Identifier) -notcontains 'ZoneId=3'){throw 'Missing zone'}
+    """],cwd=tmp,env=env,check=True)
+page=(root/'Settings.html').read_text()
+assert '.privacyrow input{' not in page and '#pick{display:block;width:100%;height:auto' in page
+script=re.search('<script nonce="NONCE">(.*?)</script>',(root/'Settings.html').read_text(),re.S)[1]
+subprocess.run(['node','--check'],input=script.encode(),check=True)
+test="""
+const crypto=require('node:crypto').webcrypto, assert=require('node:assert/strict');
+const elements={}, $=id=>elements[id]??={removeAttribute(k){delete this[k]}};
+let opened;const window={open(url){opened=url}};
+global.fetch=()=>{throw Error("Unexpected network access")};
+"""+script[script.index('let revision='):script.index("$('pick').onchange")]+"""
+(async()=>{
+ await fingerprint({name:'private.txt',size:3,arrayBuffer:async()=>Buffer.from('abc')});
+ assert.equal(opened,undefined);$('report').onclick();
+ assert.equal(opened,'https://www.virustotal.com/gui/file/ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad');
+ await fingerprint({size:129*1024*1024});
+ assert.equal($('report').onclick,null);
+ assert.equal($('share').hidden,true);
+ console.log('Local SHA-256, report URL, size limit and clearing passed');
+})().catch(e=>{console.error(e);process.exitCode=1});
+"""
+subprocess.run(['node'],input=test.encode(),check=True)
