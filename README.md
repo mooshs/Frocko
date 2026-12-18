@@ -1,4 +1,4 @@
-# Frocko 0.13.0 preview | Windows x64
+# Frocko 0.13.0 | Windows x64
 
 Frocko began as Froggo Gecko, a Windows browser project built around a separate copy of **Mozilla Firefox**. The Frocko project customizes that copy with its own launcher, profile, policies, themes and local tools. The upstream engine comes from Mozilla. This repository contains the customization layer. The separate local Gecko fork is based on Mozilla’s [Firefox 162.0.1 source](https://github.com/mozilla-firefox/firefox/tree/FIREFOX_162_0_1_RELEASE). The original project folder name preserves profile paths.
 
@@ -8,7 +8,7 @@ Frocko began as Froggo Gecko, a Windows browser project built around a separate 
 
 Double-click **Frocko.exe**. Keep the executable, frog.ico, assets, configuration and private runtime together. The executable is unsigned. Keep SmartScreen enabled.
 
-## 0.13.0 - Identity Update preview
+## 0.13.0 - Identity Update
 
 The first Windows source build is staged at C:\Froggo\Frocko-0.13.0-dev\Frocko.exe. Use this top-level launcher to try the fork. Its About window explicitly credits Mozilla and Firefox contributors. The native build is unsigned, unoptimized and for development use only. The original project launcher still uses the prior private engine.
 
@@ -19,6 +19,14 @@ The first-run extension chooser and settings use the Frocko icon. New installer 
 ### Local Windows Gecko fork
 
 The separate C:\Froggo\gecko-src checkout starts from FIREFOX_162_0_1_RELEASE (ce6adfe35a9021167733ceda961c17a59df8928b). The local frocko-0.13.0 branch has its own English branding, frog artwork, vendor name, executable name and remoting name. Mozilla’s application compatibility ID remains for extension compatibility. The engine version and launcher version are independent.
+
+To reproduce the engine changes, start with a clean checkout of the exact Mozilla commit above in the sibling gecko-src directory. From the Frocko source directory run these commands before building.
+
+```powershell
+$patch = (Resolve-Path ./frocko-gecko.patch).Path
+git -C ../gecko-src apply --check $patch
+if ($LASTEXITCODE -eq 0) { git -C ../gecko-src apply $patch }
+```
 
 The build uses the existing private MozillaBuild tool directory at C:\Froggo\gecko-tools\MB. From PowerShell in the launcher project run [Build-Gecko.ps1](Build-Gecko.ps1) with bootstrap, then build. Bootstrap requests no system changes. Use the project's Python environment to run stage_gecko.py --check for configuration checks and stage_gecko.py after a successful full build. Staging creates a new Frocko-0.13.0-dev folder with a separate engine, startup policies and profile. Existing copies are never overwritten.
 
