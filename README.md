@@ -12,6 +12,24 @@ Double-click **Frocko.exe**. Keep the executable, frog.ico, assets, configuratio
 
 The launcher skips repeated accessibility queries for known browser windows while scientist reactions are disabled or no clips are installed. Enabling reactions establishes a fresh tab count before playback resumes.
 
+### Optimized Windows build
+
+Run these commands from the launcher directory with the isolated toolchain described below. The optimized build uses gecko-obj-opt and its own completion marker. Staging refuses to overwrite existing copies.
+
+```powershell
+.\Build-Gecko.ps1 build -Optimized -Jobs 10
+..\Froggo\.venv\Scripts\python.exe stage_gecko.py --optimized
+.\Test-Gecko.ps1 -Optimized
+```
+
+Launch C:\Froggo\Frocko-0.14.0-opt\Frocko.exe to use this development build. It is unsigned and requires manual engine updates.
+
+- **Tabs & playback** can defer background pinned tabs during session restore. Save changes and restart. This can delay pinned apps until selected.
+- **Browser tools** measures private memory for accessible processes with this exact engine path. The launcher is excluded.
+- Startup reuses unchanged profile files and creates audio players on demand.
+
+For comparison, stage with --benchmark on the original build or --optimized --benchmark on the optimized build. Run Test-Gecko.ps1 with -Baseline or -Optimized -Saver respectively. Add -Repeat only for untouched, closed test copies. The test times the welcome title and samples private memory ten seconds after opening Settings.
+
 ## 0.13.0 - Identity Update
 
 The first Windows source build is staged at C:\Froggo\Frocko-0.13.0-dev\Frocko.exe. Use this top-level launcher to try the fork. Its About window explicitly credits Mozilla and Firefox contributors. The native build is unsigned, unoptimized and for development use only. The original project launcher still uses the prior private engine.

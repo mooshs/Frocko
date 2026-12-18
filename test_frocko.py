@@ -14,6 +14,7 @@ with tempfile.TemporaryDirectory(dir=preview) as tmp:
     lab = Path(tmp)
     shutil.copytree(root/'chrome', lab/'chrome')
     shutil.copyfile(root/'Settings.html', lab/'Settings.html')
+    shutil.copyfile(root/'user.js',lab/'user.js')
     profile = lab/'runtime/test'
     profile.mkdir(parents=True)
     db = sqlite3.connect(profile/'protections.sqlite')

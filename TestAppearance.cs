@@ -93,6 +93,24 @@ class TestAppearance {
         }
         if(Customize.Valid(option+"114")||Customize.Valid(option+"11"))throw new Exception("Invalid power settings");
         Console.WriteLine("Split view, tab memory, preference migration and palette isolation passed");
+        var saverSettings="0|1|1|Frocko|0|1|11100|"+option;
+        if(Appearance.Save(saverSettings+"|2") || !Appearance.Save(saverSettings+"|1") || !Appearance.Save(saverSettings))throw new Exception("Saver migration");
+        foreach(var flag in new[]{"1","0"}){
+            if(flag=="0" && !Appearance.Save(saverSettings+"|0"))throw new Exception("Saver reset");
+            Appearance.Apply(profile);
+            string prefs=File.ReadAllText(Path.Combine(profile,"user.js"));
+            if(prefs.Contains("processPrelaunch") ||
+               !prefs.Contains("restore_pinned_tabs_on_demand\", "+(flag=="1"?"true":"false")))throw new Exception("Saver prefs");
+        }
+        var stamp=new DateTime(2020,1,1,0,0,0,DateTimeKind.Utc);
+        Appearance.Apply(profile);
+        var files=new[]{"user.js",@"chrome\userChrome.css",@"chrome\userContent.css",@"chrome\frog.svg"};
+        foreach(var f in files)File.SetLastWriteTimeUtc(Path.Combine(profile,f),stamp);
+        Appearance.Apply(profile);
+        foreach(var f in files)if(File.GetLastWriteTimeUtc(Path.Combine(profile,f))!=stamp)throw new Exception("Redundant write "+f);
+        File.WriteAllText(Path.Combine(profile,"user.js"),"stale");
+        Appearance.Apply(profile);
+        if(File.ReadAllText(Path.Combine(profile,"user.js"))=="stale")throw new Exception("Stale prefs");
         string sample=Path.Combine(profile,"scream01.wav");
         File.WriteAllBytes(sample,Convert.FromBase64String("UklGRiYAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQIAAACAgA=="));
         if(SoundPack.TrackTabs(0,82,false) || SoundPack.TrackTabs(1,0,false)

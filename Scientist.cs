@@ -23,7 +23,7 @@ class Scientist : Form {
     static readonly string prefs=Path.Combine(root,"scientist.ini");
     readonly string[] names=Directory.GetFiles(clips,"*.wav").Select(Path.GetFileNameWithoutExtension).OrderBy(x=>x).ToArray();
     readonly Random rng=new Random();
-    readonly MediaPlayer[] voices=Enumerable.Range(0,8).Select(i=>new MediaPlayer()).ToArray();
+    readonly MediaPlayer[] voices=new MediaPlayer[8];
     int next=0,last=-1;
     readonly string[] screams=Directory.GetFiles(clips,"*.wav").Select(Path.GetFileNameWithoutExtension)
         .Where(n=>System.Text.RegularExpressions.Regex.IsMatch(n,@"\Ascream(0[1-9]|1[0-9]|2[0-5])\z",System.Text.RegularExpressions.RegexOptions.IgnoreCase)).ToArray();
@@ -44,7 +44,8 @@ class Scientist : Form {
     void Play(string name) {
         if(!File.Exists(Path.Combine(clips,name+".wav")))return;
         if(audit){File.AppendAllText(Path.Combine(root,"events.txt"),name+Environment.NewLine);if(!audibleTest)return;}
-        var v=voices[next++%voices.Length];
+        var slot=next++%voices.Length;
+        var v=voices[slot] ?? (voices[slot]=new MediaPlayer());
         v.Stop(); v.Volume=volume/100.0;
         v.Open(new Uri(Path.Combine(clips,name+".wav"))); v.Play();
     }
@@ -65,6 +66,18 @@ class Scientist : Form {
         Process.Start(new ProcessStartInfo(engine,"-profile \""+Path.Combine(root,"profile")+"\" "+args){UseShellExecute=false});
     }
     string Tools(string action){
+        if(action=="performance"){
+            long bytes=0;
+            int processes=0;
+            foreach(var proc in Process.GetProcessesByName(Path.GetFileNameWithoutExtension(engine))){
+                using(proc)try{
+                    if(!String.Equals(proc.MainModule.FileName,engine,StringComparison.OrdinalIgnoreCase))continue;
+                    bytes+=proc.PrivateMemorySize64;
+                    processes++;
+                }catch(System.ComponentModel.Win32Exception){}catch(InvalidOperationException){}
+            }
+            return new System.Web.Script.Serialization.JavaScriptSerializer().Serialize(new{processes,mib=bytes/1048576});
+        }
         if(action=="about"){
             Process.Start(new ProcessStartInfo(Application.ExecutablePath,"--about"){UseShellExecute=false});
             return "OK";
@@ -122,7 +135,7 @@ class Scientist : Form {
                 catch(Exception e){MessageBox.Show(e.Message,"Could not import WAVs");return false;}
             }
         }else if(action=="original")File.WriteAllText(Path.Combine(root,"soundpack.txt"),"");
-        else if(action=="stop"){foreach(var v in voices)v.Stop();}
+        else if(action=="stop"){foreach(var v in voices)if(v!=null)v.Stop();}
         else if(action=="random")Scream();
         else if(action.StartsWith("clip:") && int.TryParse(action.Substring(5),out id) && id>=0 && id<names.Length)Play(names[id]);
         else if(action.StartsWith("set:")){
@@ -132,7 +145,7 @@ class Scientist : Form {
                !int.TryParse(parts[2],out f) || m<0 || m>2 || v<0 || v>100 || f<0 || f>100)return false;
             File.WriteAllText(prefs,m+","+v+","+f);
             mode=m;volume=v;frequency=f;
-            foreach(var voice in voices)voice.Volume=v/100.0;
+            foreach(var voice in voices)if(voice!=null)voice.Volume=v/100.0;
         }else return false;
         return true;
     }
@@ -146,7 +159,7 @@ class Scientist : Form {
             }
         }
         mode=settings[0];volume=settings[1];frequency=settings[2];
-        Application.ApplicationExit+=delegate{foreach(var v in voices)v.Close();};
+        Application.ApplicationExit+=delegate{foreach(var v in voices)if(v!=null)v.Close();};
         powerTimer.Interval=40;
         powerTimer.Tick+=delegate{
             if(!Power.Current.gestures && Power.Current.keys.All(k=>k==""))return;
@@ -154,7 +167,8 @@ class Scientist : Form {
         };
         powerTimer.Start();
         timer.Interval=300;timer.Tick+=delegate{Scan();};timer.Start();
-        if(audibleTest)foreach(var player in voices){
+        if(audibleTest)for(int i=0;i<voices.Length;i++){
+            var player=voices[i]=new MediaPlayer();
             player.MediaEnded+=delegate{File.AppendAllText(Path.Combine(root,"events.txt"),"ended "+player.Source.Segments.Last()+Environment.NewLine);};
             player.MediaFailed+=delegate{File.AppendAllText(Path.Combine(root,"events.txt"),"audio failure"+Environment.NewLine);};
         }
@@ -164,6 +178,7 @@ class Scientist : Form {
         if(scanning)return;
         // Only the UI thread owns counts. Zero means the tab count is unknown.
         bool trackTabs=SoundPack.TrackTabs(mode,names.Length,audit);
+        timer.Interval=trackTabs || counts.Count==0 ? 300 : 1200;
         var known=trackTabs ? null : new HashSet<IntPtr>(counts.Keys);
         scanning=true;
         ThreadPool.QueueUserWorkItem(delegate {

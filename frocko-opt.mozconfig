@@ -1,0 +1,13 @@
+mk_add_options MOZ_OBJDIR=@TOPSRCDIR@/../gecko-obj-opt
+ac_add_options --enable-application=browser
+ac_add_options --with-branding=browser/branding/frocko
+ac_add_options --with-app-basename=Frocko
+ac_add_options --with-app-name=frocko
+ac_add_options --enable-bootstrap
+ac_add_options --disable-debug
+ac_add_options --disable-debug-symbols
+ac_add_options --enable-optimize
+ac_add_options --disable-tests
+ac_add_options --enable-update-channel=frocko
+export MOZ_APP_REMOTINGNAME=frocko
+export MOZ_REQUIRE_SIGNING=1

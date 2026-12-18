@@ -1,5 +1,5 @@
 param([ValidateSet('configure','build','bootstrap','package','faster')][string]$Step='build',
-      [ValidateRange(1,12)][int]$Jobs=4)
+      [ValidateRange(1,12)][int]$Jobs=4,[switch]$Optimized)
 $ErrorActionPreference='Stop'
 $saved=@{}
 foreach($n in 'MOZILLABUILD','MOZBUILD_STATE_PATH','HOME','USERPROFILE','APPDATA','LOCALAPPDATA','TMP','TEMP','CARGO_HOME','RUSTUP_HOME','PIP_CACHE_DIR','PYTHONNOUSERSITE','MACH_NO_TELEMETRY','PATH','MOZCONFIG'){
@@ -32,12 +32,17 @@ $env:PATH="$t\state\bin;$env:PATH"
  'faster' { 'build','faster' }
  default { $Step }
 }
-$log="$t\$Step.log"
-if($Step -eq 'build'){Set-Content "$t\build.ok" 'pending'}
+$suffix=''
+if($Optimized){
+    $suffix='-opt'
+    $env:MOZCONFIG="$PSScriptRoot\frocko-opt.mozconfig"
+}
+$log="$t\$Step$suffix.log"
+if($Step -eq 'build'){Set-Content "$t\build$suffix.ok" 'pending'}
 & "$t\MB\python3\python.exe" mach @options *> $log
 $rc=$LASTEXITCODE
 Get-Content $log -Tail 15 | Where-Object {$_ -notmatch '^\w+='}
-if($Step -eq 'build' -and $rc -eq 0){Set-Content "$t\build.ok" (Get-FileHash '..\gecko-obj\dist\bin\frocko.exe').Hash}
+if($Step -eq 'build' -and $rc -eq 0){Set-Content "$t\build$suffix.ok" (Get-FileHash "..\gecko-obj$suffix\dist\bin\frocko.exe").Hash}
 }finally{
     Pop-Location
     foreach($n in $saved.Keys){[Environment]::SetEnvironmentVariable($n,$saved[$n])}

@@ -161,6 +161,8 @@ select{font:inherit;color:inherit;background:#353c4c;border:1px solid #6c7885;bo
 <label><input type="checkbox" id="rightMenu"> Menu on the right</label></div>
 <p>Right-click a blank area of the toolbar and choose Customize Toolbar to drag buttons into place. Use the sidebar button to collapse or expand vertical tabs.</p>
 <h2>Playback</h2>
+<label><input type="checkbox" id="memorySaver"> Load restored pinned tabs on demand</label>
+<p>During session restore, wait until you select a background pinned tab to load it. Pinned apps may start later.</p>
 <label><input type="checkbox" id="autoplay"> Allow YouTube videos to play automatically with sound</label>
 <p>Applies after restart. Other websites keep their usual autoplay settings.</p>
 </section>
@@ -213,6 +215,9 @@ select{font:inherit;color:inherit;background:#353c4c;border:1px solid #6c7885;bo
 <p>After a crash, use History → Restore Previous Session. Ctrl+Shift+T reopens closed tabs.</p></div>
 </section>
 <section id="tools" hidden><h2 class="title" tabindex="-1">Browser tools</h2>
+<div class="privacyrow"><h3>Performance</h3>
+<p id="usage" role="status">Measure private memory across accessible engine processes for this Frocko installation.</p>
+<button data-tool="performance">Measure memory</button></div>
 <div class="privacyrow"><h3>Extensions</h3><div id="inventory"></div>
 <p>Local inventory from the last saved extension state. Use the add-ons manager to review permissions, enable, disable or remove extensions.</p>
 <button data-tool="addons">Manage extensions</button></div>
@@ -235,6 +240,7 @@ select{font:inherit;color:inherit;background:#353c4c;border:1px solid #6c7885;bo
 <p role="status" id="toolStatus"></p><footer><span role="status" id="status">Changes apply after restarting Frocko.</span><button id="save">Save changes</button></footer></main>
 <script nonce="NONCE">
 const $=id=>document.getElementById(id), palettes=PALETTES, initial=CURRENT_STATE;
+$('memorySaver').checked=initial[8]==='1';
 $('autoplay').checked=initial[5]==='1';
 const controls=['tracking','clean','gpc','containers'];
 controls.forEach((id,i)=>$(id).checked=initial[6][i]==='1');
@@ -296,7 +302,7 @@ $('save').onclick=async()=>{
  const name=$('name').value.trim()||'Frocko';
  if(name.includes('|')){$('status').textContent='Remove the vertical bar from the name.';return}
  try{
- const response=await fetch('/settings',{method:'POST',headers:{'X-Froggo':'NONCE'},body:encodeURIComponent([selected,+$('compact').checked,+$('motion').checked,name,flies,+$('autoplay').checked,privacyValues(),layoutValues()].join('|'))});
+ const response=await fetch('/settings',{method:'POST',headers:{'X-Froggo':'NONCE'},body:encodeURIComponent([selected,+$('compact').checked,+$('motion').checked,name,flies,+$('autoplay').checked,privacyValues(),layoutValues(),+$('memorySaver').checked].join('|'))});
  if(!response.ok)throw Error();
  dirty=false;$('status').textContent='Saved. Restart Frocko to apply your changes.';
  }catch{$('status').textContent='Save failed. Reopen Frocko Settings and try again.'}
@@ -329,6 +335,11 @@ async function tool(action){
  try{
   const r=await fetch('/settings',{method:'POST',headers:{'X-Froggo':'NONCE'},body:'tool:'+action});
   if(!r.ok)throw Error();
+  if(action==='performance'){
+   const {processes,mib}=await r.json();
+   $('usage').textContent=processes ? mib+' MiB private memory · '+processes+' accessible engine processes' : 'No engine processes accessible.';
+   return;
+  }
   if(action!=='status'){
    if(['check','download','on','off','backup-on','backup-off'].includes(action)){clearTimeout(followUp);followUp=setTimeout(()=>tool('status'),500)}
    return;

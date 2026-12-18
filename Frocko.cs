@@ -157,7 +157,7 @@ static class Frocko {
         if(File.Exists(locker))File.Open(locker,FileMode.Open,FileAccess.ReadWrite,FileShare.None).Dispose();
         try{Recovery.Save(root,false);}catch(Exception){Recovery.Status="Snapshot failed · check disk space or profile size";}
         foreach(string file in new[]{@"chrome\userChrome.css",@"chrome\userContent.css",@"chrome\frog.svg","user.js"}){
-            string target=Path.Combine(profile,file);Local(target);File.Copy(Path.Combine(dir,file),target,true);
+            string target=Path.Combine(profile,file);Local(target);
         }
         Privacy.Engine=System.Net.WebUtility.HtmlEncode(FileVersionInfo.GetVersionInfo(binary).ProductVersion);
         Appearance.Apply(profile);

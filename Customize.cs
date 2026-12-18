@@ -44,16 +44,16 @@ static class Customize {
     }
     internal static void Wallpaper(string dir,string profile,string o,bool motion){
         var path=Path.Combine(profile,"chrome","userContent.css");
-        var content=File.ReadAllText(path);
+        var content=File.ReadAllText(Path.Combine(dir,"chrome","userContent.css"));
         var svg=File.ReadAllText(Path.Combine(dir,"chrome","Moonlit-Pond.svg")).Replace("\r\n","\n");
         int start=svg.IndexOf("<style>"),end=svg.IndexOf("</style>");
         if(!motion && start>=0 && end>start)svg=svg.Remove(start,end+8-start);
         svg=svg.Replace("</svg>",Scene(o[6],o[7],DateTime.Now.Hour)+"</svg>");
         const string marker="background-image: url(\"data:image/svg+xml;base64,";
         int pos=content.IndexOf(marker);
-        if(pos<0)return;
+        if(pos<0){Appearance.WriteChanged(path,content);return;}
         pos+=marker.Length;
-        File.WriteAllText(path,content.Substring(0,pos)+Convert.ToBase64String(Encoding.UTF8.GetBytes(svg))+content.Substring(content.IndexOf('"',pos)));
+        Appearance.WriteChanged(path,content.Substring(0,pos)+Convert.ToBase64String(Encoding.UTF8.GetBytes(svg))+content.Substring(content.IndexOf('"',pos)));
     }
     internal static string Scene(char weather,char light,int hour){
         if(light=='3')light=hour>=7 && hour<17?'1':hour>=5 && hour<20?'2':'0';

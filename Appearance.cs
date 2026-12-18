@@ -24,11 +24,12 @@ static class Appearance {
         if(a.Length==5)a=a.Concat(new[]{"1"}).ToArray();
         if(a.Length==6)a=a.Concat(new[]{Privacy.Defaults}).ToArray();
         if(a.Length==7)a=a.Concat(new[]{Customize.Default}).ToArray();
-        return Valid(a)?a:new[]{"0","1","1","Frocko","0","1",Privacy.Defaults,Customize.Default};
+        if(a.Length==8)a=a.Concat(new[]{"0"}).ToArray();
+        return Valid(a)?a:new[]{"0","1","1","Frocko","0","1",Privacy.Defaults,Customize.Default,"0"};
     }
     static bool Valid(string[] a){
         int i,n;
-        return a.Length==8 && Customize.Valid(a[7]) && Privacy.Valid(a[6]) && (a[5]=="1"||a[5]=="0") && int.TryParse(a[0],out i) && i>=0 && i<themes.Length &&
+        return a.Length==9 && (a[8]=="0"||a[8]=="1") && Customize.Valid(a[7]) && Privacy.Valid(a[6]) && (a[5]=="1"||a[5]=="0") && int.TryParse(a[0],out i) && i>=0 && i<themes.Length &&
             (a[1]=="0"||a[1]=="1") && (a[2]=="0"||a[2]=="1") &&
             a[3].Length>0 && a[3].Length<=24 && !a[3].Any(char.IsControl) &&
             int.TryParse(a[4],out n) && n>=0 && n<=9999;
@@ -38,6 +39,7 @@ static class Appearance {
         if(fields.Length==5)fields=fields.Concat(new[]{Read()[5]}).ToArray();
         if(fields.Length==6)fields=fields.Concat(new[]{Read()[6]}).ToArray();
         if(fields.Length==7)fields=fields.Concat(new[]{Read()[7]}).ToArray();
+        if(fields.Length==8)fields=fields.Concat(new[]{Read()[8]}).ToArray();
         if(!Valid(fields))return false;
         if(Encoding.UTF8.GetByteCount(text)>1024)return false;
         File.WriteAllText(file,string.Join("|",fields));
@@ -54,12 +56,18 @@ static class Appearance {
             .Replace("CURRENT_STATE",json.Serialize(Read()).Replace("<",@"\u003c"));
     }
     internal static bool YoutubeAutoplay {get{return Read()[5]=="1";}}
+    internal static void WriteChanged(string path,string content){
+        var bytes=Encoding.UTF8.GetBytes(content);
+        if(File.Exists(path) && new FileInfo(path).Length==bytes.Length && File.ReadAllBytes(path).SequenceEqual(bytes))return;
+        File.WriteAllBytes(path,bytes);
+    }
     internal static void Apply(string profile){
+        WriteChanged(Path.Combine(profile,"chrome","frog.svg"),File.ReadAllText(Path.Combine(dir,"chrome","frog.svg")));
         var a=Read();var t=themes[int.Parse(a[0])];
         var o=a[7];
         if(o[5]=='1')t=Customize.Palette(o);
         var css=Path.Combine(profile,"chrome","userChrome.css");
-        var baseCss=File.ReadAllText(css);
+        var baseCss=File.ReadAllText(Path.Combine(dir,"chrome","userChrome.css"));
         var props=new[]{"base","panel","field","hover","text","accent"};
         for(int i=0;i<props.Length;i++){
             string key="--fg-"+props[i]+": #";
@@ -70,19 +78,21 @@ static class Appearance {
         if(o[5]=='1')baseCss+="\n@-moz-document url(\"chrome://browser/content/browser.xhtml\"){.tabbrowser-tab[selected] .tab-background {outline:2px solid var(--fg-text)!important;} }";
         bool light=o[5]=='1'?t[5]=="000000":int.Parse(a[0])>=1 && int.Parse(a[0])<=4;
         string prefs=Path.Combine(profile,"user.js");
-        if(light && File.Exists(prefs))
-            File.WriteAllText(prefs,File.ReadAllText(prefs).Replace("browser.theme.toolbar-theme\", 0","browser.theme.toolbar-theme\", 1"));
+        var defaults=File.ReadAllText(Path.Combine(dir,"user.js"));
+        if(light)defaults=defaults.Replace("browser.theme.toolbar-theme\", 0","browser.theme.toolbar-theme\", 1");
         baseCss=baseCss.Replace("/*SCHEME*/",light?"light":"dark")
             .Replace("/*STRIP*/",t[0]=="Windows XP"?"#f2f6ff":"var(--fg-text)")
             .Replace("/*MUTED*/",o[5]=='1'?"var(--fg-text)":light?"#414956":"#bdc6d0" );
-        if(File.Exists(prefs))File.AppendAllText(prefs,Privacy.Preferences(a[6])+Customize.Layout(o));
+        string saver=a[8]=="1" ? "true" : "false";
+        WriteChanged(prefs,defaults+Privacy.Preferences(a[6])+Customize.Layout(o)
+            +"\nuser_pref(\"browser.sessionstore.restore_pinned_tabs_on_demand\", "+saver+");\n");
         var radius=t[7];
         baseCss=baseCss.Replace("9px !important",radius+"px !important");
         if(int.Parse(radius)<6)baseCss=baseCss.Replace("16px !important",radius+"px !important").Replace("8px !important",radius+"px !important");
         if(t[0]=="Windows XP")baseCss+="\n#TabsToolbar {color:white!important;} .tabbrowser-tab[selected]{color:#132d56!important;}";
         if(t[0]=="Windows 98"||t[0]=="Classic IE")baseCss+="\n#nav-bar {border-block:2px outset #ddd!important;} #urlbar-background{border:2px inset #ccc!important;}";
         if(a[1]=="0")baseCss+="\n:root{--tab-min-height:40px!important;--toolbarbutton-inner-padding:10px!important;}";
-        File.WriteAllText(css,baseCss);
+        WriteChanged(css,baseCss);
         Customize.Wallpaper(dir,profile,o,a[2]=="1");
     }
 }

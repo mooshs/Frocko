@@ -8,9 +8,11 @@ import sys
 
 app = Path(__file__).resolve().parent
 root = app.parent
-obj = root / 'gecko-obj'
+optimized = __name__ == '__main__' and '--optimized' in sys.argv[1:]
+obj = root / ('gecko-obj-opt' if optimized else 'gecko-obj')
+stamp = root/'gecko-tools'/('build-opt.ok' if optimized else 'build.ok')
 dist = obj / 'dist/bin'
-dest = root / 'Frocko-0.14.0-dev'
+dest = root / ('Frocko-0.14.0-opt' if optimized else 'Frocko-0.14.0-dev')
 assets = ['Frocko.exe', 'frog.ico', 'Choose Extensions.bat', 'Recover Frocko.bat',
           'user.js', 'Settings.html', 'Soundboard.html', 'Welcome.html',
           'chrome/frog.svg', 'chrome/Moonlit-Pond.svg', 'chrome/userContent.css',
@@ -19,6 +21,8 @@ assets = ['Frocko.exe', 'frog.ico', 'Choose Extensions.bat', 'Recover Frocko.bat
 
 def validate():
     config = (obj/'config.status').read_text(encoding='utf-8')
+    if optimized and "'MOZ_OPTIMIZE': '1'" not in config:
+        raise ValueError('Optimization disabled')
     for name, value in {'MOZ_APP_NAME':'frocko', 'MOZ_APP_VENDOR':'Frocko',
                         'MOZ_APP_REMOTINGNAME':'frocko','MOZ_APP_BASENAME':'Frocko',
                         'MOZ_BRANDING_DIRECTORY':'browser/branding/frocko',
@@ -48,14 +52,14 @@ def validate():
 
 
 def stage(version):
-    if not (root/'gecko-tools/build.ok').is_file():
+    if not stamp.is_file():
         raise RuntimeError('Complete Build-Gecko.ps1 build before staging')
     for name in ['frocko.exe','xul.dll','mozglue.dll','browser/chrome']:
         if not (dist/name).exists():
             raise FileNotFoundError(name)
     binary=dist/'frocko.exe'
     digest=hashlib.sha256(binary.read_bytes()).hexdigest()
-    if digest!=(root/'gecko-tools/build.ok').read_text().strip().lower():
+    if digest!=stamp.read_text().strip().lower():
         raise RuntimeError('Incomplete or changed native build')
     if (dist/'firefox.exe').exists() or (dist/'distribution/policies.json').exists():
         raise ValueError('Unexpected build contents')
@@ -63,7 +67,7 @@ def stage(version):
     engine=dest/'runtime'/('engine-'+version)
     def copy_file(src,target):
         path=Path(src).resolve(strict=True)
-        if not any(path.is_relative_to(root/base) for base in ('gecko-src','gecko-obj','gecko-tools')):
+        if not any(path.is_relative_to(root/base) for base in ('gecko-src',obj.name,'gecko-tools')):
             raise ValueError(path)
         return shutil.copy2(path,target)
     def exclude_links(folder,names):
@@ -83,10 +87,18 @@ def stage(version):
 
 
 if __name__=='__main__':
+    if optimized: sys.argv.remove('--optimized')
+    lab = sys.argv[1:]==['--benchmark']
+    if lab:
+        dest=app/'preview'/('saver014' if optimized else 'baseline014')
+        if dest.resolve()!=dest:
+            raise ValueError('Unexpected benchmark path')
     v=validate()
     if sys.argv[1:]==['--check']:
         print('Frocko identity, sandbox, signing and launch policy configured for',v)
-    elif sys.argv[1:]==[]:
+    elif lab or sys.argv[1:]==[]:
         stage(v)
+        if lab and optimized:
+            (dest/'runtime/appearance.txt').write_text('0|1|1|Frocko|0|1|11100|000000002b2a339ce582|1')
     else:
-        raise SystemExit('Usage: stage_gecko.py [--check]')
+        raise SystemExit('Usage: stage_gecko.py [--optimized] [--check | --benchmark]')
