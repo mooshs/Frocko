@@ -1,4 +1,4 @@
-# Frocko 0.14.0 preview | Windows x64
+# Frocko 0.14.0 | Windows x64
 
 Frocko began as Froggo Gecko, a Windows browser project built around a separate copy of **Mozilla Firefox**. The Frocko project customizes that copy with its own launcher, profile, policies, themes and local tools. The upstream engine comes from Mozilla. This repository contains the customization layer. The separate local Gecko fork is based on Mozilla’s [Firefox 162.0.1 source](https://github.com/mozilla-firefox/firefox/tree/FIREFOX_162_0_1_RELEASE). The original project folder name preserves profile paths.
 
@@ -8,7 +8,7 @@ Frocko began as Froggo Gecko, a Windows browser project built around a separate 
 
 Double-click **Frocko.exe**. Keep the executable, frog.ico, assets, configuration and private runtime together. The executable is unsigned. Keep SmartScreen enabled.
 
-## 0.14.0 - Performance Update preview
+## 0.14.0 - Performance Update
 
 The launcher skips repeated accessibility queries for known browser windows while scientist reactions are disabled or no clips are installed. Enabling reactions establishes a fresh tab count before playback resumes.
 
@@ -107,9 +107,9 @@ For manual verification put the original setup filename and matching .exe.sig to
 
 ### Local build and checks
 
-Use Windows x64 with .NET Framework 4.8, PowerShell 7 and a project Python environment with PySide6. Run python make_icon.py if frog.ico is missing, then Build Frocko.bat. Supply a separately prepared private engine matching engine.sha256 under runtime/engine-162.0.1 including its .ready marker. Run python test_frocko.py.
+Use Windows x64 with .NET Framework 4.8, PowerShell 7 and a project Python environment with PySide6. Run python make_icon.py if frog.ico is missing, then Build Frocko.bat. Build optimized Gecko using the commands above. Packaging stages a clean native runtime directly from gecko-obj-opt and writes payload.sha256 for the installer test. The legacy engine.sha256 is for the earlier runtime only. Run python test_frocko.py.
 
-Use --lab-only after the compiler path to build only the test installer. Run python build_setup.py with the path to NSIS 3.13 makensis.exe. It expects a fresh sibling review-0.13.0/final output directory. Test-Setup.ps1 runs the isolated lab build with redirected shortcuts and no registry writes. Run it only on your own build. Sign-Frocko.ps1 requires the original developer account and external private key. Run python test_distribution.py after signing. Never commit installers, profiles, clips or key material other than the public XML.
+Use --lab-only after the compiler path to build only the test installer. Run python build_setup.py with the path to NSIS 3.13 makensis.exe. It expects a fresh sibling review-0.14.0/final output directory. Test-Setup.ps1 runs the isolated lab build with redirected shortcuts and no registry writes. Run it only on your own build. Sign-Frocko.ps1 requires the original developer account and external private key. Run python test_distribution.py after signing. Never commit installers, profiles, clips or key material other than the public XML.
 
 ## 0.8.0 - Privacy
 
