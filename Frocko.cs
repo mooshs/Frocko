@@ -104,17 +104,22 @@ static class Frocko {
     }
     static string EngineBinary(string root){
         Local(root);
-        string engine=null;Version latest=new Version();
+        string binary=null;Version latest=new Version();
         foreach(string path in Directory.GetDirectories(root,"engine-*")){
             Version v;
             if(!Version.TryParse(Path.GetFileName(path).Substring(7),out v))continue;
             Local(path);
-            if(v>latest && File.Exists(Path.Combine(path,".ready")) && File.Exists(Path.Combine(path,"firefox.exe"))){
-                latest=v;engine=path;
+            var ready=Path.Combine(path,".ready");
+            if(v<=latest || !File.Exists(ready))continue;
+            Local(ready);
+            var native=File.ReadAllText(ready).Trim()=="frocko-native";
+            var candidate=Path.Combine(path,native?"frocko.exe":"firefox.exe");
+            if(File.Exists(candidate)){
+                latest=v;binary=candidate;
             }
         }
-        if(engine==null)throw new IOException("Missing Frocko engine. Keep Frocko.exe with its runtime folder.");
-        string binary=Path.Combine(engine,"firefox.exe");
+        if(binary==null)throw new IOException("Missing Frocko engine. Keep Frocko.exe with its runtime folder.");
+        Privacy.Native=Path.GetFileName(binary)=="frocko.exe";
         Local(binary);
         return binary;
     }
@@ -136,7 +141,7 @@ static class Frocko {
             string path=Path.Combine(root,key=="APPDATA"?"roaming":key=="LOCALAPPDATA"?"local":"temp");
             Local(path);Directory.CreateDirectory(path);Environment.SetEnvironmentVariable(key,path);
         }
-        foreach(var proc in Process.GetProcessesByName("firefox")){
+        foreach(var proc in Process.GetProcessesByName(Path.GetFileNameWithoutExtension(binary))){
             using(proc)try{
                 var h=proc.MainWindowHandle;
                 if(h!=IntPtr.Zero && String.Equals(proc.MainModule.FileName,binary,StringComparison.OrdinalIgnoreCase)){

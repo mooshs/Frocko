@@ -37,3 +37,22 @@
   .personalize-button { background-color: #a5ec8d !important; color: #20252a !important; }
 }
 
+
+/* Only connectivity failures. Leave security interstitials intact. */
+@-moz-document url-prefix("about:neterror?e=dnsNotFound&"),
+               url-prefix("about:neterror?e=connectionFailure&"),
+               url-prefix("about:neterror?e=netTimeout&"),
+               url-prefix("about:neterror?e=netOffline&") {
+  body::before {
+    content: "Frocko";
+    display: block;
+    width: fit-content;
+    margin: 18px auto;
+    padding: 8px 0 8px 50px;
+    font: 700 24px/1.2 "Segoe UI", sans-serif;
+    background: url("frog.svg") left center / 44px auto no-repeat;
+  }
+  @media not (forced-colors: active) {
+    body { background-image: linear-gradient(145deg, #57c59a20, transparent 65%) !important; }
+  }
+}

@@ -22,6 +22,12 @@ class TestAppearance {
         string settings=Appearance.Page("identity-test");
         if(settings.Contains("FROG_ICON") || !settings.Contains("data:image/svg+xml;base64,") ||
             !settings.Contains("data-tool=\"about\""))throw new Exception("Missing Frocko identity");
+        Privacy.Native=true;
+        string forkPage=Appearance.Page("identity-test");
+        if(!forkPage.Contains("Based on Mozilla Firefox") || !forkPage.Contains("Frocko Gecko") || forkPage.Contains("ENGINE_HELP") ||
+           !forkPage.Contains("rebuild for engine security updates") || forkPage.Contains("Help → About Firefox"))
+            throw new Exception("Invalid fork update instructions");
+        Privacy.Native=false;
         var themes=new HashSet<string>();
         for(int i=0;i<9;i++){
             if(!Appearance.Save(i+"%7C1%7C1%7CPip%7C3"))throw new Exception("Save failed");

@@ -59,6 +59,7 @@ static class Updates {
         return "Frocko-Setup-"+tag.Substring(1)+"-x64.exe";
     }
     static string Describe(Version latest){
+        if(Privacy.Native)return "Mozilla stable "+latest+" · check source patches and rebuild manually";
         return (latest>Parse(Privacy.Engine)?"Update available · open Help → About Firefox · ":"Checked today · ")+"Mozilla stable "+latest;
     }
     internal static void Check(bool manual){
@@ -81,7 +82,7 @@ static class Updates {
                         using(var f=new FileStream(cache,FileMode.CreateNew,FileAccess.Write)) {
                         var data=Encoding.ASCII.GetBytes(version);f.Write(data,0,data.Length);
                     }}catch(IOException){}
-                }catch(Exception){Engine="Mozilla check failed · check manually via Help → About Firefox";}
+                }catch(Exception){Engine="Mozilla check failed. "+Privacy.EngineHelp;}
                 if(!manual)return;
                 App="Checking GitHub…";release=null;
                 try{

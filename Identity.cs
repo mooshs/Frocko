@@ -18,7 +18,7 @@ sealed class Identity : Form {
         Controls.Add(label);
     }
     void ActionButton(Button b,string value,int x,int width,EventHandler handler){
-        b.SetBounds(x,353,width,40);
+        b.SetBounds(x,403,width,40);
         b.FlatStyle=FlatStyle.Flat;
         b.FlatAppearance.BorderSize=0;
         b.BackColor=Color.FromArgb(50,61,72);
@@ -39,7 +39,7 @@ sealed class Identity : Form {
         StartPosition=FormStartPosition.CenterScreen;
         FormBorderStyle=FormBorderStyle.FixedDialog;
         MaximizeBox=false;
-        ClientSize=new Size(578,418);
+        ClientSize=new Size(578,468);
         ForeColor=Color.WhiteSmoke;BackColor=Color.FromArgb(25,29,37);
         Icon=Icon.ExtractAssociatedIcon(Application.ExecutablePath);
         using(var graphic=new Icon(Path.Combine(AppDomain.CurrentDomain.BaseDirectory,"frog.ico"),64,64))
@@ -47,12 +47,14 @@ sealed class Identity : Form {
         Controls.Add(new PictureBox{Image=frog,Bounds=new Rectangle(26,22,74,74),SizeMode=PictureBoxSizeMode.Zoom});
         var muted=Color.FromArgb(197,207,219);
         TextLine(new Label(),"Frocko",112,17,420,46,26,true,ForeColor);
-        TextLine(new Label(),"Identity preview  ·  "+Distribution.Version+"  ·  Windows x64",115,65,430,28,10,false,mint);
-        TextLine(new Label(),"Frocko updates",28,119,510,25,11,true,ForeColor);
-        TextLine(appStatus,"",28,146,522,47,10,false,muted);
-        TextLine(new Label(),"Mozilla Firefox engine  ·  "+Privacy.Engine,28,195,522,26,11,true,ForeColor);
-        TextLine(engineStatus,"",28,223,522,47,10,false,muted);
-        TextLine(new Label(),"Check now contacts GitHub and Mozilla. Install verified Frocko updates manually. For engine updates, use Help → About Firefox in Frocko.",28,282,522,62,10,false,muted);
+        TextLine(new Label(),"Based on Mozilla Firefox",115,63,430,26,11,true,mint);
+        TextLine(new Label(),"Frocko "+Distribution.Version+"  ·  Windows x64",115,91,430,24,10,false,muted);
+        TextLine(new Label(),"Mozilla and Firefox contributors built the browser and its Gecko engine.",28,129,530,36,10,false,muted);
+        TextLine(new Label(),"Frocko updates",28,169,510,25,11,true,ForeColor);
+        TextLine(appStatus,"",28,196,522,47,10,false,muted);
+        TextLine(new Label(),Privacy.EngineName+" engine  ·  "+Privacy.Engine,28,245,522,26,11,true,ForeColor);
+        TextLine(engineStatus,"",28,273,522,47,10,false,muted);
+        TextLine(new Label(),"Check now contacts GitHub and Mozilla. Install verified Frocko updates manually. "+Privacy.EngineHelp,28,332,522,62,10,false,muted);
         ActionButton(check,"Check now",28,135,delegate{Updates.Check(true);RefreshState();});
         check.BackColor=mint;check.ForeColor=BackColor;
         ActionButton(download,"Download signed update",173,213,delegate{Updates.Download();RefreshState();});

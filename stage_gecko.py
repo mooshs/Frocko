@@ -1,0 +1,92 @@
+"""Stage a completed local Windows Gecko build into a fresh Frocko development copy."""
+from pathlib import Path
+import json
+import hashlib
+import re
+import shutil
+import sys
+
+app = Path(__file__).resolve().parent
+root = app.parent
+obj = root / 'gecko-obj'
+dist = obj / 'dist/bin'
+dest = root / 'Frocko-0.13.0-dev'
+assets = ['Frocko.exe', 'frog.ico', 'Choose Extensions.bat', 'Recover Frocko.bat',
+          'user.js', 'Settings.html', 'Soundboard.html', 'Welcome.html',
+          'chrome/frog.svg', 'chrome/Moonlit-Pond.svg', 'chrome/userContent.css',
+          'chrome/userChrome.css', *['addons/'+s+'.json' for s in ('NN','NY','YN','YY')]]
+
+
+def validate():
+    config = (obj/'config.status').read_text(encoding='utf-8')
+    for name, value in {'MOZ_APP_NAME':'frocko', 'MOZ_APP_VENDOR':'Frocko',
+                        'MOZ_APP_REMOTINGNAME':'frocko','MOZ_APP_BASENAME':'Frocko',
+                        'MOZ_BRANDING_DIRECTORY':'browser/branding/frocko',
+                        'MOZ_SANDBOX':'1','MOZ_REQUIRE_SIGNING':'1',
+                        'MOZ_UPDATE_CHANNEL':'frocko'}.items():
+        if f"'{name}': '{value}'" not in config:
+            raise ValueError(name)
+    version = re.search(r"'MOZ_APP_VERSION': '([0-9.]+)'",config)[1]
+    if not (obj/'build/application.ini').is_file():
+        raise RuntimeError('The native build has not generated its application metadata yet')
+    ini=(obj/'build/application.ini').read_text(encoding='utf-8')
+    for field in ('Name=Frocko','Vendor=Frocko','RemotingName=frocko','Version='+version):
+        if field not in ini.splitlines():
+            raise ValueError(field)
+    branding=dist/'browser/chrome/browser/content/branding'
+    if (branding/'about-logo.svg').read_bytes()!=(app/'chrome/frog.svg').read_bytes():
+        raise ValueError('Incorrect application logo')
+    if '-brand-full-name = Frocko' not in (dist/'browser/localization/en-US/branding/brand.ftl').read_text():
+        raise ValueError('Incorrect full brand')
+    for item in assets:
+        path = app/item
+        if path.resolve()!=path or not path.is_file():
+            raise ValueError(path)
+        if item.endswith('.json') and json.loads(path.read_bytes())['policies'].get('DisableLaunchOnLogin') is not True:
+            raise ValueError('Startup protection missing')
+    return version
+
+
+def stage(version):
+    if not (root/'gecko-tools/build.ok').is_file():
+        raise RuntimeError('Complete Build-Gecko.ps1 build before staging')
+    for name in ['frocko.exe','xul.dll','mozglue.dll','browser/chrome']:
+        if not (dist/name).exists():
+            raise FileNotFoundError(name)
+    binary=dist/'frocko.exe'
+    digest=hashlib.sha256(binary.read_bytes()).hexdigest()
+    if digest!=(root/'gecko-tools/build.ok').read_text().strip().lower():
+        raise RuntimeError('Incomplete or changed native build')
+    if (dist/'firefox.exe').exists() or (dist/'distribution/policies.json').exists():
+        raise ValueError('Unexpected build contents')
+    dest.mkdir()
+    engine=dest/'runtime'/('engine-'+version)
+    def copy_file(src,target):
+        path=Path(src).resolve(strict=True)
+        if not any(path.is_relative_to(root/base) for base in ('gecko-src','gecko-obj','gecko-tools')):
+            raise ValueError(path)
+        return shutil.copy2(path,target)
+    def exclude_links(folder,names):
+        for name in names:
+            path=Path(folder)/name
+            if path.is_dir() and not path.resolve().is_relative_to(root):
+                raise ValueError(path)
+        return []
+    shutil.copytree(dist,engine,copy_function=copy_file,ignore=exclude_links)
+    for item in assets:
+        (dest/item).parent.mkdir(exist_ok=True,parents=True)
+        shutil.copyfile(app/item,dest/item)
+    (engine/'distribution').mkdir(exist_ok=True)
+    (engine/'distribution/policies.json').write_text('{"policies":{"DisableLaunchOnLogin":true}}')
+    (engine/'.ready').write_text('frocko-native')
+    print('Staged',dest)
+
+
+if __name__=='__main__':
+    v=validate()
+    if sys.argv[1:]==['--check']:
+        print('Frocko identity, sandbox, signing and launch policy configured for',v)
+    elif sys.argv[1:]==[]:
+        stage(v)
+    else:
+        raise SystemExit('Usage: stage_gecko.py [--check]')

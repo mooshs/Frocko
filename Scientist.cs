@@ -168,7 +168,7 @@ class Scientist : Form {
             bool running=false;
             try{
                 var ids=new HashSet<int>();
-                foreach(var proc in Process.GetProcessesByName("firefox")){
+                foreach(var proc in Process.GetProcessesByName(Path.GetFileNameWithoutExtension(engine))){
                     using(proc)try{
                         if(proc.MainWindowHandle!=IntPtr.Zero && string.Equals(proc.MainModule.FileName,engine,StringComparison.OrdinalIgnoreCase))
                             ids.Add(proc.Id);
