@@ -102,6 +102,16 @@ class TestAppearance {
             if(prefs.Contains("processPrelaunch") ||
                !prefs.Contains("restore_pinned_tabs_on_demand\", "+(flag=="1"?"true":"false")))throw new Exception("Saver prefs");
         }
+        if(Privacy.Counts(profile,14)!="[0,0,0,0,0,0,99,1,0,0,0,0,0,5]")throw new Exception("Previous week");
+        if(!Customize.Valid("000000342b2a339ce582") || Customize.Valid("000000352b2a339ce582"))throw new Exception("Weather flags");
+        var scene=Customize.DynamicScene('3','4',10,true);
+        var doc=new System.Xml.XmlDocument();
+        doc.LoadXml("<svg>"+scene+"</svg>");
+        if(!scene.Contains("600s")||!scene.Contains("180s")||Customize.DynamicScene('3','4',10,false).Contains("animate"))throw new Exception("Animation");
+        if(Appearance.Save(saverSettings+"|1|12") || !Appearance.Save(saverSettings+"|0|11") || !Appearance.Save(saverSettings))throw new Exception("Migration");
+        Appearance.Apply(profile);
+        if(!Appearance.Eco || !File.ReadAllText(Path.Combine(profile,"user.js")).Contains("frocko.sleep\", true"))throw new Exception("Intelligence flags");
+        Console.WriteLine("Privacy comparison, wallpaper XML, battery and sleeping tab settings passed");
         var stamp=new DateTime(2020,1,1,0,0,0,DateTimeKind.Utc);
         Appearance.Apply(profile);
         var files=new[]{"user.js",@"chrome\userChrome.css",@"chrome\userContent.css",@"chrome\frog.svg"};

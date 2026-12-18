@@ -30,7 +30,7 @@ with tempfile.TemporaryDirectory(dir=root/'preview') as tmp:
     dist=Path(tmp)/'TestDistribution.exe'
     subprocess.run([compiler,'/nologo','/out:'+str(dist),'/resource:'+str(Path(tmp)/'public.xml')+',FrockoKey',
         '/r:System.Windows.Forms.dll','Distribution.cs','TestDistribution.cs'],cwd=root,env=env,check=True)
-    subprocess.run([dist,Path(tmp)/'fixture'/'Frocko-Setup-0.15.0-x64.exe'],cwd=tmp,env=env,check=True)
+    subprocess.run([dist,Path(tmp)/'fixture'/'Frocko-Setup-0.16.0-x64.exe'],cwd=tmp,env=env,check=True)
     subprocess.run(['powershell.exe','-NoProfile','-Command',"""
         if((Get-Content .\\test.part -Stream Zone.Identifier) -notcontains 'ZoneId=3'){throw 'Missing zone'}
     """],cwd=tmp,env=env,check=True)

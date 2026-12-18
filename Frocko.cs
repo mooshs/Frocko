@@ -9,7 +9,7 @@ using System.Web.Script.Serialization;
 using System.Reflection;
 [assembly:AssemblyTitle("Frocko")]
 [assembly:AssemblyProduct("Frocko")]
-[assembly:AssemblyVersion("0.14.0.0")]
+[assembly:AssemblyVersion("0.15.0.0")]
 
 static class Frocko {
     const string AppId="Frocko.Browser.Desktop";

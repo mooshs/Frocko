@@ -58,11 +58,21 @@ static class Updates {
             throw new InvalidDataException();
         return "Frocko-Setup-"+tag.Substring(1)+"-x64.exe";
     }
-    static string Describe(Version latest){
-        if(Privacy.Native)return "Mozilla stable "+latest+" · check source patches and rebuild manually";
+    internal static string Checked {
+        get{
+            var file=Path.Combine(root,"engine-check.txt");
+            return File.Exists(file)?File.GetLastWriteTimeUtc(file).ToString("yyyy-MM-dd HH:mm 'UTC'"):"Never";
+        }
+    }
+    internal static string Describe(Version latest){
+        if(Privacy.Native){
+            var current=Parse(Privacy.Engine);
+            string status=current<latest?"Newer upstream version available":current==latest?"Upstream version matches":"Local version ahead of stable";
+            return status+" · Mozilla stable "+latest+" · review source patches and rebuild manually";
+        }
         return (latest>Parse(Privacy.Engine)?"Update available · open Help → About Firefox · ":"Checked today · ")+"Mozilla stable "+latest;
     }
-    internal static void Check(bool manual){
+    internal static void Check(bool manual,bool engineOnly=false){
         string cache=Path.Combine(root,"engine-check.txt");
         if(!manual && !Automatic){Engine="Automatic checks off";return;}
         if(Interlocked.CompareExchange(ref active,1,0)!=0)return;
@@ -83,7 +93,7 @@ static class Updates {
                         var data=Encoding.ASCII.GetBytes(version);f.Write(data,0,data.Length);
                     }}catch(IOException){}
                 }catch(Exception){Engine="Mozilla check failed. "+Privacy.EngineHelp;}
-                if(!manual)return;
+                if(!manual || engineOnly)return;
                 App="Checking GitHub…";release=null;
                 try{
                     string tag=Field("https://api.github.com/repos/mooshs/Frocko/releases/latest","tag_name");

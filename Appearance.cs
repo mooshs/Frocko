@@ -25,11 +25,12 @@ static class Appearance {
         if(a.Length==6)a=a.Concat(new[]{Privacy.Defaults}).ToArray();
         if(a.Length==7)a=a.Concat(new[]{Customize.Default}).ToArray();
         if(a.Length==8)a=a.Concat(new[]{"0"}).ToArray();
-        return Valid(a)?a:new[]{"0","1","1","Frocko","0","1",Privacy.Defaults,Customize.Default,"0"};
+        if(a.Length==9)a=a.Concat(new[]{"00"}).ToArray();
+        return Valid(a)?a:new[]{"0","1","1","Frocko","0","1",Privacy.Defaults,Customize.Default,"0","00"};
     }
     static bool Valid(string[] a){
         int i,n;
-        return a.Length==9 && (a[8]=="0"||a[8]=="1") && Customize.Valid(a[7]) && Privacy.Valid(a[6]) && (a[5]=="1"||a[5]=="0") && int.TryParse(a[0],out i) && i>=0 && i<themes.Length &&
+        return a.Length==10 && a[9].Length==2 && a[9].All(c=>c=='0'||c=='1') && (a[8]=="0"||a[8]=="1") && Customize.Valid(a[7]) && Privacy.Valid(a[6]) && (a[5]=="1"||a[5]=="0") && int.TryParse(a[0],out i) && i>=0 && i<themes.Length &&
             (a[1]=="0"||a[1]=="1") && (a[2]=="0"||a[2]=="1") &&
             a[3].Length>0 && a[3].Length<=24 && !a[3].Any(char.IsControl) &&
             int.TryParse(a[4],out n) && n>=0 && n<=9999;
@@ -40,6 +41,7 @@ static class Appearance {
         if(fields.Length==6)fields=fields.Concat(new[]{Read()[6]}).ToArray();
         if(fields.Length==7)fields=fields.Concat(new[]{Read()[7]}).ToArray();
         if(fields.Length==8)fields=fields.Concat(new[]{Read()[8]}).ToArray();
+        if(fields.Length==9)fields=fields.Concat(new[]{Read()[9]}).ToArray();
         if(!Valid(fields))return false;
         if(Encoding.UTF8.GetByteCount(text)>1024)return false;
         File.WriteAllText(file,string.Join("|",fields));
@@ -49,12 +51,13 @@ static class Appearance {
         var json=new JavaScriptSerializer();
         var pond=File.ReadAllText(Path.Combine(dir,"chrome","Moonlit-Pond.svg"));
         return File.ReadAllText(Path.Combine(dir,"Settings.html")).Replace("NONCE",nonce)
-            .Replace("DAILY_COUNTS",Privacy.Counts(Path.Combine(dir,"runtime","profile")))
+            .Replace("DAILY_COUNTS",Privacy.Counts(Path.Combine(dir,"runtime","profile"),14))
             .Replace("ENGINE_VERSION",Privacy.Engine).Replace("ENGINE_NAME",Privacy.EngineName).Replace("ENGINE_HELP",Privacy.EngineHelp)
             .Replace("FROG_ICON","data:image/svg+xml;base64,"+Convert.ToBase64String(File.ReadAllBytes(Path.Combine(dir,"chrome","frog.svg"))))
             .Replace("POND_SCENE",pond).Replace("PALETTES",json.Serialize(themes))
             .Replace("CURRENT_STATE",json.Serialize(Read()).Replace("<",@"\u003c"));
     }
+    internal static bool Eco {get{return Read()[9][1]=='1';}}
     internal static bool YoutubeAutoplay {get{return Read()[5]=="1";}}
     internal static void WriteChanged(string path,string content){
         var bytes=Encoding.UTF8.GetBytes(content);
@@ -84,6 +87,8 @@ static class Appearance {
             .Replace("/*STRIP*/",t[0]=="Windows XP"?"#f2f6ff":"var(--fg-text)")
             .Replace("/*MUTED*/",o[5]=='1'?"var(--fg-text)":light?"#414956":"#bdc6d0" );
         string saver=a[8]=="1" ? "true" : "false";
+        bool eco=a[9][1]=='1';
+        defaults+="\nuser_pref(\"frocko.sleep\", "+(a[9][0]=='1'?"true":"false")+");\n";
         WriteChanged(prefs,defaults+Privacy.Preferences(a[6])+Customize.Layout(o)
             +"\nuser_pref(\"browser.sessionstore.restore_pinned_tabs_on_demand\", "+saver+");\n");
         var radius=t[7];
@@ -93,6 +98,6 @@ static class Appearance {
         if(t[0]=="Windows 98"||t[0]=="Classic IE")baseCss+="\n#nav-bar {border-block:2px outset #ddd!important;} #urlbar-background{border:2px inset #ccc!important;}";
         if(a[1]=="0")baseCss+="\n:root{--tab-min-height:40px!important;--toolbarbutton-inner-padding:10px!important;}";
         WriteChanged(css,baseCss);
-        Customize.Wallpaper(dir,profile,o,a[2]=="1");
+        Customize.Wallpaper(dir,profile,o,!eco && a[2]=="1");
     }
 }

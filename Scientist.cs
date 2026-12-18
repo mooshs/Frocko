@@ -33,6 +33,7 @@ class Scientist : Form {
     readonly string engine;
     DateTime ready=DateTime.Now.AddSeconds(30),cooldown;
     bool scanning;
+    readonly bool eco=Appearance.Eco;
     Dictionary<IntPtr,int> counts=new Dictionary<IntPtr,int>();
     static readonly bool audibleTest=Environment.GetEnvironmentVariable("FROGGO_SOUND_TEST")=="audio";
     static readonly bool audit=audibleTest || Environment.GetEnvironmentVariable("FROGGO_SOUND_TEST")=="1";
@@ -67,16 +68,19 @@ class Scientist : Form {
     }
     string Tools(string action){
         if(action=="performance"){
+            var rows=new List<object>();
             long bytes=0;
             int processes=0;
             foreach(var proc in Process.GetProcessesByName(Path.GetFileNameWithoutExtension(engine))){
                 using(proc)try{
                     if(!String.Equals(proc.MainModule.FileName,engine,StringComparison.OrdinalIgnoreCase))continue;
-                    bytes+=proc.PrivateMemorySize64;
+                    long size=proc.PrivateMemorySize64;
+                    rows.Add(new{pid=proc.Id,mib=size/1048576,cpu=Math.Round(proc.TotalProcessorTime.TotalSeconds,1)});
+                    bytes+=size;
                     processes++;
                 }catch(System.ComponentModel.Win32Exception){}catch(InvalidOperationException){}
             }
-            return new System.Web.Script.Serialization.JavaScriptSerializer().Serialize(new{processes,mib=bytes/1048576});
+            return new System.Web.Script.Serialization.JavaScriptSerializer().Serialize(new{processes,mib=bytes/1048576,rows,eco});
         }
         if(action=="about"){
             Process.Start(new ProcessStartInfo(Application.ExecutablePath,"--about"){UseShellExecute=false});
@@ -105,10 +109,11 @@ class Scientist : Form {
                 }
             }catch(Exception){installed["error"]="Extension inventory unavailable";}
             return new System.Web.Script.Serialization.JavaScriptSerializer().Serialize(new{
-                engine=Updates.Engine,app=Updates.App,automatic=Updates.Automatic,backup=Recovery.Status,backups=Recovery.Enabled(root),
+                engine=Updates.Engine,@checked=Updates.Checked,app=Updates.App,automatic=Updates.Automatic,backup=Recovery.Status,backups=Recovery.Enabled(root),
                 extensions=installed,version=Distribution.Version,engineVersion=Privacy.Engine});
         }
-        if(action=="check")Updates.Check(true);
+        if(action=="engine-only")Updates.Check(true,true);
+        else if(action=="check")Updates.Check(true);
         else if(action=="download")Updates.Download();
         else if(action=="backup-on"||action=="backup-off")Recovery.Toggle(root,action=="backup-on");
         else if(action=="on"||action=="off")Updates.Toggle(action=="on");
@@ -160,7 +165,7 @@ class Scientist : Form {
         }
         mode=settings[0];volume=settings[1];frequency=settings[2];
         Application.ApplicationExit+=delegate{foreach(var v in voices)if(v!=null)v.Close();};
-        powerTimer.Interval=40;
+        powerTimer.Interval=eco?80:40;
         powerTimer.Tick+=delegate{
             if(!Power.Current.gestures && Power.Current.keys.All(k=>k==""))return;
             try{Power.Poll(h=>counts.ContainsKey(h),key=>Tools(key));}catch(System.ComponentModel.Win32Exception){}
@@ -178,7 +183,7 @@ class Scientist : Form {
         if(scanning)return;
         // Only the UI thread owns counts. Zero means the tab count is unknown.
         bool trackTabs=SoundPack.TrackTabs(mode,names.Length,audit);
-        timer.Interval=trackTabs || counts.Count==0 ? 300 : 1200;
+        timer.Interval=trackTabs || counts.Count==0 ? 300 : eco?3000:1200;
         var known=trackTabs ? null : new HashSet<IntPtr>(counts.Keys);
         scanning=true;
         ThreadPool.QueueUserWorkItem(delegate {

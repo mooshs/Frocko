@@ -44,18 +44,19 @@ static class Privacy {
     static extern int sqlite3_finalize(IntPtr stmt);
     [DllImport("winsqlite3.dll",CallingConvention=CallingConvention.Cdecl)]
     static extern int sqlite3_close(IntPtr db);
-    internal static string Counts(string profile){
+    internal static string Counts(string profile,int span=7){
+        if(span!=7 && span!=14)throw new ArgumentException();
         string path=Path.Combine(profile,"protections.sqlite");
         if(!File.Exists(path))return "null";
         IntPtr db=IntPtr.Zero,stmt=IntPtr.Zero;
         try{
             if(sqlite3_open_v2(Encoding.UTF8.GetBytes(path+"\0"),out db,1,IntPtr.Zero)!=0)return "null";
-            const string query="SELECT CAST(julianday(date('now'))-julianday(timestamp) AS INTEGER),sum(count) FROM events WHERE timestamp BETWEEN date('now','-6 days') AND date('now') GROUP BY timestamp";
+            string query="SELECT CAST(julianday(date('now'))-julianday(timestamp) AS INTEGER),sum(count) FROM events WHERE timestamp BETWEEN date('now','-"+(span-1)+" days') AND date('now') GROUP BY timestamp";
             if(sqlite3_prepare_v2(db,query,-1,out stmt,IntPtr.Zero)!=0)return "null";
-            long[] days=new long[7];int rc;
+            long[] days=new long[span];int rc;
             while((rc=sqlite3_step(stmt))==100){
                 long age=sqlite3_column_int64(stmt,0);
-                if(age>=0&&age<7)days[6-age]=sqlite3_column_int64(stmt,1);
+                if(age>=0&&age<span)days[span-1-age]=sqlite3_column_int64(stmt,1);
             }
             return rc==101?"["+string.Join(",",days)+"]":"null";
         }catch(DllNotFoundException){return "null";}

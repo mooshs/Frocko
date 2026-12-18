@@ -154,7 +154,11 @@ select{font:inherit;color:inherit;background:#353c4c;border:1px solid #6c7885;bo
 <div class="privacyrow"><h3>Tab memory</h3>
 <label><input type="checkbox" id="unload"> Unload inactive tabs when memory runs low</label>
 <div class="row"><label>Minimum idle time <select id="idle"><option>5 minutes</option><option>10 minutes</option><option>30 minutes</option><option>1 hour</option></select></label></div>
-<p>This sets eligibility under memory pressure. Tabs do not automatically close on a timer. Right-click a tab to unload it manually.</p>
+<label><input type="checkbox" id="sleepTabs"> Sleep inactive tabs even without memory pressure</label>
+<p>In native Frocko, sleep one eligible background tab per window each minute after the idle limit. Selecting it reloads the page. Unsaved page state may be lost. Pinned, private and playing tabs are excluded.</p>
+<p>Right-click a tab and choose “Review duplicate and idle tabs” to visit exact duplicates or tabs unused for 24 hours. You decide what to close.</p>
+<label><input type="checkbox" id="eco"> Battery saver</label>
+<p>Pause pond animation and check shortcuts and idle browser windows less often. Applies after restart.</p>
 <button data-tool="unloads">Tab unload order</button> <button data-tool="processes">Process manager</button></div>
 <h2>Tabs and toolbar</h2><div class="row">
 <label><input type="checkbox" id="compact"> Compact toolbar</label><label><input type="checkbox" id="vertical"> Vertical tabs · expand on hover</label>
@@ -172,13 +176,14 @@ select{font:inherit;color:inherit;background:#353c4c;border:1px solid #6c7885;bo
 <label><input type="checkbox" id="clock"> Clock</label>
 <label><input type="checkbox" id="marks"> Recent bookmarks</label></div>
 <p>Shortcuts can reveal frequently visited sites. Recent bookmarks appear when available.</p>
-<h2>Moonlit Pond</h2><div class="row"><label><input type="checkbox" id="motion"> Animate pond</label><label>Weather <select id="weather"><option>Clear</option><option>Rain</option><option>Snow</option></select></label>
-<label>Light <select id="light"><option>Moonlight</option><option>Daylight</option><option>Sunset</option><option>Local time at startup</option></select></label></div>
-<p>Simulated weather uses no location data. Reset your personal wallpaper to see the pond.</p><p>Choose your own wallpaper with the pencil on a new tab.</p>
+<h2>Moonlit Pond</h2><div class="row"><label><input type="checkbox" id="motion"> Animate pond</label><label>Weather <select id="weather"><option>Clear</option><option>Rain</option><option>Snow</option><option>Changing weather</option></select></label>
+<label>Light <select id="light"><option>Moonlight</option><option>Daylight</option><option>Sunset</option><option>Local time at startup</option><option>Day and night cycle</option></select></label></div>
+<p>Changing weather cycles through clear skies, rain and snow every three minutes. The day and night cycle lasts ten minutes. Both require animation and use no location data. Reset your personal wallpaper to see the pond.</p><p>Choose your own wallpaper with the pencil on a new tab.</p>
 </section>
 <section id="privacy" hidden><h2 class="title" tabindex="-1">Privacy</h2>
 
 <div class="stats"><div><strong id="week">—</strong>Protection events<br><small>Last 7 days · UTC</small></div><div id="bars"></div></div>
+<p id="trend"></p><p>Local Gecko protection events, including repeated blocks. Missing dates count as zero. Today is incomplete. Separate extension counters are excluded.</p>
 <p>Local Firefox protection events, not unique trackers. uBlock Origin counts are separate. Reload to refresh.</p>
 <div class="privacyrow"><label><input id="tracking" type="checkbox">Block known tracking content</label>
 <p>Applies to regular tabs. Private tabs keep tracking protection enabled. Some embedded content may stop working.</p></div>
@@ -207,9 +212,11 @@ select{font:inherit;color:inherit;background:#353c4c;border:1px solid #6c7885;bo
 <section id="security" hidden><h2 class="title" tabindex="-1">Security & recovery</h2>
 <div class="privacyrow"><h3>Updates</h3>
 <label><input type="checkbox" id="automatic" disabled> Check Mozilla stable once daily at startup</label>
+<h3>Engine update manager</h3>
+<p id="engineDate"></p>
 <p id="engineCheck">Reading status…</p><p id="appCheck"></p>
 <p>Check now contacts Mozilla and GitHub. The private source repository has no public installer feed. A verified download still requires manual installation.</p>
-<div class="row"><button data-tool="check">Check now</button><button data-tool="download" id="getUpdate" disabled>Download signed update</button></div></div>
+<div class="row"><button data-tool="engine-only">Check Mozilla only</button><button data-tool="check">Check now</button><button data-tool="download" id="getUpdate" disabled>Download signed update</button></div></div>
 <div class="privacyrow"><h3>Profile recovery</h3><label><input type="checkbox" id="backups" disabled> Save a daily snapshot at startup</label><p id="snapshot"></p>
 <p>Frocko keeps up to seven Windows-account-encrypted snapshots on this device. Close Frocko, then use Recover Frocko in Start or run Frocko.exe --recover. Sessions and bookmark backups depend on what Firefox saved. Login and cookie databases are excluded. Saved tabs can contain sensitive page and session data. Turning backups off retains previous snapshots.</p>
 <p>After a crash, use History → Restore Previous Session. Ctrl+Shift+T reopens closed tabs.</p></div>
@@ -217,7 +224,8 @@ select{font:inherit;color:inherit;background:#353c4c;border:1px solid #6c7885;bo
 <section id="tools" hidden><h2 class="title" tabindex="-1">Browser tools</h2>
 <div class="privacyrow"><h3>Performance</h3>
 <p id="usage" role="status">Measure private memory across accessible engine processes for this Frocko installation.</p>
-<button data-tool="performance">Measure memory</button></div>
+<button data-tool="performance">Measure processes</button>
+<ol id="processRows"></ol><small>CPU time is cumulative since each process started.</small></div>
 <div class="privacyrow"><h3>Extensions</h3><div id="inventory"></div>
 <p>Local inventory from the last saved extension state. Use the add-ons manager to review permissions, enable, disable or remove extensions.</p>
 <button data-tool="addons">Manage extensions</button></div>
@@ -232,7 +240,7 @@ select{font:inherit;color:inherit;background:#353c4c;border:1px solid #6c7885;bo
 <div class="privacyrow" style="background:linear-gradient(125deg,#173b38,#252a37)">
 <img src="FROG_ICON" width="84" height="84" alt=""><h3 style="font-size:28px">Frocko</h3>
 <strong style="font-size:18px;color:#b9f49e">Based on Mozilla Firefox</strong>
-<p>Frocko 0.14.0 · Windows x64 · ENGINE_NAME ENGINE_VERSION</p>
+<p>Frocko 0.15.0 · Windows x64 · ENGINE_NAME ENGINE_VERSION</p>
 <button data-tool="about">Open About &amp; Updates</button></div>
 <div class="privacyrow"><h3>Credits</h3>
 <p>Mozilla and Firefox contributors built the browser and its Gecko engine. Frocko is an independent project that adds its own launcher, themes, settings and power tools.</p><p>ENGINE_HELP</p>
@@ -246,8 +254,13 @@ const controls=['tracking','clean','gpc','containers'];
 controls.forEach((id,i)=>$(id).checked=initial[6][i]==='1');
 $('rtc').selectedIndex=Number(initial[6][4]);
 function privacyValues(){return controls.map(id=>Number($(id).checked)).join('')+$('rtc').selectedIndex}
-const days=DAILY_COUNTS;
+const historyDays=DAILY_COUNTS,days=historyDays?.slice(-7);
+function compareWeek(values){
+ const sum=arr=>arr.reduce((a,b)=>a+b,0),current=sum(values.slice(-7)),previous=sum(values.slice(0,7));
+ return 'Previous 7 days: '+previous.toLocaleString()+' · Change: '+(current>previous?'+':'')+(current-previous).toLocaleString()+' · Today: '+values[13].toLocaleString();
+}
 if(days){
+ $('trend').textContent=compareWeek(historyDays);
  $('week').textContent=days.reduce((a,b)=>a+b,0).toLocaleString();
  days.forEach((n,i)=>{
   const bar=document.createElement('div'),fill=document.createElement('i');
@@ -283,7 +296,9 @@ $('weather').selectedIndex=+o[6];$('light').selectedIndex=+o[7];
 $('panelColor').value='#'+o.slice(8,14);$('accentColor').value='#'+o.slice(14,20);
 const power=o.slice(20)||'111';
 $('split').checked=power[0]==='1';$('unload').checked=power[1]==='1';$('idle').selectedIndex=+power[2];
-$('unload').onchange=()=>{$('idle').disabled=!$('unload').checked};
+$('sleepTabs').checked=initial[9][0]==='1';
+$('eco').checked=initial[9][1]==='1';
+$('sleepTabs').onchange=$('unload').onchange=()=>{$('idle').disabled=!$('unload').checked&&!$('sleepTabs').checked};
 $('unload').onchange();
 function layoutValues(){
  return layoutIds.map(id=>+$(id).checked).join('')+$('weather').selectedIndex+$('light').selectedIndex+$('panelColor').value.slice(1)+$('accentColor').value.slice(1)+Number($('split').checked)+Number($('unload').checked)+$('idle').selectedIndex;
@@ -302,7 +317,7 @@ $('save').onclick=async()=>{
  const name=$('name').value.trim()||'Frocko';
  if(name.includes('|')){$('status').textContent='Remove the vertical bar from the name.';return}
  try{
- const response=await fetch('/settings',{method:'POST',headers:{'X-Froggo':'NONCE'},body:encodeURIComponent([selected,+$('compact').checked,+$('motion').checked,name,flies,+$('autoplay').checked,privacyValues(),layoutValues(),+$('memorySaver').checked].join('|'))});
+ const response=await fetch('/settings',{method:'POST',headers:{'X-Froggo':'NONCE'},body:encodeURIComponent([selected,+$('compact').checked,+$('motion').checked,name,flies,+$('autoplay').checked,privacyValues(),layoutValues(),+$('memorySaver').checked,String(+$('sleepTabs').checked)+Number($('eco').checked)].join('|'))});
  if(!response.ok)throw Error();
  dirty=false;$('status').textContent='Saved. Restart Frocko to apply your changes.';
  }catch{$('status').textContent='Save failed. Reopen Frocko Settings and try again.'}
@@ -336,16 +351,22 @@ async function tool(action){
   const r=await fetch('/settings',{method:'POST',headers:{'X-Froggo':'NONCE'},body:'tool:'+action});
   if(!r.ok)throw Error();
   if(action==='performance'){
-   const {processes,mib}=await r.json();
-   $('usage').textContent=processes ? mib+' MiB private memory · '+processes+' accessible engine processes' : 'No engine processes accessible.';
+   const {processes,mib,rows,eco}=await r.json();
+   $('processRows').replaceChildren(...rows.sort((a,b)=>b.mib-a.mib).map(row=>{
+    const item=document.createElement('li');
+    item.textContent='PID '+row.pid+' · '+row.mib+' MiB · '+row.cpu+' s CPU';
+    return item;
+   }));
+   $('usage').textContent=processes ? mib+' MiB private memory · '+processes+' accessible engine processes'+(eco?' · Battery saver on':'') : 'No engine processes accessible.';
    return;
   }
   if(action!=='status'){
-   if(['check','download','on','off','backup-on','backup-off'].includes(action)){clearTimeout(followUp);followUp=setTimeout(()=>tool('status'),500)}
+   if(['engine-only','check','download','on','off','backup-on','backup-off'].includes(action)){clearTimeout(followUp);followUp=setTimeout(()=>tool('status'),500)}
    return;
   }
   const data=await r.json();
   $('automatic').checked=data.automatic;$('automatic').disabled=false;
+  $('engineDate').textContent='Last successful Mozilla check · '+data.checked;
   $('engineCheck').textContent='Engine '+data.engineVersion+' · '+data.engine;
   $('appCheck').textContent='Frocko '+data.version+' · '+data.app;
   $('getUpdate').disabled=!data.app.startsWith('Available');

@@ -1,19 +1,19 @@
 # Test only a freshly staged native build in the dedicated development folder.
 param([switch]$Optimized,[switch]$Baseline,[switch]$Saver,[switch]$Repeat)
 $ErrorActionPreference='Stop'
-$app='C:\Froggo\Frocko-0.14.0-dev'
+$app='C:\Froggo\Frocko-0.15.0-dev'
 $stamp='C:\Froggo\gecko-tools\build.ok'
 if($Baseline){
     if($Optimized){throw 'Choose a single build'}
-    $app="$PSScriptRoot\preview\baseline014"
+    $app="$PSScriptRoot\preview\baseline015"
 }
 if($Optimized){
-    $app='C:\Froggo\Frocko-0.14.0-opt'
+    $app='C:\Froggo\Frocko-0.15.0-opt'
     $stamp='C:\Froggo\gecko-tools\build-opt.ok'
 }
 if($Saver){
     if(!$Optimized){throw 'Saver test requires optimized build'}
-    $app="$PSScriptRoot\preview\saver014"
+    $app="$PSScriptRoot\preview\saver015"
 }
 $engine=Join-Path $app 'runtime\engine-162.0.1'
 $binary=Join-Path $engine 'frocko.exe'
@@ -61,6 +61,7 @@ try{
     Start-Sleep -Seconds 10
     $stats=Invoke-RestMethod "$origin/settings" -Method Post -Headers @{Origin=$origin;'X-Froggo'=$Matches[1]} -ContentType 'text/plain' -Body 'tool:performance'
     if($stats -is [string]){$stats=$stats | ConvertFrom-Json}
+    if($stats.rows.Count -ne $stats.processes -or $stats.rows[0].pid -lt 1){throw 'Invalid process list'}
     if($stats.processes -lt 1 -or $stats.mib -lt 1){throw 'Invalid memory measurement'}
     "$($stats.mib) MiB private memory in $($stats.processes) engine processes"
     $run=[Microsoft.Win32.Registry]::CurrentUser.OpenSubKey('Software\Microsoft\Windows\CurrentVersion\Run')

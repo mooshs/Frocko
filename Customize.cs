@@ -6,7 +6,7 @@ using System.Text.RegularExpressions;
 static class Customize {
     // Vertical tabs, shortcuts, clock, bookmarks, right menu, custom colors, weather, light, panel and accent.
     internal const string Default="000000002b2a339ce582";
-    internal static bool Valid(string s){return Regex.IsMatch(s,@"\A[01]{6}[0-2][0-3][a-f0-9]{12}([01]{2}[0-3])?\z");}
+    internal static bool Valid(string s){return Regex.IsMatch(s,@"\A[01]{6}[0-3][0-4][a-f0-9]{12}([01]{2}[0-3])?\z");}
     static double Light(string panel){
         double l=0;
         for(int i=0;i<3;i++){
@@ -48,12 +48,29 @@ static class Customize {
         var svg=File.ReadAllText(Path.Combine(dir,"chrome","Moonlit-Pond.svg")).Replace("\r\n","\n");
         int start=svg.IndexOf("<style>"),end=svg.IndexOf("</style>");
         if(!motion && start>=0 && end>start)svg=svg.Remove(start,end+8-start);
-        svg=svg.Replace("</svg>",Scene(o[6],o[7],DateTime.Now.Hour)+"</svg>");
+        svg=svg.Replace("</svg>",DynamicScene(o[6],o[7],DateTime.Now.Hour,motion)+"</svg>");
         const string marker="background-image: url(\"data:image/svg+xml;base64,";
         int pos=content.IndexOf(marker);
         if(pos<0){Appearance.WriteChanged(path,content);return;}
         pos+=marker.Length;
         Appearance.WriteChanged(path,content.Substring(0,pos)+Convert.ToBase64String(Encoding.UTF8.GetBytes(svg))+content.Substring(content.IndexOf('"',pos)));
+    }
+    internal static string DynamicScene(char weather,char light,int hour,bool motion){
+        string result="";
+        if(light=='4'){
+            if(motion){
+                result="<rect width='1600' height='960' fill='#92dfed' opacity='0'><animate attributeName='opacity' values='0;.24;.24;0;0' dur='600s' repeatCount='indefinite'/><animate attributeName='fill' values='#92dfed;#92dfed;#ff955a;#ff955a;#92dfed' dur='600s' repeatCount='indefinite'/></rect>";
+                light='0';
+            }else light='3';
+        }
+        if(weather!='3')return result+Scene(weather,light,hour);
+        result+=Scene('0',light,hour);
+        if(!motion)return result;
+        foreach(char kind in "12"){
+            string opacity=kind=='1'?"0;0;1;1;0;0;0":"0;0;0;0;0;1;0";
+            result+="<g><animate attributeName='opacity' values='"+opacity+"' dur='180s' repeatCount='indefinite'/>"+Scene(kind,'0',hour)+"</g>";
+        }
+        return result;
     }
     internal static string Scene(char weather,char light,int hour){
         if(light=='3')light=hour>=7 && hour<17?'1':hour>=5 && hour<20?'2':'0';
