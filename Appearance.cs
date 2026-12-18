@@ -52,6 +52,7 @@ static class Appearance {
         var pond=File.ReadAllText(Path.Combine(dir,"chrome","Moonlit-Pond.svg"));
         return File.ReadAllText(Path.Combine(dir,"Settings.html")).Replace("NONCE",nonce)
             .Replace("DAILY_COUNTS",Privacy.Counts(Path.Combine(dir,"runtime","profile"),14))
+            .Replace("NATIVE_ONLY",Privacy.Native?"":"hidden").Replace("MOZ_CHANNEL",Privacy.Esr?"ESR":"stable")
             .Replace("ENGINE_VERSION",Privacy.Engine).Replace("ENGINE_NAME",Privacy.EngineName).Replace("ENGINE_HELP",Privacy.EngineHelp)
             .Replace("FROG_ICON","data:image/svg+xml;base64,"+Convert.ToBase64String(File.ReadAllBytes(Path.Combine(dir,"chrome","frog.svg"))))
             .Replace("POND_SCENE",pond).Replace("PALETTES",json.Serialize(themes))

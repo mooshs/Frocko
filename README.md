@@ -1,4 +1,13 @@
-# Frocko 0.15.0 preview | Windows x64
+# Frocko 0.15.1 preview | Windows x64
+
+![Moonlit Pond in Modern Dark, Windows 98, Windows XP and Classic IE](docs/gallery/themes.gif)
+
+| Moonlit Pond | Retro themes | Frocko Settings |
+| --- | --- | --- |
+| [![Pond wallpaper](docs/gallery/moonlit-pond.png)](docs/gallery/moonlit-pond.png) | [![Windows XP toolbar](docs/gallery/windows-xp.png)](docs/gallery/windows-xp.png) | [![Tabs and playback](docs/gallery/settings.png)](docs/gallery/settings.png) |
+
+[Windows 98](docs/gallery/windows-98.png) · [Classic IE](docs/gallery/classic-ie.png) · [Choose an engine](#choose-an-engine)
+
 
 Frocko began as Froggo Gecko, a Windows browser project built around a separate copy of **Mozilla Firefox**. The Frocko project customizes that copy with its own launcher, profile, policies, themes and local tools. The upstream engine comes from Mozilla. This repository contains the customization layer. The separate local Gecko fork is based on Mozilla’s [Firefox 162.0.1 source](https://github.com/mozilla-firefox/firefox/tree/FIREFOX_162_0_1_RELEASE). The original project folder name preserves profile paths.
 
@@ -7,6 +16,25 @@ Frocko began as Froggo Gecko, a Windows browser project built around a separate 
 **mooshs** created Frocko, directed its design and tested it on Windows. **ChatGPT (OpenAI Codex)** contributed implementation, debugging, automated tests and documentation. Thanks to Mozilla and the Firefox contributors for the browser underneath, and to the independent extension developers. Frocko is an independent project.
 
 Double-click **Frocko.exe**. Keep the executable, frog.ico, assets, configuration and private runtime together. The executable is unsigned. Keep SmartScreen enabled.
+
+## Choose an engine
+
+**0.15.1** adds optional Mozilla Firefox Release and ESR editions. The original native Frocko build remains available. The gallery shows the native 0.15.0 interface.
+
+Start with the compiled Frocko launcher and its assets. You can build the launcher without compiling Gecko. Run one of these commands from the launcher folder in PowerShell with 7-Zip installed.
+
+~~~powershell
+.\New-MozillaEdition.ps1 -Channel release
+.\New-MozillaEdition.ps1 -Channel esr
+~~~
+
+For a different 7-Zip location, add **-SevenZip 'C:\path\to\7z.exe'**. To use a local signed full Windows x64 installer instead of fetching the current English build from Mozilla, add **-Installer 'C:\path\to\Firefox Setup.exe'**. Setup verifies the Mozilla publisher on the installer, browser and updater, checks the update channel, and refuses to replace an existing edition.
+
+Launch **editions\release\Frocko.exe** or **editions\esr\Frocko.exe**. Each edition owns its engine, policies, profile and settings. Existing Firefox installations and data are never needed. Configure extensions, workspaces and sound packs separately. Start with Frocko.exe each time so the settings and soundboard services run.
+
+Mozilla editions request automatic updates through [Mozilla’s AppAutoUpdate policy](https://firefox-admin-docs.mozilla.org/reference/policies/appautoupdate/). Check Help → About Firefox within the edition to confirm update status. Allow restarts to finish updates. System policies, permissions or network restrictions can prevent updates. Frocko’s version notifications are separate. Launcher updates remain manual.
+
+Firefox controls engine branding and may change toolbar styling across versions. Timed sleeping and duplicate review require native Frocko. Mozilla editions retain the engine's built-in memory controls.
 
 ## 0.15.0 - Intelligence Update
 
@@ -34,7 +62,7 @@ Run these commands from the launcher directory with the isolated toolchain descr
 .\Test-Gecko.ps1 -Optimized
 ```
 
-Launch C:\Froggo\Frocko-0.15.0-opt\Frocko.exe to use this development build. It is unsigned and requires manual engine updates.
+Launch C:\Froggo\Frocko-0.15.1-opt\Frocko.exe to use this development build. It is unsigned and requires manual engine updates.
 
 - **Tabs & playback** can defer background pinned tabs during session restore. Save changes and restart. This can delay pinned apps until selected.
 - **Browser tools** measures private memory for accessible processes with this exact engine path. The launcher is excluded.
@@ -121,7 +149,7 @@ For manual verification put the original setup filename and matching .exe.sig to
 
 Use Windows x64 with .NET Framework 4.8, PowerShell 7 and a project Python environment with PySide6. Run python make_icon.py if frog.ico is missing, then Build Frocko.bat. Build optimized Gecko using the commands above. Packaging stages a clean native runtime directly from gecko-obj-opt and writes payload.sha256 for the installer test. The legacy engine.sha256 is for the earlier runtime only. Run python test_frocko.py.
 
-Use --lab-only after the compiler path to build only the test installer. Run python build_setup.py with the path to NSIS 3.13 makensis.exe. It expects a fresh sibling review-0.15.0/final output directory. Test-Setup.ps1 runs the isolated lab build with redirected shortcuts and no registry writes. Run it only on your own build. Sign-Frocko.ps1 requires the original developer account and external private key. Run python test_distribution.py after signing. Never commit installers, profiles, clips or key material other than the public XML.
+Use --lab-only after the compiler path to build only the test installer. Run python build_setup.py with the path to NSIS 3.13 makensis.exe. It expects a fresh sibling review-0.15.1/final output directory. Test-Setup.ps1 runs the isolated lab build with redirected shortcuts and no registry writes. Run it only on your own build. Sign-Frocko.ps1 requires the original developer account and external private key. Run python test_distribution.py after signing. Never commit installers, profiles, clips or key material other than the public XML.
 
 ## 0.8.0 - Privacy
 

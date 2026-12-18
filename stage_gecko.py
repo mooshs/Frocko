@@ -12,8 +12,8 @@ optimized = __name__ == '__main__' and '--optimized' in sys.argv[1:]
 obj = root / ('gecko-obj-opt' if optimized else 'gecko-obj')
 stamp = root/'gecko-tools'/('build-opt.ok' if optimized else 'build.ok')
 dist = obj / 'dist/bin'
-dest = root / ('Frocko-0.15.0-opt' if optimized else 'Frocko-0.15.0-dev')
-assets = ['Frocko.exe', 'frog.ico', 'Choose Extensions.bat', 'Recover Frocko.bat',
+dest = root / ('Frocko-0.15.1-opt' if optimized else 'Frocko-0.15.1-dev')
+assets = ['New-MozillaEdition.ps1', 'Frocko.exe', 'frog.ico', 'Choose Extensions.bat', 'Recover Frocko.bat',
           'user.js', 'Settings.html', 'Soundboard.html', 'Welcome.html',
           'chrome/frog.svg', 'chrome/Moonlit-Pond.svg', 'chrome/userContent.css',
           'chrome/userChrome.css', *['addons/'+s+'.json' for s in ('NN','NY','YN','YY')]]

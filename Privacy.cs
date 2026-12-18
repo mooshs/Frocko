@@ -9,7 +9,9 @@ static class Privacy {
     internal const string Defaults="11100";
     internal static bool Valid(string value){return Regex.IsMatch(value,@"\A[01]{4}[012]\z");}
     internal static bool Native {get;set;}
-    internal static string EngineName {get{return Native?"Frocko Gecko":"Mozilla Firefox";}}
+    internal static string Channel="";
+    internal static bool Esr {get{return Channel=="esr";}}
+    internal static string EngineName {get{return Native?"Frocko Gecko":Esr?"Mozilla Firefox ESR":"Mozilla Firefox";}}
     internal static string EngineHelp {get{return Native?"This local source build requires a rebuild for engine security updates.":"For engine updates, use Help → About Firefox in Frocko.";}}
     internal static string Engine="Unknown";
     internal static string Preferences(string bits){

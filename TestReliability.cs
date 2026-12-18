@@ -71,7 +71,12 @@ class TestReliability {
         Check(Updates.Describe(new Version(162,0,1)).Contains("matches"));
         Check(Updates.Describe(new Version(162,0,0)).Contains("ahead"));
         Privacy.Native=false;
-        Reject(()=>Updates.Asset("v0.10.0"));Reject(()=>Updates.Asset("v0.15.0"));Reject(()=>Updates.Asset("v0.16.0/../x"));
+        Privacy.Channel="esr";
+        Privacy.Engine="153.8.0esr";
+        Check(Updates.Describe(Updates.Parse(Updates.MozillaVersion("153.9.0esr"))).Contains("Mozilla ESR"));
+        Privacy.Channel="";
+        Check(Updates.MozillaVersion("153.9.0esr")=="153.9.0esr");
+        Reject(()=>Updates.Asset("v0.10.0"));Reject(()=>Updates.Asset("v0.15.1"));Reject(()=>Updates.Asset("v0.16.0/../x"));
         string name=Updates.Asset("v0.16.0"),part=Path.Combine(dir,"test.part");
         File.WriteAllText(part,"test");
         Updates.MarkInternet(part);

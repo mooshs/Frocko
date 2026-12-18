@@ -9,7 +9,7 @@ using System.Web.Script.Serialization;
 using System.Reflection;
 [assembly:AssemblyTitle("Frocko")]
 [assembly:AssemblyProduct("Frocko")]
-[assembly:AssemblyVersion("0.15.0.0")]
+[assembly:AssemblyVersion("0.15.1.0")]
 
 static class Frocko {
     const string AppId="Frocko.Browser.Desktop";
@@ -112,10 +112,12 @@ static class Frocko {
             var ready=Path.Combine(path,".ready");
             if(v<=latest || !File.Exists(ready))continue;
             Local(ready);
-            var native=File.ReadAllText(ready).Trim()=="frocko-native";
+            var marker=File.ReadAllText(ready).Trim();
+            var native=marker=="frocko-native";
             var candidate=Path.Combine(path,native?"frocko.exe":"firefox.exe");
             if(File.Exists(candidate)){
                 latest=v;binary=candidate;
+                Privacy.Channel=marker=="mozilla-esr"?"esr":marker=="mozilla-release"?"release":"";
             }
         }
         if(binary==null)throw new IOException("Missing Frocko engine. Keep Frocko.exe with its runtime folder.");
@@ -171,6 +173,7 @@ static class Frocko {
         if(!System.Text.RegularExpressions.Regex.IsMatch(pick,"^[YN]{2}$"))throw new IOException("Invalid extension choices.");
         var json=new JavaScriptSerializer();
         var cfg=json.Deserialize<Dictionary<string,Dictionary<string,object>>>(File.ReadAllText(Path.Combine(dir,"addons",pick+".json")));
+        if(Privacy.Channel!="")cfg["policies"]["AppAutoUpdate"]=true;
         Power.Load();
         var autoplay=Power.Current.Audio(Appearance.YoutubeAutoplay);
         cfg["policies"]["Permissions"]=new{Autoplay=autoplay};

@@ -49,6 +49,9 @@ static class Updates {
             return (string)obj[key];
         }
     }
+    internal static string MozillaVersion(string value){
+        return Privacy.Esr && value.EndsWith("esr",StringComparison.OrdinalIgnoreCase)?value.Substring(0,value.Length-3):value;
+    }
     internal static Version Parse(string s){
         if(!Regex.IsMatch(s,@"\A[0-9]{1,5}\.[0-9]{1,5}(\.[0-9]{1,5})?\z"))throw new InvalidDataException();
         return new Version(s.Split('.').Length==2?s+".0":s);
@@ -70,7 +73,7 @@ static class Updates {
             string status=current<latest?"Newer upstream version available":current==latest?"Upstream version matches":"Local version ahead of stable";
             return status+" · Mozilla stable "+latest+" · review source patches and rebuild manually";
         }
-        return (latest>Parse(Privacy.Engine)?"Update available · open Help → About Firefox · ":"Checked today · ")+"Mozilla stable "+latest;
+        return (latest>Parse(MozillaVersion(Privacy.Engine))?"Update available · open Help → About Firefox · ":"Checked today · ")+(Privacy.Esr?"Mozilla ESR ":"Mozilla stable ")+latest;
     }
     internal static void Check(bool manual,bool engineOnly=false){
         string cache=Path.Combine(root,"engine-check.txt");
@@ -84,7 +87,7 @@ static class Updates {
                 }
                 Engine="Checking Mozilla…";
                 try{
-                    string version=Field("https://product-details.mozilla.org/1.0/firefox_versions.json","LATEST_FIREFOX_VERSION");
+                    string version=MozillaVersion(Field("https://product-details.mozilla.org/1.0/firefox_versions.json",Privacy.Esr?"FIREFOX_ESR":"LATEST_FIREFOX_VERSION"));
                     var latest=Parse(version);
                     Engine=Describe(latest);
                     try{

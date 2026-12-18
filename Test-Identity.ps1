@@ -10,6 +10,6 @@ if($p.MainWindowTitle -ne 'About Frocko'){throw "Unexpected window $($p.MainWind
 $el=[System.Windows.Automation.AutomationElement]::FromHandle($p.MainWindowHandle)
 $labels=$el.FindAll([System.Windows.Automation.TreeScope]::Descendants,[System.Windows.Automation.Condition]::TrueCondition) | ForEach-Object {$_.Current.Name}
 $labels | Where-Object {$_ -match 'Based on Mozilla|Frocko 0|Firefox engine|Check now|signed update|Verify installer'}
-if($labels -notcontains 'Based on Mozilla Firefox' -or !($labels -match '0\.15\.0') -or !($labels -match '(Mozilla Firefox|Frocko Gecko) engine  ·  \d') -or $labels -notcontains 'Check now'){throw 'Missing About controls'}
+if($labels -notcontains 'Based on Mozilla Firefox' -or !($labels -match '0\.15\.1') -or !($labels -match '(Mozilla Firefox|Frocko Gecko) engine  ·  \d') -or $labels -notcontains 'Check now'){throw 'Missing About controls'}
 }finally{if(!$p.HasExited){$null=$p.CloseMainWindow();if(!$p.WaitForExit(4000)){throw 'About window did not close'}}}
 }finally{Pop-Location}

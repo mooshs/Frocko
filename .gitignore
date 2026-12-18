@@ -4,8 +4,10 @@
 *.exe
 *.ico
 *.png
+!docs/gallery/*.png
 *.wav
 *.sig
 *.dpapi
 *.zip
 __pycache__/
+/editions/

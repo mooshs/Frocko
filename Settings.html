@@ -154,9 +154,9 @@ select{font:inherit;color:inherit;background:#353c4c;border:1px solid #6c7885;bo
 <div class="privacyrow"><h3>Tab memory</h3>
 <label><input type="checkbox" id="unload"> Unload inactive tabs when memory runs low</label>
 <div class="row"><label>Minimum idle time <select id="idle"><option>5 minutes</option><option>10 minutes</option><option>30 minutes</option><option>1 hour</option></select></label></div>
-<label><input type="checkbox" id="sleepTabs"> Sleep inactive tabs even without memory pressure</label>
+<div NATIVE_ONLY><label><input type="checkbox" id="sleepTabs"> Sleep inactive tabs even without memory pressure</label>
 <p>In native Frocko, sleep one eligible background tab per window each minute after the idle limit. Selecting it reloads the page. Unsaved page state may be lost. Pinned, private and playing tabs are excluded.</p>
-<p>Right-click a tab and choose “Review duplicate and idle tabs” to visit exact duplicates or tabs unused for 24 hours. You decide what to close.</p>
+<p>Right-click a tab and choose “Review duplicate and idle tabs” to visit exact duplicates or tabs unused for 24 hours. You decide what to close.</p></div>
 <label><input type="checkbox" id="eco"> Battery saver</label>
 <p>Pause pond animation and check shortcuts and idle browser windows less often. Applies after restart.</p>
 <button data-tool="unloads">Tab unload order</button> <button data-tool="processes">Process manager</button></div>
@@ -211,7 +211,7 @@ select{font:inherit;color:inherit;background:#353c4c;border:1px solid #6c7885;bo
 </section>
 <section id="security" hidden><h2 class="title" tabindex="-1">Security & recovery</h2>
 <div class="privacyrow"><h3>Updates</h3>
-<label><input type="checkbox" id="automatic" disabled> Check Mozilla stable once daily at startup</label>
+<label><input type="checkbox" id="automatic" disabled> Check Mozilla MOZ_CHANNEL once daily at startup (version notification only)</label>
 <h3>Engine update manager</h3>
 <p id="engineDate"></p>
 <p id="engineCheck">Reading status…</p><p id="appCheck"></p>
@@ -240,7 +240,7 @@ select{font:inherit;color:inherit;background:#353c4c;border:1px solid #6c7885;bo
 <div class="privacyrow" style="background:linear-gradient(125deg,#173b38,#252a37)">
 <img src="FROG_ICON" width="84" height="84" alt=""><h3 style="font-size:28px">Frocko</h3>
 <strong style="font-size:18px;color:#b9f49e">Based on Mozilla Firefox</strong>
-<p>Frocko 0.15.0 · Windows x64 · ENGINE_NAME ENGINE_VERSION</p>
+<p>Frocko 0.15.1 · Windows x64 · ENGINE_NAME ENGINE_VERSION</p>
 <button data-tool="about">Open About &amp; Updates</button></div>
 <div class="privacyrow"><h3>Credits</h3>
 <p>Mozilla and Firefox contributors built the browser and its Gecko engine. Frocko is an independent project that adds its own launcher, themes, settings and power tools.</p><p>ENGINE_HELP</p>
