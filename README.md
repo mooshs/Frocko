@@ -139,7 +139,7 @@ Open **Frocko Settings → Layout** from the bookmarks toolbar. Save changes and
 
 ## 0.9.0 - Distribution
 
-Private development source. Keep builds local pending redistribution review. The installer installs for the current account, adds Start menu shortcuts and offers a desktop shortcut. Choose Frocko for HTTP and HTTPS in Windows Default apps if desired. Existing defaults stay unchanged. External links target the dedicated profile, including when the browser is open.
+Source-only release. Keep builds local pending redistribution review. The installer installs for the current account, adds Start menu shortcuts and offers a desktop shortcut. Choose Frocko for HTTP and HTTPS in Windows Default apps if desired. Existing defaults stay unchanged. External links target the dedicated profile, including when the browser is open.
 
 The new installation has its own profile. It excludes personal files and sound packs. Close Frocko before uninstalling through Installed apps. Uninstall retains local browsing data and preferences under %LOCALAPPDATA%\Programs\Frocko\runtime. Uninstall before reinstalling in that location.
 
