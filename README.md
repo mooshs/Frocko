@@ -1,4 +1,4 @@
-# Frocko 0.15.1 preview | Windows x64
+# Frocko 0.15.1 | Windows x64
 
 ![Moonlit Pond in Modern Dark, Windows 98, Windows XP and Classic IE](docs/gallery/themes.gif)
 
