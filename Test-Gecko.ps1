@@ -1,6 +1,6 @@
 # Test only a freshly staged native build in the dedicated development folder.
 $ErrorActionPreference='Stop'
-$app='C:\Froggo\Frocko-0.13.0-dev'
+$app='C:\Froggo\Frocko-0.14.0-dev'
 $engine=Join-Path $app 'runtime\engine-162.0.1'
 $binary=Join-Path $engine 'frocko.exe'
 $profile=Join-Path $app 'runtime\profile'
@@ -13,14 +13,16 @@ function Get-FrockoTestWindow {
         $_.Path -eq $binary -and $_.MainWindowHandle -ne 0
     } | Select-Object -First 1
 }
+$clock=[Diagnostics.Stopwatch]::StartNew()
 Start-Process "$app\Frocko.exe" -WorkingDirectory $app -WindowStyle Normal
 try{
-    for($i=0;$i -lt 60;$i++){
-        Start-Sleep 1
+    for($i=0;$i -lt 600;$i++){
+        Start-Sleep -Milliseconds 100
         $window=Get-FrockoTestWindow
         if($window -and $window.MainWindowTitle -like '*Welcome to Frocko*'){break}
     }
     if(!$window){throw 'No native Frocko window appeared'}
+    "Welcome title after $($clock.ElapsedMilliseconds) ms"
     $window.MainWindowTitle
     if(!(Test-Path "$profile\parent.lock")){throw 'Missing lab profile lock'}
     if(!(Test-Path "$profile\chrome\userChrome.css")){throw 'Missing custom styling'}

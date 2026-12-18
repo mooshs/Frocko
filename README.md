@@ -1,4 +1,4 @@
-# Frocko 0.13.0 | Windows x64
+# Frocko 0.14.0 preview | Windows x64
 
 Frocko began as Froggo Gecko, a Windows browser project built around a separate copy of **Mozilla Firefox**. The Frocko project customizes that copy with its own launcher, profile, policies, themes and local tools. The upstream engine comes from Mozilla. This repository contains the customization layer. The separate local Gecko fork is based on Mozilla’s [Firefox 162.0.1 source](https://github.com/mozilla-firefox/firefox/tree/FIREFOX_162_0_1_RELEASE). The original project folder name preserves profile paths.
 
@@ -7,6 +7,10 @@ Frocko began as Froggo Gecko, a Windows browser project built around a separate 
 **mooshs** created Frocko, directed its design and tested it on Windows. **ChatGPT (OpenAI Codex)** contributed implementation, debugging, automated tests and documentation. Thanks to Mozilla and the Firefox contributors for the browser underneath, and to the independent extension developers. Frocko is an independent project.
 
 Double-click **Frocko.exe**. Keep the executable, frog.ico, assets, configuration and private runtime together. The executable is unsigned. Keep SmartScreen enabled.
+
+## 0.14.0 - Performance Update preview
+
+The launcher skips repeated accessibility queries for known browser windows while scientist reactions are disabled or no clips are installed. Enabling reactions establishes a fresh tab count before playback resumes.
 
 ## 0.13.0 - Identity Update
 

@@ -162,6 +162,9 @@ class Scientist : Form {
     }
     void Scan(){
         if(scanning)return;
+        // Only the UI thread owns counts. Zero means the tab count is unknown.
+        bool trackTabs=SoundPack.TrackTabs(mode,names.Length,audit);
+        var known=trackTabs ? null : new HashSet<IntPtr>(counts.Keys);
         scanning=true;
         ThreadPool.QueueUserWorkItem(delegate {
             var current=new Dictionary<IntPtr,int>();
@@ -179,10 +182,12 @@ class Scientist : Form {
                     uint pid;GetWindowThreadProcessId(h,out pid);
                     if(!ids.Contains((int)pid)||!IsWindowVisible(h))return true;
                     try{
+                        if(!trackTabs && known.Contains(h)){current[h]=0;return true;}
                         var window=AutomationElement.FromHandle(h);
                         var tabs=window.FindFirst(TreeScope.Descendants,new PropertyCondition(AutomationElement.AutomationIdProperty,"tabbrowser-tabs"));
                         if(tabs!=null){
                             Frocko.Brand(h);
+                            if(!trackTabs){current[h]=0;return true;}
                             int n=tabs.FindAll(TreeScope.Children,new PropertyCondition(AutomationElement.ControlTypeProperty,ControlType.TabItem)).Count;
                             if(n>0)current[h]=n;
                         }
@@ -197,6 +202,7 @@ class Scientist : Form {
                     foreach(var entry in current){
                         int old;
                         if(counts.TryGetValue(entry.Key,out old)){
+                            if(old==0 || entry.Value==0)continue;
                             if(mode>0)for(int i=entry.Value;i<old;i++)Scream();
                             if(entry.Value>old && mode==2)React("letsgo","yesletsgo","whatnext","alright");
                         }else if(counts.Count==0)React("hello","greetings","goodtoseeyou");

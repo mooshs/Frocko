@@ -65,8 +65,8 @@ class TestReliability {
         Console.WriteLine("Workspace links, encrypted storage, shortcut actions, audio rules and gestures passed");
         Updates.Toggle(false);Check(!Updates.Automatic);Updates.Toggle(true);Check(Updates.Automatic);
         Check(Updates.Parse("162.0")==Updates.Parse("162.0.0"));
-        Reject(()=>Updates.Asset("v0.10.0"));Reject(()=>Updates.Asset("v0.13.0"));Reject(()=>Updates.Asset("v0.14.0/../x"));
-        string name=Updates.Asset("v0.14.0"),part=Path.Combine(dir,"test.part");
+        Reject(()=>Updates.Asset("v0.10.0"));Reject(()=>Updates.Asset("v0.14.0"));Reject(()=>Updates.Asset("v0.15.0/../x"));
+        string name=Updates.Asset("v0.15.0"),part=Path.Combine(dir,"test.part");
         File.WriteAllText(part,"test");
         Updates.MarkInternet(part);
         using(var rsa=new RSACng()){
@@ -74,7 +74,7 @@ class TestReliability {
             string hash=BitConverter.ToString(SHA256.Create().ComputeHash(File.ReadAllBytes(part))).Replace("-","").ToLowerInvariant();
             File.WriteAllBytes(part+".sig",rsa.SignData(Encoding.UTF8.GetBytes(name+"\n"+hash),HashAlgorithmName.SHA256,RSASignaturePadding.Pkcs1));
             Check(Distribution.VerifyAs(part,name,part+".sig")==hash);
-            Reject(()=>Distribution.VerifyAs(part,Updates.Asset("v0.15.0"),part+".sig"));
+            Reject(()=>Distribution.VerifyAs(part,Updates.Asset("v0.16.0"),part+".sig"));
             string fixture=Path.Combine(Directory.CreateDirectory(Path.Combine(dir,"fixture")).FullName,name);
             File.Copy(part,fixture);File.Copy(part+".sig",fixture+".sig");
             File.AppendAllText(part,"!");Reject(()=>Distribution.VerifyAs(part,name,part+".sig"));

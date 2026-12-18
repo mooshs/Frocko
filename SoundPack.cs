@@ -4,6 +4,10 @@ using System.Linq;
 using System.Text.RegularExpressions;
 
 static class SoundPack {
+    internal static bool TrackTabs(int mode,int clips,bool audit){
+        return audit || (mode>0 && clips>0);
+    }
+
     internal static string Active(string root){
         var marker=Path.Combine(root,"soundpack.txt");
         string name=File.Exists(marker)?File.ReadAllText(marker):"";

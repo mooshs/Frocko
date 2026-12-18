@@ -95,6 +95,9 @@ class TestAppearance {
         Console.WriteLine("Split view, tab memory, preference migration and palette isolation passed");
         string sample=Path.Combine(profile,"scream01.wav");
         File.WriteAllBytes(sample,Convert.FromBase64String("UklGRiYAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQIAAACAgA=="));
+        if(SoundPack.TrackTabs(0,82,false) || SoundPack.TrackTabs(1,0,false)
+            || !SoundPack.TrackTabs(1,82,false) || !SoundPack.TrackTabs(2,82,false)
+            || !SoundPack.TrackTabs(0,0,true))throw new Exception("Unexpected tab monitoring policy");
         SoundPack.Import(profile,new[]{sample});
         string pack=SoundPack.Active(profile);
         if(!File.Exists(Path.Combine(pack,"scream01.wav")))throw new Exception("Import");

@@ -10,7 +10,7 @@ app = Path(__file__).resolve().parent
 root = app.parent
 obj = root / 'gecko-obj'
 dist = obj / 'dist/bin'
-dest = root / 'Frocko-0.13.0-dev'
+dest = root / 'Frocko-0.14.0-dev'
 assets = ['Frocko.exe', 'frog.ico', 'Choose Extensions.bat', 'Recover Frocko.bat',
           'user.js', 'Settings.html', 'Soundboard.html', 'Welcome.html',
           'chrome/frog.svg', 'chrome/Moonlit-Pond.svg', 'chrome/userContent.css',

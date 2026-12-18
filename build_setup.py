@@ -4,7 +4,7 @@ import hashlib
 import subprocess
 import sys
 
-out = Path('../review-0.13.0/final').resolve()
+out = Path('../review-0.14.0/final').resolve()
 out.mkdir(parents=True, exist_ok=True)
 compiler = Path(sys.argv[1]).resolve()
 engine = Path('runtime/engine-162.0.1')
@@ -27,7 +27,7 @@ for path in files:
     remove.append(f'Delete "$INSTDIR\\{path}"')
 remove.extend(f'RMDir "$INSTDIR\\{d}"' for d in sorted(dirs,key=lambda d:-len(d.parts)) if d.parts)
 for lab in ((True,) if '--lab-only' in sys.argv[2:] else (True,False)):
-    dest = out / ('lab.exe' if lab else 'Frocko-Setup-0.13.0-x64.exe')
+    dest = out / ('lab.exe' if lab else 'Frocko-Setup-0.14.0-x64.exe')
     if dest.exists():
         raise FileExistsError(dest)
     script = (Path('setup.nsi').read_text().replace('@OUTPUT@',str(dest))
