@@ -8,6 +8,36 @@ static class Privacy {
     // Tracking protection, link cleanup, global privacy control, container picker, WebRTC.
     internal const string Defaults="11100";
     internal static bool Valid(string value){return Regex.IsMatch(value,@"\A[01]{4}[012]\z");}
+    internal static readonly string Base=Path.Combine(AppDomain.CurrentDomain.BaseDirectory,"runtime");
+    static string selected {get{return Path.Combine(Base,"next-profile.txt");}}
+    static bool ValidName(string name){return Regex.IsMatch(name,@"\A[A-Za-z0-9][A-Za-z0-9 _-]{0,31}\z") && name==name.Trim();}
+    static string Folder(string name){
+        if(!ValidName(name))throw new InvalidDataException("Use a short profile name");
+        string path=name=="Default"?Base:Path.Combine(Base,"person-"+name);
+        if(Directory.Exists(path) && (File.GetAttributes(path)&FileAttributes.ReparsePoint)!=0)throw new IOException("Linked profile");
+        return path;
+    }
+    internal static string Next {get{return File.Exists(selected)?File.ReadAllText(selected):"Default";}}
+    internal static readonly string Active=Next;
+    internal static readonly string Root=Folder(Active);
+    internal static string[] People(){
+        var names=new System.Collections.Generic.List<string>{"Default"};
+        foreach(var dir in Directory.GetDirectories(Base,"person-*")){
+            var name=Path.GetFileName(dir).Substring(7);
+            if(ValidName(name))names.Add(name);
+        }
+        return names.ToArray();
+    }
+    internal static void Manage(string verb,string name,string target){
+        string path=Folder(name);
+        if(verb=="switch" && Directory.Exists(path)){File.WriteAllText(selected,name);return;}
+        if(string.Equals(name,"Default",StringComparison.OrdinalIgnoreCase))throw new InvalidDataException();
+        if(verb=="new" && !Directory.Exists(path)){Directory.CreateDirectory(path);return;}
+        if(string.Equals(name,Active,StringComparison.OrdinalIgnoreCase)||string.Equals(name,Next,StringComparison.OrdinalIgnoreCase))throw new InvalidDataException();
+        if(verb=="rename" && !target.Equals("Default",StringComparison.OrdinalIgnoreCase)){Directory.Move(path,Folder(target));return;}
+        if(verb=="archive"){Directory.Move(path,Path.Combine(Base,"archived-"+Guid.NewGuid().ToString("N")));return;}
+        throw new InvalidDataException();
+    }
     internal static bool Native {get;set;}
     internal static string Channel="";
     internal static bool Esr {get{return Channel=="esr";}}

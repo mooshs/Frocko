@@ -112,6 +112,7 @@ class TestAppearance {
         Appearance.Apply(profile);
         if(!Appearance.Eco || !File.ReadAllText(Path.Combine(profile,"user.js")).Contains("frocko.sleep\", true"))throw new Exception("Intelligence flags");
         Console.WriteLine("Privacy comparison, wallpaper XML, battery and sleeping tab settings passed");
+        if(!Appearance.Welcome("theme=4&privacy=p&dark=Y") || Appearance.Welcome("theme=9&privacy=p") || !File.ReadAllText(Path.Combine(path,"runtime","appearance.txt")).StartsWith("4|"))throw new Exception("Welcome");
         var stamp=new DateTime(2020,1,1,0,0,0,DateTimeKind.Utc);
         Appearance.Apply(profile);
         var files=new[]{"user.js",@"chrome\userChrome.css",@"chrome\userContent.css",@"chrome\frog.svg"};

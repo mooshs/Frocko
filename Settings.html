@@ -121,11 +121,14 @@ select{font:inherit;color:inherit;background:#353c4c;border:1px solid #6c7885;bo
 <a href="/scientist"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l5-5v16l-5-5H3z M16 8q4 4 0 8 M19 5q7 7 0 14"/></svg>Scientist Sounds ↗</a></nav></aside><main><section id="appearance" hidden><h2 class="title" tabindex="-1">Appearance</h2>
 <div id="pond">POND_SCENE<div class="caption"><strong id="pet"></strong><p id="message" aria-live="polite"></p></div>
 <div class="row"><label>Name <input type="text" id="name" maxlength="24"></label><button id="feed">Feed a fly</button><button id="jump">Jump</button><small id="flies"></small></div></div>
-<h2>Browser theme</h2><div id="themes"></div>
+<h2>Theme gallery</h2>
+<div class="row"><button data-pack="0,002132,9ce582,0000011134">Firefly Cove</button>
+<button data-pack="4,edf3ff,214baf,0000011111">Blue Skies</button>
+<button data-pack="7,2d1829,ffc780,0000011122">Winter Ember</button></div><p>Choose a built-in theme or exchange local JSON packs. Packs include layout, colors and pond settings. No scripts or remote assets.</p><div id="themes"></div>
 <h2>Make your own theme</h2>
 <div class="row"><label><input type="checkbox" id="custom"> Use custom colors</label>
 <label>Toolbar <input id="panelColor" type="color"></label><label>Accent <input id="accentColor" type="color"></label></div>
-<button id="exportTheme">Export colors</button> <button id="importTheme">Import colors</button>
+<button id="exportTheme">Export theme</button> <button id="importTheme">Import theme</button>
 <input hidden type="file" id="themeFile" accept=".json"><span role="status" id="themeStatus"></span>
 <div id="preview" style="padding:16px;border-radius:14px;margin:14px 0"><b style="border-top:3px solid var(--edge);padding:6px">Frocko</b>　＋<div style="margin-top:14px">←　→　↻　　Search or enter address</div></div>
 <p>Text and low-contrast accents switch to black or white for readability. Selecting a preset turns off custom colors.</p>
@@ -213,17 +216,30 @@ select{font:inherit;color:inherit;background:#353c4c;border:1px solid #6c7885;bo
 </section>
 <section id="security" hidden><h2 class="title" tabindex="-1">Security & recovery</h2>
 <div class="privacyrow"><h3>Updates</h3>
+<div NATIVE_ONLY><label><input type="checkbox" id="autoInstall" disabled> Automatically download signed Frocko updates</label>
+<p>Checks GitHub after startup. Verified setup opens on exit for confirmation. Close all windows first.</p></div>
 <label><input type="checkbox" id="automatic" disabled> Check Mozilla MOZ_CHANNEL once daily at startup (version notification only)</label>
 <h3>Engine update manager</h3>
 <p id="engineDate"></p>
 <p id="engineCheck">Reading status…</p><p id="appCheck"></p>
-<p>Check now contacts Mozilla and GitHub. Native engine updates require a new Frocko build. A verified download still requires manual installation.</p>
+<p>Check now contacts Mozilla and GitHub. Native engine updates require a new Frocko build. Verified setup requires confirmation. Automatic downloads are optional.</p>
 <div class="row"><button data-tool="engine-only">Check Mozilla only</button><button data-tool="check">Check now</button><button data-tool="download" id="getUpdate" disabled>Download signed update</button></div></div>
 <div class="privacyrow"><h3>Profile recovery</h3><label><input type="checkbox" id="backups" disabled> Save a daily snapshot at startup</label><p id="snapshot"></p>
 <p>Frocko keeps up to seven Windows-account-encrypted snapshots on this device. Close Frocko, then use Recover Frocko in Start or run Frocko.exe --recover. Sessions and bookmark backups depend on what Firefox saved. Login and cookie databases are excluded. Saved tabs can contain sensitive page and session data. Turning backups off retains previous snapshots.</p>
 <p>After a crash, use History → Restore Previous Session. Ctrl+Shift+T reopens closed tabs.</p></div>
 </section>
 <section id="tools" hidden><h2 class="title" tabindex="-1">Browser tools</h2>
+<div class="privacyrow"><h3>Browser preferences</h3>
+<button data-tool="general-settings">General</button> <button data-tool="search-settings">Search engines</button> <button data-tool="privacy-settings">Site permissions</button></div>
+<div class="privacyrow"><h3>Scientist reactions</h3>
+<label><input id="greet" type="checkbox"> Greeting</label>
+<label><input id="newReaction" type="checkbox"> New tab (extreme mode)</label>
+<label><input id="screams" type="checkbox"> Random tab-close screams</label>
+<a href="/scientist">Soundboard and volume</a></div>
+<div class="privacyrow"><h3>Profiles</h3><p id="profileInfo"></p>
+<select id="people"></select> <button data-person="switch">Use on restart</button>
+<button data-person="new">Create</button> <button data-person="rename">Rename</button> <button data-person="archive">Archive</button>
+<p id="profileStatus" role="status"></p><small>Archive removes an inactive profile from the list and keeps its data locally.</small></div>
 <div class="privacyrow"><h3>Startup diagnostics</h3><p>Last ten local launches. Total time ends when the launcher detects the browser tab strip. Page load time is separate.</p><button data-tool="status">Refresh timings</button><pre id="startupLog" style="white-space:pre-wrap"></pre></div>
 <div class="privacyrow"><h3>Performance</h3>
 <p id="usage" role="status">Measure private memory across accessible engine processes for this Frocko installation.</p>
@@ -243,7 +259,7 @@ select{font:inherit;color:inherit;background:#353c4c;border:1px solid #6c7885;bo
 <div class="privacyrow" style="background:linear-gradient(125deg,#173b38,#252a37)">
 <img src="FROG_ICON" width="84" height="84" alt=""><h3 style="font-size:28px">Frocko</h3>
 <strong style="font-size:18px;color:#b9f49e">Based on Mozilla Firefox</strong>
-<p>Frocko 0.16.0 · Windows x64 · ENGINE_NAME ENGINE_VERSION</p>
+<p>Frocko 0.17.0 · Windows x64 · ENGINE_NAME ENGINE_VERSION</p>
 <button data-tool="about">Open About &amp; Updates</button></div>
 <div class="privacyrow"><h3>Credits</h3>
 <p>Mozilla and Firefox contributors built the browser and its Gecko engine. Frocko is an independent project that adds its own launcher, themes, settings and power tools.</p><p>ENGINE_HELP</p>
@@ -308,22 +324,40 @@ function layoutValues(){
 }
 function decodeColors(text){
  const x=JSON.parse(text);
- if(x?.format!=='Frocko-1'||![x.panel,x.accent].every(c=>typeof c==='string'&&/^#[a-f0-9]{6}$/i.test(c)))throw Error();
- return [x.panel,x.accent];
+ if(!['Frocko-1','Frocko-2'].includes(x?.format)||![x.panel,x.accent].every(c=>typeof c==='string'&&/^#[a-f0-9]{6}$/i.test(c)))throw Error();
+ if(x.format==='Frocko-2'){
+  if(!Number.isInteger(x.theme)||x.theme<0||x.theme>8||typeof x.bits!=='string'||!/^[01]{8}[0-3][0-4]$/.test(x.bits))throw Error();
+  return [x.panel,x.accent,x];
+ }
+ return [x.panel,x.accent,null];
 }
+document.querySelectorAll('[data-pack]').forEach(button=>button.onclick=()=>{
+ const [theme,panel,accent,bits]=button.dataset.pack.split(',');
+ $('themes').children[+theme].click();
+ $('panelColor').value='#'+panel;$('accentColor').value='#'+accent;
+ layoutIds.concat(['motion','compact']).forEach((id,i)=>$(id).checked=bits[i]==='1');
+ $('weather').selectedIndex=+bits[8];$('light').selectedIndex=+bits[9];
+ render();paint();changed();
+});
 $('exportTheme').onclick=()=>{
- const blob=new Blob([JSON.stringify({format:'Frocko-1',panel:$('panelColor').value,accent:$('accentColor').value})],{type:'application/json'});
- const link=document.createElement('a');link.href=URL.createObjectURL(blob);link.download='Frocko-colors.json';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),30000);
+ const blob=new Blob([JSON.stringify({format:'Frocko-2',theme:selected,bits:layoutIds.concat(['motion','compact']).map(id=>+$(id).checked).join('')+$('weather').selectedIndex+$('light').selectedIndex,panel:$('panelColor').value,accent:$('accentColor').value})],{type:'application/json'});
+ const link=document.createElement('a');link.href=URL.createObjectURL(blob);link.download='Frocko-theme.json';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),30000);
 };
 $('importTheme').onclick=()=>$('themeFile').click();
 $('themeFile').onchange=async e=>{
  const file=e.target.files[0];if(!file)return;
  try{
   if(file.size>4096)throw Error();
-  const [panel,accent]=decodeColors(await file.text());
-  $('panelColor').value=panel;$('accentColor').value=accent;$('custom').checked=true;paint();changed();
-  $('themeStatus').textContent='Colors imported. Save changes to keep them.';
- }catch{$('themeStatus').textContent='Invalid Frocko color file.'}
+  const [panel,accent,pack]=decodeColors(await file.text());
+  $('panelColor').value=panel;$('accentColor').value=accent;$('custom').checked=true;
+  if(pack){
+   $('themes').children[pack.theme].click();
+   layoutIds.concat(['motion','compact']).forEach((id,i)=>$(id).checked=pack.bits[i]==='1');
+   $('weather').selectedIndex=+pack.bits[8];$('light').selectedIndex=+pack.bits[9];render();
+  }
+  paint();changed();
+  $('themeStatus').textContent='Theme imported. Save changes to keep them.';
+ }catch{$('themeStatus').textContent='Invalid Frocko theme.'}
  e.target.value='';
 };
 function paint(){
@@ -369,6 +403,12 @@ $('drop').ondrop=e=>{e.preventDefault();fingerprint(e.dataTransfer.files[0])};
 $('clearFile').onclick=clearReport;
 const labels={'uBlock0@raymondhill.net':'uBlock Origin','addon@darkreader.org':'Dark Reader','jid1-MnnxcxisBPnSXQ@jetpack':'Privacy Badger'};
 let followUp;
+document.querySelectorAll('[data-person]').forEach(b=>b.onclick=async()=>{
+ const verb=b.dataset.person,who=$('people').value;
+ const name=['new','rename'].includes(verb)?prompt('Profile name (letters, numbers, spaces, _ or -)'):'';
+ if(name===null || (verb==='archive'&&!confirm('Archive '+who+'?')))return;
+ await tool('profile:'+verb+':'+encodeURIComponent(verb==='new'?name:who)+':'+encodeURIComponent(name));
+});
 async function tool(action){
  try{
   const r=await fetch('/settings',{method:'POST',headers:{'X-Froggo':'NONCE'},body:'tool:'+action});
@@ -383,12 +423,18 @@ async function tool(action){
    $('usage').textContent=processes ? mib+' MiB private memory · '+processes+' accessible engine processes'+(eco?' · Battery saver on':'') : 'No engine processes accessible.';
    return;
   }
+  if(action.startsWith('profile:')){$('profileStatus').textContent=await r.text();return tool('status')}
   if(action!=='status'){
-   if(['engine-only','check','download','on','off','backup-on','backup-off'].includes(action)){clearTimeout(followUp);followUp=setTimeout(()=>tool('status'),500)}
+   if(['install-on','install-off','engine-only','check','download','on','off','backup-on','backup-off'].includes(action)){clearTimeout(followUp);followUp=setTimeout(()=>tool('status'),500)}
    return;
   }
   const data=await r.json();
+  $('autoInstall').checked=data.autoInstall;$('autoInstall').disabled=false;
   $('automatic').checked=data.automatic;$('automatic').disabled=false;
+  const reactions=['greet','newReaction','screams'];
+  reactions.forEach((id,i)=>{$(id).checked=data.triggers[i]==='1';$(id).onchange=()=>tool('triggers:'+reactions.map(k=>+$(k).checked).join(''))});
+  $('profileInfo').textContent='Active: '+data.currentProfile+' · Next launch: '+data.nextProfile;
+  $('people').replaceChildren(...data.people.map(n=>new Option(n,n,false,n===data.nextProfile)));
   $('startupLog').textContent=data.startupLog;
   $('engineDate').textContent='Last successful Mozilla check · '+data.checked;
   $('engineCheck').textContent='Engine '+data.engineVersion+' · '+data.engine;
@@ -409,6 +455,7 @@ async function tool(action){
 }
 document.querySelectorAll('[data-tool]').forEach(b=>b.onclick=()=>tool(b.dataset.tool));
 $('backups').onchange=()=>tool($('backups').checked?'backup-on':'backup-off');
+$('autoInstall').onchange=()=>tool($('autoInstall').checked?'install-on':'install-off');
 $('automatic').onchange=()=>tool($('automatic').checked?'on':'off');
 tool('status');
 const powerMessage=$('powerMessage');
@@ -518,7 +565,7 @@ function changed(){
 }
 document.querySelector('main').addEventListener('input',e=>{
  if(e.target.closest('#power'))return;
- if(!['automatic','backups','pick','query'].includes(e.target.id))changed();
+ if(!['greet','newReaction','screams','people','autoInstall','automatic','backups','pick','query'].includes(e.target.id))changed();
 });
 $('themes').addEventListener('click',changed);
 $('feed').addEventListener('click',changed);

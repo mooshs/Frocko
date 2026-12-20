@@ -6,7 +6,7 @@ using System.Web.Script.Serialization;
 
 static class Appearance {
     static readonly string dir=AppDomain.CurrentDomain.BaseDirectory;
-    static readonly string file=Path.Combine(dir,"runtime","appearance.txt");
+    static readonly string file=Path.Combine(Privacy.Root,"appearance.txt");
     // Name, tab strip, toolbar, field, selection, text, accent, corner radius
     static readonly string[][] themes={
         new[]{"Modern Dark","1c1b22","2b2a33","1c1b22","41414c","dcdde5","9ce582","9"},
@@ -51,12 +51,23 @@ static class Appearance {
         var json=new JavaScriptSerializer();
         var pond=File.ReadAllText(Path.Combine(dir,"chrome","Moonlit-Pond.svg"));
         return File.ReadAllText(Path.Combine(dir,"Settings.html")).Replace("NONCE",nonce)
-            .Replace("DAILY_COUNTS",Privacy.Counts(Path.Combine(dir,"runtime","profile"),14))
+            .Replace("DAILY_COUNTS",Privacy.Counts(Path.Combine(Privacy.Root,"profile"),14))
             .Replace("NATIVE_ONLY",Privacy.Native?"":"hidden").Replace("MOZ_CHANNEL",Privacy.Esr?"ESR":"stable")
             .Replace("ENGINE_VERSION",Privacy.Engine).Replace("ENGINE_NAME",Privacy.EngineName).Replace("ENGINE_HELP",Privacy.EngineHelp)
             .Replace("FROG_ICON","data:image/svg+xml;base64,"+Convert.ToBase64String(File.ReadAllBytes(Path.Combine(dir,"chrome","frog.svg"))))
             .Replace("POND_SCENE",pond).Replace("PALETTES",json.Serialize(themes))
             .Replace("CURRENT_STATE",json.Serialize(Read()).Replace("<",@"\u003c"));
+    }
+    internal static bool Welcome(string input){
+        var m=System.Text.RegularExpressions.Regex.Match(input,@"\Atheme=([k0134])&privacy=([kdp])(?:&dark=Y)?(?:&badger=Y)?\z");
+        if(!m.Success)return false;
+        var a=Read();
+        if(m.Groups[1].Value!="k"){
+            a[0]=m.Groups[1].Value;
+            a[7]=a[7].Remove(5,1).Insert(5,"0");
+        }
+        if(m.Groups[2].Value!="k")a[6]=m.Groups[2].Value=="d"?Privacy.Defaults:"11111";
+        return Save(Uri.EscapeDataString(string.Join("|",a)));
     }
     internal static bool Eco {get{return Read()[9][1]=='1';}}
     internal static bool YoutubeAutoplay {get{return Read()[5]=="1";}}

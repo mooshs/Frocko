@@ -9,7 +9,7 @@ using System.Web.Script.Serialization;
 using System.Reflection;
 [assembly:AssemblyTitle("Frocko")]
 [assembly:AssemblyProduct("Frocko")]
-[assembly:AssemblyVersion("0.16.0.0")]
+[assembly:AssemblyVersion("0.17.0.0")]
 
 static class Frocko {
     const string AppId="Frocko.Browser.Desktop";
@@ -68,7 +68,8 @@ static class Frocko {
         const string suffix=" — Mozilla Firefox";
         if(length<2047 && (title=="Mozilla Firefox" || title.EndsWith(suffix,StringComparison.Ordinal))){
             IntPtr ignored;
-            string branded=title=="Mozilla Firefox"?"Frocko":title.Substring(0,title.Length-suffix.Length)+" — Frocko";
+            string brand=Privacy.Esr?"Frocko ESR":"Frocko";
+            string branded=title=="Mozilla Firefox"?brand:title.Substring(0,title.Length-suffix.Length)+" — "+brand;
             SendMessageTimeout(h,12,IntPtr.Zero,branded,2,100,out ignored);
         }
         DateTime last;
@@ -133,11 +134,12 @@ static class Frocko {
         }catch(IOException){Privacy.Engine="Unavailable";}
         using(var window=new Identity())Application.Run(window);
     }
+    internal static string Policy;
     internal static string Prepare(string link){
         SetCurrentProcessExplicitAppUserModelID(AppId);
-        string root=Path.Combine(dir,"runtime"),profile=Path.Combine(root,"profile");
+        string root=Privacy.Root,profile=Path.Combine(root,"profile");
         Local(root);Local(profile);
-        string binary=EngineBinary(root);
+        string binary=EngineBinary(Privacy.Base);
         string engine=Path.GetDirectoryName(binary);
         foreach(string key in new[]{"APPDATA","LOCALAPPDATA","TEMP","TMP"}){
             string path=Path.Combine(root,key=="APPDATA"?"roaming":key=="LOCALAPPDATA"?"local":"temp");
@@ -147,12 +149,17 @@ static class Frocko {
             using(proc)try{
                 var h=proc.MainWindowHandle;
                 if(h!=IntPtr.Zero && String.Equals(proc.MainModule.FileName,binary,StringComparison.OrdinalIgnoreCase)){
+                    var active=Path.Combine(Privacy.Base,"running-profile.txt");
+                    if(File.Exists(active) && File.ReadAllText(active)!=Privacy.Active)throw new IOException("Close all Frocko windows before switching profiles.");
                     if(IsIconic(h))ShowWindowAsync(h,9);
                     if(link!=null)Process.Start(new ProcessStartInfo(binary,"-profile \""+profile+"\" -new-tab \""+link+"\""){UseShellExecute=false});
                     SetForegroundWindow(h);return null;
                 }
             }catch(System.ComponentModel.Win32Exception){}catch(InvalidOperationException){}
         }
+        var marker=Path.Combine(Privacy.Base,"running-profile.txt");
+        Local(marker);
+        File.WriteAllText(marker,Privacy.Active);
         string chrome=Path.Combine(profile,"chrome"),dist=Path.Combine(engine,"distribution");
         foreach(string path in new[]{chrome,dist,Path.Combine(root,"scientist")}){Local(path);Directory.CreateDirectory(path);}
         string locker=Path.Combine(profile,"parent.lock");
@@ -179,7 +186,7 @@ static class Frocko {
         cfg["policies"]["Permissions"]=new{Autoplay=autoplay};
         cfg["policies"]["Bookmarks"]=new[]{new{Title="Frocko Settings",Placement="toolbar",URL="CONFIG_URL"},new{Title="Commands",Placement="toolbar",URL="CONFIG_URL#commands"},new{Title="Check download",Placement="toolbar",URL="CONFIG_URL#files"},new{Title="About Frocko",Placement="menu",URL="CONFIG_URL#about"}};
         string policy=Path.Combine(dist,"policies.json");Local(policy);
-        File.WriteAllText(policy,json.Serialize(cfg));
+        Policy=json.Serialize(cfg);
         return binary;
     }
 }

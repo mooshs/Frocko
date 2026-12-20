@@ -20,7 +20,7 @@ public class Power {
     public Power(){
         spaces=new Space[0];keys=new[]{"","","",""};allow=block=new string[0];
     }
-    static readonly string file=Path.Combine(AppDomain.CurrentDomain.BaseDirectory,"runtime","power.bin");
+    static readonly string file=Path.Combine(Privacy.Root,"power.bin");
     static readonly byte[] purpose=Encoding.UTF8.GetBytes("Frocko power preferences v1");
     internal static readonly string[] youtube={"https://www.youtube.com","https://youtube.com","https://m.youtube.com"};
     internal static Power Current=new Power();

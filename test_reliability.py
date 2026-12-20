@@ -30,7 +30,7 @@ with tempfile.TemporaryDirectory(dir=root/'preview') as tmp:
     dist=Path(tmp)/'TestDistribution.exe'
     subprocess.run([compiler,'/nologo','/out:'+str(dist),'/resource:'+str(Path(tmp)/'public.xml')+',FrockoKey',
         '/r:System.Windows.Forms.dll','Distribution.cs','TestDistribution.cs'],cwd=root,env=env,check=True)
-    subprocess.run([dist,Path(tmp)/'fixture'/'Frocko-Setup-0.17.0-x64.exe'],cwd=tmp,env=env,check=True)
+    subprocess.run([dist,Path(tmp)/'fixture'/'Frocko-Setup-0.18.0-x64.exe'],cwd=tmp,env=env,check=True)
     subprocess.run(['powershell.exe','-NoProfile','-Command',"""
         if((Get-Content .\\test.part -Stream Zone.Identifier) -notcontains 'ZoneId=3'){throw 'Missing zone'}
     """],cwd=tmp,env=env,check=True)
@@ -77,3 +77,12 @@ assert.equal($('matches').children.length,0);
 console.log('Command filtering, Enter, keyboard wrap and empty state passed');
 """
 subprocess.run(['node'],input=fixture.encode(),check=True)
+
+theme=script[script.index('function decodeColors'):script.index("document.querySelectorAll('[data-pack]')")]
+subprocess.run(['node','-e',theme+'''
+const a=require("node:assert/strict"), pack={format:"Frocko-2",panel:"#000000",accent:"#ffffff",bits:"1010100134",theme:8};
+a.equal(decodeColors(JSON.stringify(pack))[2].theme,8);
+for(const x of [{theme:-1},{bits:"0000000099"},{panel:"url(test)"},{accent:123}])a.throws(()=>decodeColors(JSON.stringify({...pack,...x})));
+a.equal(decodeColors(JSON.stringify({...pack,format:"Frocko-1"}))[2],null);
+'''],check=True)
+print('Theme import, legacy palette and malicious input rejection passed')

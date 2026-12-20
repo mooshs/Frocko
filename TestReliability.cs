@@ -66,6 +66,17 @@ class TestReliability {
         Updates.Toggle(false);Check(!Updates.Automatic);Updates.Toggle(true);Check(Updates.Automatic);
         Check(Updates.Parse("162.0")==Updates.Parse("162.0.0"));
         Privacy.Native=true;
+        Updates.SetAuto(true);Check(Updates.Auto);Updates.SetAuto(false);Check(!Updates.Auto);
+        Privacy.Manage("new","Study","");
+        Privacy.Manage("rename","Study","Work");
+        Privacy.Manage("switch","Work","");
+        Check(Privacy.Next=="Work" && Privacy.Active=="Default");
+        Reject(()=>Privacy.Manage("archive","Work",""));
+        Privacy.Manage("switch","Default","");
+        Privacy.Manage("archive","Work","");
+        Reject(()=>Privacy.Manage("new","../outside",""));
+        Check(Privacy.People().Length==1);
+        Console.WriteLine("Profile creation, selection, archive, traversal and auto-update opt-in passed");
         Privacy.Engine="162.0.1";
         Check(Updates.Describe(new Version(162,0,2)).Contains("Newer upstream"));
         Check(Updates.Describe(new Version(162,0,1)).Contains("matches"));
@@ -76,8 +87,8 @@ class TestReliability {
         Check(Updates.Describe(Updates.Parse(Updates.MozillaVersion("153.9.0esr"))).Contains("Mozilla ESR"));
         Privacy.Channel="";
         Check(Updates.MozillaVersion("153.9.0esr")=="153.9.0esr");
-        Reject(()=>Updates.Asset("v0.10.0"));Reject(()=>Updates.Asset("v0.16.0"));Reject(()=>Updates.Asset("v0.17.0/../x"));
-        string name=Updates.Asset("v0.17.0"),part=Path.Combine(dir,"test.part");
+        Reject(()=>Updates.Asset("v0.10.0"));Reject(()=>Updates.Asset("v0.17.0"));Reject(()=>Updates.Asset("v0.18.0/../x"));
+        string name=Updates.Asset("v0.18.0"),part=Path.Combine(dir,"test.part");
         File.WriteAllText(part,"test");
         Updates.MarkInternet(part);
         using(var rsa=new RSACng()){
@@ -85,7 +96,7 @@ class TestReliability {
             string hash=BitConverter.ToString(SHA256.Create().ComputeHash(File.ReadAllBytes(part))).Replace("-","").ToLowerInvariant();
             File.WriteAllBytes(part+".sig",rsa.SignData(Encoding.UTF8.GetBytes(name+"\n"+hash),HashAlgorithmName.SHA256,RSASignaturePadding.Pkcs1));
             Check(Distribution.VerifyAs(part,name,part+".sig")==hash);
-            Reject(()=>Distribution.VerifyAs(part,Updates.Asset("v0.18.0"),part+".sig"));
+            Reject(()=>Distribution.VerifyAs(part,Updates.Asset("v0.19.0"),part+".sig"));
             string fixture=Path.Combine(Directory.CreateDirectory(Path.Combine(dir,"fixture")).FullName,name);
             File.Copy(part,fixture);File.Copy(part+".sig",fixture+".sig");
             File.AppendAllText(part,"!");Reject(()=>Distribution.VerifyAs(part,name,part+".sig"));

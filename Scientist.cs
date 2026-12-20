@@ -16,8 +16,8 @@ using Timer=System.Windows.Forms.Timer;
 using Color=System.Drawing.Color;
 
 class Scientist : Form {
-    static readonly string root=Path.Combine(Path.GetDirectoryName(Application.ExecutablePath),"runtime");
-    static readonly string project=Directory.GetParent(root).FullName;
+    static readonly string root=Privacy.Root;
+    static readonly string project=AppDomain.CurrentDomain.BaseDirectory;
     static readonly string clips=SoundPack.Active(root);
     static readonly string choices=Path.Combine(root,"addon-choice.txt");
     static readonly string prefs=Path.Combine(root,"scientist.ini");
@@ -38,6 +38,7 @@ class Scientist : Form {
     static void RecordStartup(bool found){
         if(!startup.IsRunning || launched==0 || (!found && startup.ElapsedMilliseconds<30000))return;
         startup.Stop();
+        if(!audit)Updates.Check(false);
         var line=DateTime.UtcNow.ToString("yyyy-MM-dd HH:mm:ss")+" UTC | prepare "+prepared+" ms | services "+(launched-prepared)+" ms | "+(found?"tab strip detected":"timeout")+" at "+startup.ElapsedMilliseconds+" ms";
         diagnosis=line;
         try{
@@ -49,6 +50,8 @@ class Scientist : Form {
             diagnosis=string.Join("\n",rows);
         }catch(IOException){}catch(UnauthorizedAccessException){}
     }
+    static string triggerFile=Path.Combine(root,"triggers.txt");
+    static volatile string triggers=File.Exists(triggerFile)?(File.ReadAllText(triggerFile)+"111").Substring(0,3):"111";
     bool scanning;
     readonly bool eco=Appearance.Eco;
     Dictionary<IntPtr,int> counts=new Dictionary<IntPtr,int>();
@@ -99,6 +102,20 @@ class Scientist : Form {
             }
             return new System.Web.Script.Serialization.JavaScriptSerializer().Serialize(new{processes,mib=bytes/1048576,rows,eco});
         }
+        if(action.StartsWith("profile:")){
+            var parts=action.Split(':');
+            try{
+                if(parts.Length!=4)return "Invalid request";
+                Privacy.Manage(parts[1],Uri.UnescapeDataString(parts[2]),Uri.UnescapeDataString(parts[3]));
+                return "Saved. Restart to switch profiles.";
+            }catch(Exception){return "Choose an unused name or an inactive profile. Default cannot be renamed or archived.";}
+        }
+        if(action.StartsWith("triggers:")){
+            var bits=action.Substring(9);
+            if(bits.Length!=3||bits.Any(c=>c!='0'&&c!='1'))return null;
+            File.WriteAllText(triggerFile,bits);
+            triggers=bits;return "OK";
+        }
         if(action=="about"){
             Process.Start(new ProcessStartInfo(Application.ExecutablePath,"--about"){UseShellExecute=false});
             return "OK";
@@ -126,16 +143,17 @@ class Scientist : Form {
                 }
             }catch(Exception){installed["error"]="Extension inventory unavailable";}
             return new System.Web.Script.Serialization.JavaScriptSerializer().Serialize(new{
-                startupLog=diagnosis,engine=Updates.Engine,@checked=Updates.Checked,app=Updates.App,automatic=Updates.Automatic,backup=Recovery.Status,backups=Recovery.Enabled(root),
+                triggers=triggers,people=Privacy.People(),currentProfile=Privacy.Active,nextProfile=Privacy.Next,startupLog=diagnosis,engine=Updates.Engine,@checked=Updates.Checked,app=Updates.App,autoInstall=Updates.Auto,automatic=Updates.Automatic,backup=Recovery.Status,backups=Recovery.Enabled(root),
                 extensions=installed,version=Distribution.Version,engineVersion=Privacy.Engine});
         }
         if(action=="engine-only")Updates.Check(true,true);
         else if(action=="check")Updates.Check(true);
         else if(action=="download")Updates.Download();
         else if(action=="backup-on"||action=="backup-off")Recovery.Toggle(root,action=="backup-on");
+        else if(action=="install-on"||action=="install-off")Updates.SetAuto(action=="install-on");
         else if(action=="on"||action=="off")Updates.Toggle(action=="on");
         else {
-            string page=action=="addons"?"about:addons":action=="import"?"about:preferences#general":
+            string page=action=="privacy-settings"?"about:preferences#privacy":action=="search-settings"?"about:preferences#search":action=="general-settings"?"about:preferences#general":action=="addons"?"about:addons":action=="import"?"about:preferences#general":
                 action=="support"?"about:support":action=="unloads"?"about:unloads":action=="processes"?"about:processes":null;
             if(action=="settings"||action=="commands"||action=="files")page=settingsUrl+"#"+action;
             if(page==null)return null;
@@ -219,7 +237,7 @@ class Scientist : Form {
                     uint pid;GetWindowThreadProcessId(h,out pid);
                     if(!ids.Contains((int)pid)||!IsWindowVisible(h))return true;
                     try{
-                        if(!trackTabs && known.Contains(h)){current[h]=0;return true;}
+                        if(!trackTabs && known.Contains(h)){if(!Privacy.Native)Frocko.Brand(h);current[h]=0;return true;}
                         var window=AutomationElement.FromHandle(h);
                         var tabs=window.FindFirst(TreeScope.Descendants,new PropertyCondition(AutomationElement.AutomationIdProperty,"tabbrowser-tabs"));
                         if(tabs!=null){
@@ -241,9 +259,9 @@ class Scientist : Form {
                         int old;
                         if(counts.TryGetValue(entry.Key,out old)){
                             if(old==0 || entry.Value==0)continue;
-                            if(mode>0)for(int i=entry.Value;i<old;i++)Scream();
-                            if(entry.Value>old && mode==2)React("letsgo","yesletsgo","whatnext","alright");
-                        }else if(counts.Count==0)React("hello","greetings","goodtoseeyou");
+                            if(mode>0 && triggers[2]=='1')for(int i=entry.Value;i<old;i++)Scream();
+                            if(entry.Value>old && mode==2 && triggers[1]=='1')React("letsgo","yesletsgo","whatnext","alright");
+                        }else if(counts.Count==0 && triggers[0]=='1')React("hello","greetings","goodtoseeyou");
                     }
                     if(audit && !counts.Values.SequenceEqual(current.Values)) File.AppendAllText(Path.Combine(root,"events.txt"),"tabs="+string.Join(",",current.Values)+Environment.NewLine);
                     counts=current;
@@ -270,7 +288,7 @@ class Scientist : Form {
                     var safe=names.Select(n=>"\""+System.Text.RegularExpressions.Regex.Replace(n,"[^a-zA-Z0-9_-]","")+"\"");
                     html=html.Replace("CLIP_LIST","["+string.Join(",",safe)+"]").Replace("NONCE",nonce);
                 }
-                html=html.Replace("FROCKO_VERSION",Distribution.Version);
+                html=html.Replace("FROCKO_VERSION",Distribution.Version).Replace("FROCKO_EDITION",Privacy.Native?"Native":Privacy.Esr?"ESR":"Release");
                 bool saved=false;
                 while(!saved){
                     try{
@@ -291,7 +309,7 @@ class Scientist : Form {
                             if(lines[0]=="POST "+route+" HTTP/1.1"){
                                 if(!lines.Contains("Origin: http://"+host))continue;
                                 string len=lines.FirstOrDefault(x=>x.StartsWith("Content-Length: "));
-                                int n;if(len==null||!int.TryParse(len.Substring(16),out n)||n<0||n>(settings?131072:32))continue;
+                                int n;if(len==null||!int.TryParse(len.Substring(16),out n)||n<0||n>(settings?131072:96))continue;
                                 var bytes=new byte[n];int pos=0;
                                 while(pos<n){int read=stream.Read(bytes,pos,n-pos);if(read==0)break;pos+=read;}
                                 if(pos!=n)continue;
@@ -306,7 +324,7 @@ class Scientist : Form {
                                     body="OK";
                                     }
                                 }else{
-                                if(!new[]{"","dark=Y","badger=Y","dark=Y&badger=Y"}.Contains(form))continue;
+                                if(!Appearance.Welcome(form))continue;
                                 var code=(form.Contains("dark=Y")?"Y":"N")+(form.Contains("badger=Y")?"Y":"N");
                                 File.WriteAllText(choices,code+"\r\n",Encoding.ASCII);
                                 saved=true;
@@ -338,14 +356,15 @@ class Scientist : Form {
         string boardUrl=panel.Serve(true);
         panel.settingsUrl=boardUrl.Replace("/scientist","/settings");
         string policy=Path.Combine(Path.GetDirectoryName(engine),"distribution","policies.json");
-        File.WriteAllText(policy,File.ReadAllText(policy).Replace("BOARD_URL",boardUrl).Replace("CONFIG_URL",boardUrl.Replace("/scientist","/settings")));
+        Appearance.WriteChanged(policy,Frocko.Policy.Replace("BOARD_URL",boardUrl).Replace("CONFIG_URL",boardUrl.Replace("/scientist","/settings")));
         var page=audit?boardUrl:File.Exists(choices) && Array.IndexOf(args,"addons")<0?"about:newtab":panel.Serve(false);
         launched=startup.ElapsedMilliseconds;
         if(link!=null)page=(page=="about:newtab"?"":page+" ")+"\""+link+"\"";
         Process.Start(new ProcessStartInfo(engine,"-profile \""+Path.Combine(root,"profile")+"\" "+page+(audibleTest?" about:blank about:blank about:blank about:blank":audit?" about:blank":"")){UseShellExecute=false});
 
-        Updates.Check(false);
+
         Application.Run();
+        Updates.Finish();
         }catch(Exception ex){MessageBox.Show(ex.Message,"Frocko startup",MessageBoxButtons.OK,MessageBoxIcon.Error);}
     }
 }

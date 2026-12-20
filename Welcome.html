@@ -9,9 +9,11 @@ label{cursor:pointer}label:hover,label:has(:checked){border-color:#95dd92}small{
 button{width:100%;font:inherit;font-weight:bold;color:#15231a;background:#a1eb87;padding:13px;border:0;border-radius:25px;cursor:pointer}
 </style><main>
 <div style="display:flex;align-items:center;gap:14px"><img width="72" alt="" src="FROG_ICON"><b>Frocko · FROCKO_VERSION</b></div>
-<h1>Welcome to Frocko</h1><p>Choose the extensions you want in your separate Frocko profile. Leave both unchecked to start with uBlock Origin alone.</p>
+<h1>Welcome to Frocko</h1><small>FROCKO_EDITION · FROCKO_VERSION · Based on Mozilla Firefox</small><p>Choose the extensions you want in your separate Frocko profile. Leave both unchecked to start with uBlock Origin alone.</p>
 <section><div>uBlock Origin<small>Blocks ads and trackers</small></div><b style="margin-left:auto">Included</b></section>
 <form method="post">
+<label>Theme <select name="theme"><option value="k">Keep current</option><option value="0">Modern Dark</option><option value="1">Modern Light</option><option value="3">Windows 98</option><option value="4">Windows XP</option></select></label>
+<label>Privacy <select name="privacy"><option value="k">Keep current</option><option value="d">Frocko defaults</option><option value="p">Limit WebRTC</option></select></label><small>Restart to apply changes.</small>
 <label><span>Dark Reader<small>Give bright websites a dark theme</small></span><input name="dark" value="Y" type="checkbox"></label>
 <label><span>Privacy Badger<small>Additional protection against tracking</small></span><input name="badger" value="Y" type="checkbox"></label>
 <p>Extensions can read and change website data. Optional extensions install when you next restart Frocko. Manage them with Ctrl+Shift+A.</p>

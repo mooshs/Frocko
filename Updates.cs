@@ -75,15 +75,33 @@ static class Updates {
         }
         return (latest>Parse(MozillaVersion(Privacy.Engine))?"Update available · open Help → About Firefox · ":"Checked today · ")+(Privacy.Esr?"Mozilla ESR ":"Mozilla stable ")+latest;
     }
+    static string opt {get{return Path.Combine(root,"auto-install");}}
+    internal static bool Auto {get{return Privacy.Native && File.Exists(opt);}}
+    internal static void SetAuto(bool value){
+        if(value && Privacy.Native){if(!File.Exists(opt))using(File.Open(opt,FileMode.CreateNew)){}}
+        else if(File.Exists(opt))File.Delete(opt);
+    }
+    static volatile string ready;
+    internal static void Finish(){
+        string path=ready;
+        if(path==null || !Auto)return;
+        using(var file=File.OpenRead(path)){
+            Distribution.Verify(path);
+            System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(path){UseShellExecute=true});
+        }
+    }
     internal static void Check(bool manual,bool engineOnly=false){
         string cache=Path.Combine(root,"engine-check.txt");
-        if(!manual && !Automatic){Engine="Automatic checks off";return;}
+        bool auto=!manual && Auto;
+        if(!manual && !Automatic && !auto){Engine="Automatic checks off";return;}
         if(Interlocked.CompareExchange(ref active,1,0)!=0)return;
         ThreadPool.QueueUserWorkItem(delegate{
             try{
+                if(auto && File.GetLastWriteTimeUtc(opt).Date==DateTime.UtcNow.Date && new FileInfo(opt).Length>0)auto=false;
+                if(manual || Automatic){
                 if(!manual && File.Exists(cache) && File.GetLastWriteTimeUtc(cache).Date==DateTime.UtcNow.Date &&
                    new FileInfo(cache).Length<100){
-                    try{Engine=Describe(Parse(File.ReadAllText(cache)));return;}catch(Exception){}
+                    try{Engine=Describe(Parse(File.ReadAllText(cache)));if(!auto)return;}catch(Exception){}
                 }
                 Engine="Checking Mozilla…";
                 try{
@@ -96,15 +114,17 @@ static class Updates {
                         var data=Encoding.ASCII.GetBytes(version);f.Write(data,0,data.Length);
                     }}catch(IOException){}
                 }catch(Exception){Engine="Mozilla check failed. "+Privacy.EngineHelp;}
-                if(!manual || engineOnly)return;
+                }
+                if((!manual && !auto) || engineOnly)return;
                 App="Checking GitHub…";release=null;
                 try{
                     string tag=Field("https://api.github.com/repos/mooshs/Frocko/releases/latest","tag_name");
                     if(!Regex.IsMatch(tag,@"\Av[0-9]+\.[0-9]+\.[0-9]+\z"))throw new InvalidDataException();
+                    if(auto && Auto && Parse(tag.Substring(1))<=Parse(Distribution.Version))File.WriteAllText(opt,"checked");
                     if(Parse(tag.Substring(1))<=Parse(Distribution.Version)){App="No newer public release";return;}
                     Asset(tag);release=tag;App="Available · "+tag;
                 }catch(Exception){App="Public release unavailable · repository may be private or offline";}
-            }catch(Exception){Engine="Update status unavailable";}finally{Interlocked.Exchange(ref active,0);}
+            }catch(Exception){Engine="Update status unavailable";}finally{Interlocked.Exchange(ref active,0);if(auto && Auto && release!=null)Download();}
         });
     }
     [System.Runtime.InteropServices.DllImport("kernel32.dll",CharSet=System.Runtime.InteropServices.CharSet.Unicode,SetLastError=true)]
@@ -137,6 +157,7 @@ static class Updates {
                 Distribution.VerifyAs(staged,name,path+".sig");
                 File.Move(staged,path);
                 release=null;
+                if(Auto){ready=path;App="Verified · setup opens after closing Frocko";return;}
                 App="Verified · runtime/"+Path.GetFileName(folder)+"/"+name+" · run manually";
             }catch(Exception){App="Download or signature check failed. Do not run partial files.";}
             finally{Interlocked.Exchange(ref active,0);}

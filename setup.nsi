@@ -1,6 +1,6 @@
 Unicode true
 RequestExecutionLevel user
-Name "Frocko 0.16.0"
+Name "Frocko 0.17.0"
 OutFile "@OUTPUT@"
 Icon "frog.ico"
 UninstallIcon "frog.ico"
@@ -30,12 +30,18 @@ Function .onInit
  Abort
  ${EndIf}
  StrCpy $INSTDIR "${ROOT}"
- IfFileExists "$INSTDIR\Frocko.exe" 0 +3
- MessageBox MB_OK "Close and uninstall the existing Frocko application first. Your profile is retained." /SD IDOK
- Abort
 FunctionEnd
 Section "Frocko" 
  SectionIn RO
+ IfFileExists "$INSTDIR\Frocko.exe" 0 fresh
+ InitPluginsDir
+ SetOutPath "$PLUGINSDIR"
+ File "@HELPER@"
+ ExecWait '"$PLUGINSDIR\Upgrade.exe" "$INSTDIR"' $0
+ StrCmp $0 "0" fresh
+ MessageBox MB_OK "Close Frocko and check that this is a supported version and enough disk space is available." /SD IDOK
+ Abort
+ fresh:
 @FILES@
  WriteUninstaller "$INSTDIR\Uninstall.exe"
  SetOutPath "$INSTDIR"
@@ -46,7 +52,7 @@ Section "Frocko"
  CreateShortcut "${MENU}\Recover Frocko.lnk" "$INSTDIR\Frocko.exe" "--recover"
 !ifndef LAB
  WriteRegStr HKCU "${ARP}" "DisplayName" "Frocko"
- WriteRegStr HKCU "${ARP}" "DisplayVersion" "0.16.0"
+ WriteRegStr HKCU "${ARP}" "DisplayVersion" "0.17.0"
  WriteRegStr HKCU "${ARP}" "DisplayIcon" "$INSTDIR\Frocko.exe"
  WriteRegStr HKCU "${ARP}" "UninstallString" '"$INSTDIR\Uninstall.exe"'
  WriteRegStr HKCU "${CLIENT}" "" "Frocko"

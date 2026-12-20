@@ -1,6 +1,6 @@
 $ErrorActionPreference='Stop'
 Add-Type -AssemblyName UIAutomationClient,UIAutomationTypes
-$root=(Resolve-Path "$PSScriptRoot\..\review-0.16.0\final").Path
+$root=(Resolve-Path "$PSScriptRoot\..\review-0.17.0\final").Path
 $env:TEMP=$root
 $env:TMP=$root
 $app="$root\lab\App"
@@ -40,6 +40,14 @@ if(!$nonce){throw 'Missing settings nonce'}
 function Invoke-LabCommand([string]$Command){
     (Invoke-WebRequest "$base/settings" -Method Post -UseBasicParsing -Headers @{'X-Froggo'=$nonce;Origin=$base} -ContentType 'text/plain' -Body ("tool:"+$Command)).Content
 }
+foreach($cmd in 'profile:new:Lab:','profile:rename:Lab:Study','profile:switch:Study:','profile:switch:Default:','profile:archive:Study:'){
+    if((Invoke-LabCommand $cmd) -notlike 'Saved*'){throw "Failed $cmd"}
+}
+foreach($cmd in 'triggers:010','install-on','install-off'){
+    if((Invoke-LabCommand $cmd) -ne 'OK'){throw "Failed $cmd"}
+}
+if((Invoke-LabCommand 'status' | ConvertFrom-Json).triggers -ne '010'){throw 'Trigger persistence'}
+'Profiles, update controls and reaction settings passed'
 $fixture=@{keys=@('commands','files','','');gestures=$true;spaces=@(@{name='Lab';urls=@("$base/settings#commands","$base/scientist")});allow=@('https://music.example.org');block=@('https://news.example.org')}
 if((Invoke-LabCommand ('savepower:'+ [uri]::EscapeDataString(($fixture | ConvertTo-Json -Depth 6 -Compress)))) -ne 'OK'){throw 'Save failed'}
 if((Invoke-LabCommand 'power' | ConvertFrom-Json).config.spaces[0].name -ne 'Lab'){throw 'Read failed'}
@@ -63,6 +71,31 @@ if($policy.policies.Permissions.Autoplay.Allow -notcontains 'https://music.examp
 $win=Get-Process frocko | Where-Object {$_.Path -eq "$app\runtime\engine-162.0.1\frocko.exe" -and $_.MainWindowHandle -ne 0}
 if(!$win.CloseMainWindow() -or !$win.WaitForExit(15000)){throw 'Second close failed'}
 'Power preferences, workspace tabs and audio policies after restart passed'
+Start-Sleep 10
+$before=(Get-FileHash "$app\runtime\profile\prefs.js").Hash
+if((Start-Process "$root\lab.exe" -WindowStyle Hidden -ArgumentList /S -Wait -PassThru).ExitCode){throw 'Upgrade failed'}
+$backup=Get-ChildItem "$root\lab" -Directory -Filter 'App.previous-*'
+if($backup.Count -ne 1 -or !(Test-Path "$($backup.FullName)\Frocko.exe")){throw 'Missing rollback copy'}
+foreach($folder in $app,$backup.FullName){
+ if((Get-FileHash "$folder\runtime\profile\prefs.js").Hash -ne $before){throw 'Profile mismatch'}
+}
+'Upgrade and rollback copy verified'
+$other="$app\runtime\person-Test"
+New-Item -ItemType Directory -Path $other | Out-Null
+[IO.File]::WriteAllText("$app\runtime\next-profile.txt","Test")
+Start-Process "$app\Frocko.exe" -WindowStyle Normal
+try{
+    for($i=0;$i -lt 90;$i++){
+        Start-Sleep 1
+        $win=Get-Process frocko -ErrorAction SilentlyContinue | Where-Object {$_.Path -eq "$app\runtime\engine-162.0.1\frocko.exe" -and $_.MainWindowTitle -like '*Welcome to Frocko*'}
+        if($win){break}
+    }
+    if(!$win -or !(Test-Path "$other\profile\parent.lock") -or (Test-Path "$other\power.bin")){throw 'Profile isolation failed'}
+    if((Get-FileHash "$app\runtime\profile\prefs.js").Hash -ne $before){throw 'Default profile changed'}
+    'New profile launched independently'
+}finally{
+    if($win){$null=$win.CloseMainWindow();$null=$win.WaitForExit(20000)}
+}
 Start-Sleep 10
 Start-Process "$app\Uninstall.exe" -ArgumentList /S -WindowStyle Hidden -Wait
 for($i=0;$i -lt 45 -and (Test-Path "$app\Uninstall.exe");$i++){Start-Sleep 1}
