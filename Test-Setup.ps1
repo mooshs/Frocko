@@ -40,6 +40,8 @@ if(!$nonce){throw 'Missing settings nonce'}
 function Invoke-LabCommand([string]$Command){
     (Invoke-WebRequest "$base/settings" -Method Post -UseBasicParsing -Headers @{'X-Froggo'=$nonce;Origin=$base} -ContentType 'text/plain' -Body ("tool:"+$Command)).Content
 }
+$totals=Invoke-LabCommand 'dashboard' | ConvertFrom-Json
+if($totals.Count -ne 2 -or ($null -ne $totals[0] -and $totals[0].Count -ne 14) -or ($null -ne $totals[1] -and $totals[1].Count -ne 9)){throw 'Invalid dashboard response'}
 foreach($cmd in 'profile:new:Lab:','profile:rename:Lab:Study','profile:switch:Study:','profile:switch:Default:','profile:archive:Study:'){
     if((Invoke-LabCommand $cmd) -notlike 'Saved*'){throw "Failed $cmd"}
 }

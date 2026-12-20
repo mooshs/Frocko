@@ -82,7 +82,7 @@ theme=script[script.index('function decodeColors'):script.index("document.queryS
 subprocess.run(['node','-e',theme+'''
 const a=require("node:assert/strict"), pack={format:"Frocko-2",panel:"#000000",accent:"#ffffff",bits:"1010100134",theme:8};
 a.equal(decodeColors(JSON.stringify(pack))[2].theme,8);
-for(const x of [{theme:-1},{bits:"0000000099"},{panel:"url(test)"},{accent:123}])a.throws(()=>decodeColors(JSON.stringify({...pack,...x})));
+for(const x of [{hat:5},{hat:"0"},{theme:-1},{bits:"0000000099"},{panel:"url(test)"},{accent:123}])a.throws(()=>decodeColors(JSON.stringify({...pack,...x})));
 a.equal(decodeColors(JSON.stringify({...pack,format:"Frocko-1"}))[2],null);
 '''],check=True)
 print('Theme import, legacy palette and malicious input rejection passed')

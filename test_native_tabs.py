@@ -5,7 +5,7 @@ s.optimized=True
 s.obj=s.root/'gecko-obj-opt'
 s.dist=s.obj/'dist/bin'
 s.stamp=s.root/'gecko-tools/build-opt.ok'
-s.dest=s.app/'preview/desk019'
+s.dest=s.app/'preview/desk019c'
 if s.dest.resolve()!=s.dest: raise ValueError(s.dest)
 version=s.validate()
 s.stage(version)
@@ -66,7 +66,7 @@ script=script.replace('    function open(){panel.hidden', '''    window.setTimeo
         activate("Main");
         if(t.hidden)throw Error("reveal");
         showAll();
-        for(const id of ["View:PictureInPicture","Browser:Screenshot","Browser:ShowAllHistory","Browser:ShowAllBookmarks","Tools:Downloads"])
+        for(const id of ["cmd_translate","cmd_openAboutTranslations","View:PictureInPicture","Browser:Screenshot","Browser:ShowAllHistory","Browser:ShowAllBookmarks","Tools:Downloads"])
           if(!document.getElementById(id)?.doCommand)throw Error(id);
         const run=label=>{
           render();
@@ -86,7 +86,28 @@ script=script.replace('    function open(){panel.hidden', '''    window.setTimeo
         gBrowser.addToMultiSelectedTabs(second);
         run("Split view");
         if(!second.splitview)throw Error("split view");
-        await log("PASS desk, dark mode, notes, timeline, workspaces, groups, split view");
+        await resources();
+        if(!list.textContent.includes("MiB"))throw Error("resource list");
+        await searchService().init();
+        if(searchService().getEngineByName("Frocko fixture"))throw Error("fixture already exists");
+        const custom=await searchService().addUserEngine(engineForm("Frocko fixture","https://example.org/?q=%s"));
+        if(!custom.getSubmission("pond").uri.spec.includes("q=pond"))throw Error("search submission");
+        await searchService().removeEngine(custom);
+        const {Downloads}=ChromeUtils.importESModule("resource://gre/modules/Downloads.sys.mjs");
+        const dl=await Downloads.getList(Downloads.PUBLIC);
+        const path=PathUtils.join(PathUtils.profileDir,"hash-fixture.txt");
+        await IOUtils.writeUTF8(path,"abc");
+        const item=await Downloads.createDownload({source:"https://example.org/test",target:path});
+        item.succeeded=true;
+        item.target.exists=true;
+        item.startTime=new Date();
+        await dl.add(item);
+        try{
+          await recentDownloads();
+          if(!list.textContent.includes("hash-fixture.txt"))throw Error("missing fixture");
+          if(await IOUtils.computeHexDigest(path,"sha256")!=="ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad")throw Error("digest");
+        }finally{await dl.remove(item);await IOUtils.remove(path);}
+        await log("PASS download list and local SHA256, resources, custom search, desk, dark mode, notes, timeline, workspaces, groups, split view");
       }catch(err){await log(String(err));}
     },23000);
     function open(){panel.hidden''')

@@ -23,10 +23,10 @@ Double-click **Frocko.exe**. Keep the executable, frog.ico, assets, configuratio
 
 ## 0.19.0 — Information Update (local preview)
 
-- Privacy dashboard shows seven days of local Gecko protection events by category. Counts include repeat events and exclude extension counters. Reopen settings to refresh.
-- Press Ctrl+K in a normal native window for Gecko text translation, picture-in-picture, search settings, protections and the task manager. Shared process memory can cover several tabs.
-- Check download opens the download manager and accepts local files up to 256 MiB for SHA-256 lookup. Opening a report shares the hash with VirusTotal. Files stay local.
-- New tab settings include Rainy forest and Snowy pond, with independent sprout, witch hat and winter hat choices.
+- Privacy dashboard shows seven days of local Gecko protection events by category. Counts include repeat events and exclude extension counters. Choose Refresh totals to update the chart without losing pending edits.
+- Press Ctrl+K in a normal native window to translate a page or text, toggle picture-in-picture, or add an HTTPS search engine using %s for your query. Choose Tab resource usage to sort visible tabs by process memory. Tabs can share a PID. Count each PID only once. CPU time is cumulative.
+- Desk lists up to ten completed downloads for optional SHA-256 lookup. Confirm before sharing a hash. Check download opens the download manager and accepts local files up to 256 MiB for SHA-256 lookup. Opening a report shares the hash with VirusTotal. Files stay local.
+- New tab settings include Rainy forest and Snowy pond, with independent sprout, witch hat and winter hat choices. Theme files now remember the accessory.
 
 ## 0.18.0 — Everyday Update
 
@@ -83,7 +83,7 @@ Launch the staged native Frocko build below. Save settings and restart to apply 
 - **Privacy** compares local Gecko protection events across two seven-day windows. **Engine update manager** can check Mozilla separately and compare the upstream version. Rebuilding and installing a new engine remain manual.
 - **New tab** adds simulated weather and a ten-minute lighting cycle. Enable pond motion, turn off Battery saver and use the built-in wallpaper.
 
-Staging appends frocko-tabs.js and frocko-desk.js only to the native copy of browser-init.js. Run node test_tabs.js for tab policy tests. test_native_tabs.py creates an instrumented disposable lab in preview/desk019. Launch that lab once and inspect runtime/profile/frocko-result.txt and desk-result.txt for PASS. Never distribute that lab.
+Staging appends frocko-tabs.js and frocko-desk.js only to the native copy of browser-init.js. Run node test_tabs.js for tab policy tests. test_native_tabs.py creates an instrumented disposable lab in preview/desk019c. Launch that lab once and inspect runtime/profile/frocko-result.txt and desk-result.txt for PASS. Never distribute that lab.
 
 ## 0.14.0 - Performance Update
 

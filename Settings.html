@@ -192,7 +192,7 @@ select{font:inherit;color:inherit;background:#353c4c;border:1px solid #6c7885;bo
 <div class="privacyrow"><h3>Protection events by type · 7 days</h3>
 <div id="categories" role="list"></div>
 <p>Counts include repeated events, not unique sites. Only aggregate totals from this profile are shown.</p>
-<button data-tool="protections">Open Gecko protections report</button></div>
+<button data-tool="dashboard">Refresh totals</button> <button data-tool="protections">Open Gecko protections report</button></div>
 <div class="privacyrow"><label><input id="tracking" type="checkbox">Block known tracking content</label>
 <p>Applies to regular tabs. Private tabs keep tracking protection enabled. Some embedded content may stop working.</p></div>
 <div class="privacyrow"><label><input id="clean" type="checkbox">Remove tracking parameters from links</label>
@@ -301,7 +301,9 @@ function showCategories(counts){
  if(!host.childElementCount)host.textContent='No recorded events in the last seven days.';
 }
 showCategories(EVENT_CATEGORIES);
-const historyDays=DAILY_COUNTS,days=historyDays?.slice(-7);
+function showHistory(historyDays){
+const days=historyDays?.slice(-7);
+$('bars').replaceChildren();$('trend').textContent="";$('week').textContent="—";
 function compareWeek(values){
  const sum=arr=>arr.reduce((a,b)=>a+b,0),current=sum(values.slice(-7)),previous=sum(values.slice(0,7));
  return 'Previous 7 days: '+previous.toLocaleString()+' · Change: '+(current>previous?'+':'')+(current-previous).toLocaleString()+' · Today: '+values[13].toLocaleString();
@@ -316,6 +318,8 @@ if(days){
   bar.append(String(n),fill,day);$('bars').append(bar);
  });
 }else $('bars').textContent='No local report available yet.';
+}
+showHistory(DAILY_COUNTS);
 let selected=Number(initial[0]), flies=Number(initial[4]);
 $('name').value=initial[3];$('compact').checked=initial[1]==='1';$('motion').checked=initial[2]==='1';
 const frog=$('pond-frog');
@@ -356,6 +360,7 @@ function decodeColors(text){
  if(!['Frocko-1','Frocko-2'].includes(x?.format)||![x.panel,x.accent].every(c=>typeof c==='string'&&/^#[a-f0-9]{6}$/i.test(c)))throw Error();
  if(x.format==='Frocko-2'){
   if(!Number.isInteger(x.theme)||x.theme<0||x.theme>8||typeof x.bits!=='string'||!/^[01]{8}[0-5][0-4]$/.test(x.bits))throw Error();
+  if(x.hat!==undefined && (!Number.isInteger(x.hat)||x.hat<0||x.hat>4))throw Error();
   return [x.panel,x.accent,x];
  }
  return [x.panel,x.accent,null];
@@ -369,7 +374,7 @@ document.querySelectorAll('[data-pack]').forEach(button=>button.onclick=()=>{
  render();paint();changed();
 });
 $('exportTheme').onclick=()=>{
- const blob=new Blob([JSON.stringify({format:'Frocko-2',theme:selected,bits:layoutIds.concat(['motion','compact']).map(id=>+$(id).checked).join('')+$('weather').selectedIndex+$('light').selectedIndex,panel:$('panelColor').value,accent:$('accentColor').value})],{type:'application/json'});
+ const blob=new Blob([JSON.stringify({format:'Frocko-2',theme:selected,hat:document.getElementById('hat').selectedIndex,bits:layoutIds.concat(['motion','compact']).map(id=>+$(id).checked).join('')+$('weather').selectedIndex+$('light').selectedIndex,panel:$('panelColor').value,accent:$('accentColor').value})],{type:'application/json'});
  const link=document.createElement('a');link.href=URL.createObjectURL(blob);link.download='Frocko-theme.json';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),30000);
 };
 $('importTheme').onclick=()=>$('themeFile').click();
@@ -382,7 +387,7 @@ $('themeFile').onchange=async e=>{
   if(pack){
    $('themes').children[pack.theme].click();
    layoutIds.concat(['motion','compact']).forEach((id,i)=>$(id).checked=pack.bits[i]==='1');
-   $('weather').selectedIndex=+pack.bits[8];$('light').selectedIndex=+pack.bits[9];render();
+   $('weather').selectedIndex=+pack.bits[8];$('light').selectedIndex=+pack.bits[9];$('hat').selectedIndex=pack.hat??0;render();
   }
   paint();changed();
   $('themeStatus').textContent='Theme imported. Save changes to keep them.';
@@ -442,6 +447,11 @@ async function tool(action){
  try{
   const r=await fetch('/settings',{method:'POST',headers:{'X-Froggo':'NONCE'},body:'tool:'+action});
   if(!r.ok)throw Error();
+  if(action==='dashboard'){
+   const [history,totals]=await r.json();
+   $('categories').replaceChildren();showCategories(totals);showHistory(history);
+   return;
+  }
   if(action==='performance'){
    const {processes,mib,rows,eco}=await r.json();
    $('processRows').replaceChildren(...rows.sort((a,b)=>b.mib-a.mib).map(row=>{

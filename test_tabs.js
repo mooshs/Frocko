@@ -17,3 +17,8 @@ assert.equal(review([tab(),tab(0,"https://example.org/#fragment")],100).length,0
 assert.equal(review([tab(),tab()],100).length,1);
 assert.equal(review([tab()],86400001).length,1);
 console.log("Idle thresholds, protected tabs, containers, exact duplicates and idle review passed");
+const {engineForm,processLabel}=require("./frocko-desk.js");
+assert.equal(engineForm("Pond","https://example.org/?q=%s").url,"https://example.org/?q={searchTerms}");
+for(const u of ["http://example.org/?q=%s","https://example.org/","https://example.org/%s?q=%s","https://example.org/#%s","javascript:%s","https://u:p@example.org/%s"])assert.throws(()=>engineForm("Test",u));
+assert.equal(processLabel({pid:42,memory:2097152,cpuTime:12500000000}),"PID 42 · 2 MiB · 12.5 s CPU");
+console.log("Custom engine validation and shared process labels passed");

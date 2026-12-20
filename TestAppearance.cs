@@ -82,6 +82,14 @@ class TestAppearance {
         }
         if(Customize.Scene('0','3',1)!="" || !Customize.Scene('1','3',12).Contains("92dfed") ||
             !Customize.Scene('2','3',18).Contains("<circle"))throw new Exception("Pond");
+        if(settings.Contains("EVENT_CATEGORIES")||settings.Contains("DAILY_COUNTS")||
+           !settings.Contains("Refresh totals"))throw new Exception("Unresolved dashboard markup");
+        foreach(char sceneKind in "45")foreach(char hat in "01234"){
+            string config019=option.Substring(0,6)+sceneKind+option.Substring(7)+"111"+hat;
+            if(!Appearance.Save("0|1|1|Pip|0|1|11100|"+config019) || !Appearance.Page("abc").Contains(config019))
+                throw new Exception("Weather/accessory persistence");
+        }
+        Console.WriteLine("Dashboard markup and ten weather/accessory combinations passed");
         if(!Customize.Layout(option).Contains("unload\", 600000"))throw new Exception("Legacy idle threshold");
         for(int i=0;i<4;i++){
             string power=option+"00"+i;

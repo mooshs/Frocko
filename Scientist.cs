@@ -90,6 +90,10 @@ class Scientist : Form {
         Process.Start(new ProcessStartInfo(engine,"-profile \""+Path.Combine(root,"profile")+"\" "+args){UseShellExecute=false});
     }
     string Tools(string action){
+        if(action=="dashboard"){
+            var profile=Path.Combine(root,"profile");
+            return "["+Privacy.Counts(profile,14)+","+Privacy.Counts(profile,7,true)+"]";
+        }
         if(action=="performance"){
             var rows=new List<object>();
             long bytes=0;

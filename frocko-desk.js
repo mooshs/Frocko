@@ -7,7 +7,18 @@
         !["localhost","127.0.0.1","[::1]"].includes(u.hostname) && u.href.length <= 2048 ? u : null;
     } catch { return null; }
   }
-  if (typeof window === "undefined") { module.exports={safeLink}; return; }
+  function engineForm(name,template){
+    name=name.trim();template=template.trim();
+    const url=safeLink(template);
+    if(!name || name.length>64 || !url || url.protocol!=="https:" || url.hash ||
+       template.split("%s").length!==2 || /[{}\x00-\x20]/.test(template) ||
+       !(url.pathname+url.search).includes("%s"))throw Error("Use an HTTPS search URL with one %s in the path or query.");
+    return {name,url:template.replace("%s","{searchTerms}"),alias:"",method:"GET"};
+  }
+  function processLabel(p){
+    return p ? "PID "+p.pid+" · "+Math.round(p.memory/1048576)+" MiB · "+(p.cpuTime/1e9).toFixed(1)+" s CPU" : "No active process";
+  }
+  if (typeof window === "undefined") { module.exports={safeLink,engineForm,processLabel}; return; }
   delayedStartupPromise.then(() => {
     if (PrivateBrowsingUtils.isWindowPrivate(window)) return;
     const {SessionStore:store}=ChromeUtils.importESModule("moz-src:///browser/components/sessionstore/SessionStore.sys.mjs");
@@ -157,14 +168,64 @@
     function button(text,run){
       const b=html("button");b.textContent=text;b.title=text;
       b.style.cssText="display:block;width:100%;text-align:left;background:var(--fg-field,#171923);color:inherit;padding:8px;margin:4px 0;border:0;border-radius:7px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer";
-      b.onclick=()=>{try{status.textContent="";run();}catch(e){status.textContent=e.message;}};
-      list.append(b);
+      b.onclick=async()=>{try{status.textContent="";await run();}catch(e){status.textContent=e.message;}};
+      list.append(b);return b;
+    }
+    const searchService=()=>ChromeUtils.importESModule("moz-src:///toolkit/components/search/SearchService.sys.mjs").SearchService;
+    async function addSearch(){
+      const name={value:""},url={value:"https://"};
+      if(!Services.prompt.prompt(window,"New search engine","Name",name,null,{}) ||
+         !Services.prompt.prompt(window,"New search engine","HTTPS search URL, e.g. https://example.org/search?q=%s",url,null,{}))return;
+      const form=engineForm(name.value,url.value);
+      await searchService().init();
+      if(searchService().getEngineByName(form.name))throw Error("That name is already in use.");
+      if(!Services.prompt.confirm(window,"Add search engine","Send searches to "+new URL(form.url).origin+" when you select "+form.name+"?"))return;
+      await searchService().addUserEngine(form);
+      status.textContent="Added "+form.name+". Your default has not changed.";
+    }
+    let generation=0;
+    async function resources(){
+      const ticket=++generation;
+      const report=await ChromeUtils.requestProcInfo();
+      if(ticket!==generation)return;
+      list.replaceChildren();
+      button("Back to Desk",open);
+      button("Refresh usage",resources);
+      status.textContent="Process totals can be shared by tabs. CPU time is cumulative. Select a tab to switch.";
+      const procs=new Map([report,...report.children].map(p=>[p.pid,p]));
+      const rows=tabs().filter(t=>!t.hidden).map(t=>{
+        const pid=t.hasAttribute("pending")?null:t.linkedBrowser.browsingContext?.currentWindowGlobal?.osPid;
+        return {t,p:procs.get(pid)};
+      });
+      for(const {t,p} of rows.sort((a,b)=>(b.p?.memory||0)-(a.p?.memory||0))){
+        const item=button(t.label,()=>{if(t.isConnected&&!t.hidden)gBrowser.selectedTab=t;});
+        item.style.whiteSpace="normal";
+        item.append(html("br"),processLabel(p));
+      }
+    }
+    async function reportFile(file){
+      if(!Services.prompt.confirm(window,"VirusTotal lookup","Calculate SHA-256 for "+PathUtils.filename(file)+" and share only the hash with VirusTotal? The hash can identify the file. No file is uploaded."))return;
+      const hash=await IOUtils.computeHexDigest(file,"sha256");
+      if(!/^[a-f0-9]{64}$/.test(hash))throw Error("Could not verify the file hash.");
+      gBrowser.selectedTab=gBrowser.addTrustedTab("https://www.virustotal.com/gui/file/"+hash);
+    }
+    async function recentDownloads(){
+      const ticket=++generation;
+      const {Downloads}=ChromeUtils.importESModule("resource://gre/modules/Downloads.sys.mjs");
+      const history=await (await Downloads.getList(Downloads.PUBLIC)).getAll();
+      if(ticket!==generation)return;
+      list.replaceChildren();button("Back to Desk",open);
+      const entries=history.filter(d=>d.succeeded && d.target.exists && !d.source.isPrivate)
+        .sort((a,b)=>b.startTime-a.startTime).slice(0,10);
+      status.textContent=entries.length?"Select a completed download to confirm a VirusTotal hash lookup.":"No completed downloads available.";
+      for(const d of entries)button(PathUtils.filename(d.target.path),()=>reportFile(d.target.path));
     }
     function named(move){
       const value={value:""};
       if(Services.prompt.prompt(window,"Workspace","Name (up to 36 characters)",value,null,{}))activate(value.value.trim(),move);
     }
     function render(){
+      generation++;
       const q=input.value.trim().toLowerCase();
       list.replaceChildren();status.textContent="";
       const action=(name,run)=>{if(name.toLowerCase().includes(q))button(name,run);};
@@ -175,7 +236,11 @@
         gBrowser.selectedTab=gBrowser.addTrustedTab(url);
         panel.hidden=true;
       }
-      action("Translate text · Gecko",()=>openTool("about:translations"));
+      action("Translate this page",()=>{panel.hidden=true;document.getElementById("cmd_translate").doCommand();});
+      action("Translate text · Gecko",()=>document.getElementById("cmd_openAboutTranslations").doCommand());
+      action("Add custom search engine",addSearch);
+      action("Tab resource usage",resources);
+      action("Recent downloads · VirusTotal",recentDownloads);
       action("Manage custom search engines",()=>openTool("about:preferences#search"));
       action("Task manager · tabs and processes",()=>openTool("about:processes"));
       action("Privacy · protections report",()=>openTool("about:protections"));
