@@ -1,6 +1,6 @@
-# Frocko 0.19.0 preview | Windows x64
+# Frocko 0.19.0 | Windows x64
 
-**[Download stable Frocko 0.18.0 for Windows x64](https://github.com/mooshs/Frocko/releases/download/v0.18.0/Frocko-Setup-0.18.0-x64.exe)** · [Release notes and checksums](https://github.com/mooshs/Frocko/releases/tag/v0.18.0)
+**[Download stable Frocko 0.19.0 for Windows x64](https://github.com/mooshs/Frocko/releases/download/v0.19.0/Frocko-Setup-0.19.0-x64.exe)** · [Release notes and checksums](https://github.com/mooshs/Frocko/releases/tag/v0.19.0)
 
 Independent native build. [Website](https://mooshs.github.io/Frocko/) · Optional verified installer downloads require setup confirmation. Windows may show an unknown publisher warning.
 
@@ -21,7 +21,7 @@ Frocko began as Froggo Gecko, a Windows browser project built around a separate 
 
 Double-click **Frocko.exe**. Keep the executable, frog.ico, assets, configuration and private runtime together. The executable is unsigned. Keep SmartScreen enabled.
 
-## 0.19.0 — Information Update (local preview)
+## 0.19.0 — Information Update
 
 - Privacy dashboard shows seven days of local Gecko protection events by category. Counts include repeat events and exclude extension counters. Choose Refresh totals to update the chart without losing pending edits.
 - Press Ctrl+K in a normal native window to translate a page or text, toggle picture-in-picture, or add an HTTPS search engine using %s for your query. Choose Tab resource usage to sort visible tabs by process memory. Tabs can share a PID. Count each PID only once. CPU time is cumulative.
