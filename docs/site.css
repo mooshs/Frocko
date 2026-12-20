@@ -30,3 +30,10 @@ nav{font-size:13px;height:68px}.brand{font-size:20px;gap:2px}.brand img{width:34
 .grid{display:block}.hero{background:linear-gradient(#091921 54%,transparent 75%,#091921),url(Moonlit-Pond.svg) bottom center/100% auto no-repeat;padding:40px 0 49vw}
 p{font-size:16px}small{font-size:13px}section.wrap{padding:35px 0}
 }
+.actions{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin:30px 0 16px}
+.actions .download{margin:0}
+.vt{border:1px solid #96c7b5;color:#dbffdf;background:#0a212be6;text-decoration:none;font-weight:600;border-radius:40px;padding:14px 19px}
+details{border-top:1px solid #31454d;padding:17px 0;color:#bbd0d4}
+summary{cursor:pointer;color:#f4f8ef;font-weight:600;margin-bottom:8px}
+@media(max-width:950px){.actions{max-width:320px}}
+@media(max-width:380px){.download{font-size:15px;padding:14px 18px}}

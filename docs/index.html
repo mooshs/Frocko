@@ -13,11 +13,11 @@
 <a href="#gallery">Gallery</a><a href="#features">Features</a><a href="https://github.com/mooshs/Frocko">GitHub ↗</a></nav></header>
 <main>
 <section class="hero"><div class="wrap">
-<div class="tag">Windows x64 &nbsp; / &nbsp; v0.16.0</div>
+<div class="tag">Windows x64 &nbsp; / &nbsp; v0.17.0</div>
 <h1>Your browser.<br><em>Your pond.</em></h1>
 <p>A Firefox-based browser for Windows with focused workspaces, sleeping tabs and a little frog to keep you company.</p>
-<a class="download" href="https://github.com/mooshs/Frocko/releases/download/v0.16.0/Frocko-Setup-0.16.0-x64.exe"><svg width="21" height="21" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M1 3l8-1v7H1zm10-1L19 1v8h-8zM1 11h8v7l-8-1zm10 0h8v8l-8-1z"/></svg>Download for Windows</a>
-<small><a href="https://github.com/mooshs/Frocko/releases/tag/v0.16.0">Release notes &amp; checksums ↗</a><br>Unsigned installer. SmartScreen may show a warning.<br>Keep SmartScreen enabled. Engine updates are manual.</small>
+<div class="actions"><a class="download" href="https://github.com/mooshs/Frocko/releases/download/v0.17.0/Frocko-Setup-0.17.0-x64.exe"><svg width="21" height="21" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M1 3l8-1v7H1zm10-1L19 1v8h-8zM1 11h8v7l-8-1zm10 0h8v8l-8-1z"/></svg>Download for Windows</a><a class="vt" href="https://www.virustotal.com/gui/file/35a1e5935b91480736246dce22910b7210f52a094d225dd81acf10498cef297a" referrerpolicy="no-referrer" target="_blank" rel="noopener">Check VirusTotal ↗</a></div>
+<small><a href="https://github.com/mooshs/Frocko/releases/tag/v0.17.0">Release notes &amp; checksums ↗</a><br>Unsigned installer. SmartScreen may show a warning.<br>Keep SmartScreen enabled. VirusTotal may have no report.<br>Enable verified installer downloads in Updates.</small>
 </div></section>
 <section id="gallery" class="wrap">
 <div class="tag">Inside Frocko</div><h2>Pick your look.</h2>
@@ -37,8 +37,14 @@
 <article><h3>Sleeping tabs</h3>Choose when idle tabs go to sleep to free up memory. Review duplicates before closing them.</article>
 <article><h3>Privacy controls</h3>Keep Frocko in its own profile and use containers for separate logins. Workspaces alone share cookies.</article>
 </div></section>
+<section class="wrap" id="help"><div class="tag">Help</div><h2>Common questions</h2>
+<details><summary>Why does Windows show an unknown publisher?</summary>Frocko has no Windows publisher certificate. Leave SmartScreen enabled. Check the release checksum and publisher information before deciding whether to run an installer.</details>
+<details><summary>What does the VirusTotal link send?</summary>It looks up the installer’s SHA-256 on VirusTotal. No file is uploaded. A missing report or zero detections cannot establish safety.</details>
+<details><summary>How do I update or recover?</summary>Enable optional downloads under Updates. Confirm setup after closing Frocko. For startup trouble, close Frocko and choose Recover Frocko from the Start menu.</details>
+<details><summary>Does Frocko share my Firefox profile?</summary>Frocko uses its own profile. Your Firefox bookmarks and settings stay separate.</details>
+</section>
 </main>
-<footer class="wrap"><img src="frog.svg" width="54" height="54" alt=""><div>Frocko by mooshs · Built with help from OpenAI Codex<br>Independent fork of <a href="https://www.mozilla.org/firefox/">Mozilla Firefox</a>. Thanks to Mozilla and the Firefox contributors. No Mozilla affiliation or endorsement.<br><a href="https://github.com/mooshs/Frocko">Source &amp; credits</a> · <a href="https://github.com/mooshs/Frocko/releases">All releases</a> · <a href="https://github.com/mooshs/Frocko/issues">Report an issue</a></div></footer>
+<footer class="wrap"><img src="frog.svg" width="54" height="54" alt=""><div>Frocko by mooshs · Built with help from OpenAI Codex<br>Independent fork of <a href="https://www.mozilla.org/firefox/">Mozilla Firefox</a>. Thanks to Mozilla and the Firefox contributors. No Mozilla affiliation or endorsement.<br><a href="https://github.com/mooshs/Frocko">Source &amp; credits</a> · <a href="https://github.com/mooshs/Frocko/releases">All releases</a> · <a href="https://github.com/mooshs/Frocko/issues">Report an issue</a> · <a href="https://github.com/mooshs/Frocko/issues/new">Request a feature</a> · <a href="changes.html">Changelog</a></div></footer>
 <script>
 const preview = document.querySelector('#full');
 for (const item of document.querySelectorAll('.choices a')) {
@@ -52,5 +58,5 @@ for (const item of document.querySelectorAll('.choices a')) {
   };
 }
 </script>
-</body>
+<script src="latest.js"></script></body>
 </html>
