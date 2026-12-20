@@ -18,6 +18,7 @@ if (typeof document !== 'undefined' && location.protocol === 'https:') {
     .then(r=>r.ok?r.json():null).then(release=>{
       const links = release && latestLinks(release);
       if (!links) return;
+      document.getElementById("scan-note")?.remove();
       document.querySelector('.download').href=links.url;
       document.querySelector('.vt').href=links.report;
       document.querySelector('small a').href=links.notes;
