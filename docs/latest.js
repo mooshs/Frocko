@@ -18,7 +18,6 @@ if (typeof document !== 'undefined' && location.protocol === 'https:') {
     .then(r=>r.ok?r.json():null).then(release=>{
       const links = release && latestLinks(release);
       if (!links) return;
-      document.querySelector('.hero .tag').textContent='Windows x64 / '+links.tag;
       document.querySelector('.download').href=links.url;
       document.querySelector('.vt').href=links.report;
       document.querySelector('small a').href=links.notes;
