@@ -94,9 +94,10 @@ with tempfile.TemporaryDirectory(dir=root/'preview') as tmp:
     for enabled in (True,False):
         app=Path(tmp)/str(enabled)
         runtime=app/'runtime'
-        engine=runtime/'engine-162.0.1'
+        engine=runtime/('engine-161.0.0' if enabled else 'engine-162.0.1')
         engine.mkdir(parents=True)
         (engine/'.ready').touch()
+        (engine/'frocko.exe').touch()
         (app/'Frocko.exe').write_bytes(helper.read_bytes())
         (runtime/'update-old').mkdir()
         marker=runtime/'auto-install'

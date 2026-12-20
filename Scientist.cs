@@ -159,7 +159,7 @@ class Scientist : Form {
         else if(action=="install-on"||action=="install-off"){Updates.SetAuto(action=="install-on");if(Updates.Auto)Updates.Check(false);}
         else if(action=="on"||action=="off")Updates.Toggle(action=="on");
         else {
-            string page=action=="privacy-settings"?"about:preferences#privacy":action=="search-settings"?"about:preferences#search":action=="general-settings"?"about:preferences#general":action=="addons"?"about:addons":action=="import"?"about:preferences#general":
+            string page=action=="privacy-settings"?"about:preferences#privacy":action=="search-settings"?"about:preferences#search":action=="general-settings"?"about:preferences#general":action=="addons"?"about:addons":action=="import"?"about:preferences#general-migrate":
                 action=="support"?"about:support":action=="unloads"?"about:unloads":action=="processes"?"about:processes":null;
             if(action=="settings"||action=="commands"||action=="files"||action=="tools"||action=="layout")page=settingsUrl+"#"+action;
             if(page==null)return null;

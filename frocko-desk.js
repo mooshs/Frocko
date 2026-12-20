@@ -69,6 +69,49 @@
       if(encoded.length>180000)throw Error("Storage full. Remove older entries.");
       Services.prefs.setStringPref("frocko.desk."+name,ring().encryptString(encoded));
     }
+    // Use the site's own dark palette. Reset our override on cross-origin navigation.
+    const managed=new WeakSet();
+    let darkSites=new Set();
+    function schemeKey(browser,spec){
+      const url=safeLink(spec);
+      return url && (browser.getAttribute("usercontextid")||"0")+"|"+url.origin;
+    }
+    function applyScheme(browser,spec){
+      const context=browser.browsingContext;
+      if(!context)return;
+      const key=schemeKey(browser,spec);
+      const dark=key && darkSites.has(key);
+      if(dark){
+        context.prefersColorSchemeOverride="dark";
+        managed.add(browser);
+      }else if(managed.delete(browser)){
+        context.prefersColorSchemeOverride="none";
+      }
+    }
+    function refreshSchemes(){
+      try{darkSites=new Set(read("darkOrigins"));}catch{darkSites.clear();}
+      for(const tab of tabs()){
+        const b=tab.linkedBrowser;
+        if(!tab.hasAttribute("pending"))applyScheme(b,b.currentURI.spec);
+      }
+    }
+    const watcher={onLocationChange(browser,progress,request,location){
+      if(progress?.isTopLevel)applyScheme(browser,location.spec);
+    }};
+    gBrowser.addTabsProgressListener(watcher);
+    Services.prefs.addObserver("frocko.desk.darkOrigins",refreshSchemes);
+    window.addEventListener("unload",()=>{
+      Services.prefs.removeObserver("frocko.desk.darkOrigins",refreshSchemes);
+      gBrowser.removeTabsProgressListener(watcher);
+    },{once:true});
+    refreshSchemes();
+    function toggleDark(){
+      const b=gBrowser.selectedBrowser,key=schemeKey(b,b.currentURI.spec);
+      if(!key)throw Error("Open a website first.");
+      const sites=read("darkOrigins"),off=sites.includes(key);
+      write("darkOrigins",off?sites.filter(s=>s!==key):[...sites,key]);
+      status.textContent=off?"Site follows browser colors.":"Dark palette requested for this site and container.";
+    }
     function note(){
       const tab=gBrowser.selectedTab,url=safeLink(tab.linkedBrowser.currentURI.spec);
       if(!url)throw Error("Open a website to use notes.");
@@ -146,6 +189,7 @@
           gBrowser.addTabSplitView([first,pair.find(t=>t!==first)],{insertBefore:first,trigger:"menu_open"});
           panel.hidden=true;
         });
+      action("Toggle dark mode for this site",toggleDark);
       action("Site note · read or edit",note);
       action("Save session · visible web tabs",snapshot);
       action("Session timeline",timeline);

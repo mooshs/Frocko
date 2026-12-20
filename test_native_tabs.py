@@ -5,7 +5,7 @@ s.optimized=True
 s.obj=s.root/'gecko-obj-opt'
 s.dist=s.obj/'dist/bin'
 s.stamp=s.root/'gecko-tools/build-opt.ok'
-s.dest=s.app/'preview/desk016b'
+s.dest=s.app/'preview/desk018b'
 if s.dest.resolve()!=s.dest: raise ValueError(s.dest)
 version=s.validate()
 s.stage(version)
@@ -42,6 +42,14 @@ script=script.replace('    const key="frocko.workspace"', '    const key="frocko
 script=script.replace('    function open(){panel.hidden', '''    window.setTimeout(async()=>{
       const log=msg=>IOUtils.writeUTF8(PathUtils.join(PathUtils.profileDir,"desk-result.txt"),msg);
       try {
+        const b=gBrowser.selectedBrowser;
+        const spec="https://example.org/test";
+        write("darkOrigins",[schemeKey(b,spec)]);
+        applyScheme(b,spec);
+        if(b.browsingContext.prefersColorSchemeOverride!=="dark")throw Error("dark palette");
+        applyScheme(b,"https://example.net/");
+        if(b.browsingContext.prefersColorSchemeOverride!=="none")throw Error("palette reset");
+        write("darkOrigins",[]);
         open();
         if(!list.querySelector("button"))throw Error("commands");
         input.value="screenshot"; render();
@@ -60,7 +68,25 @@ script=script.replace('    function open(){panel.hidden', '''    window.setTimeo
         showAll();
         for(const id of ["Browser:Screenshot","Browser:ShowAllHistory","Browser:ShowAllBookmarks","Tools:Downloads"])
           if(!document.getElementById(id)?.doCommand)throw Error(id);
-        await log("PASS desk, search, note, timeline, workspaces, commands");
+        const run=label=>{
+          render();
+          const cmd=[...list.querySelectorAll("button")].find(el=>el.textContent.startsWith(label));
+          if(!cmd)throw Error("Missing "+label);
+          cmd.click();
+          if(status.textContent)throw Error(status.textContent);
+        };
+        const other=gBrowser.addTrustedTab("about:blank",{inBackground:true});
+        const testGroup=gBrowser.addTabGroup([other],{insertBefore:other});
+        run("Collapse other");
+        if(!testGroup.collapsed)throw Error("group collapse");
+        run("Expand tab groups");
+        if(testGroup.collapsed)throw Error("group expand");
+        const second=gBrowser.addTrustedTab("about:blank",{inBackground:true});
+        gBrowser.addToMultiSelectedTabs(gBrowser.selectedTab);
+        gBrowser.addToMultiSelectedTabs(second);
+        run("Split view");
+        if(!second.splitview)throw Error("split view");
+        await log("PASS desk, dark mode, notes, timeline, workspaces, groups, split view");
       }catch(err){await log(String(err));}
     },23000);
     function open(){panel.hidden''')
