@@ -1,6 +1,6 @@
-# Frocko 0.18.0 preview | Windows x64
+# Frocko 0.18.0 | Windows x64
 
-**[Download stable Frocko 0.17.0 for Windows x64](https://github.com/mooshs/Frocko/releases/download/v0.17.0/Frocko-Setup-0.17.0-x64.exe)** · [Release notes and checksums](https://github.com/mooshs/Frocko/releases/tag/v0.17.0)
+**[Download stable Frocko 0.18.0 for Windows x64](https://github.com/mooshs/Frocko/releases/download/v0.18.0/Frocko-Setup-0.18.0-x64.exe)** · [Release notes and checksums](https://github.com/mooshs/Frocko/releases/tag/v0.18.0)
 
 Independent native build. [Website](https://mooshs.github.io/Frocko/) · Optional verified installer downloads require setup confirmation. Windows may show an unknown publisher warning.
 
@@ -21,7 +21,7 @@ Frocko began as Froggo Gecko, a Windows browser project built around a separate 
 
 Double-click **Frocko.exe**. Keep the executable, frog.ico, assets, configuration and private runtime together. The executable is unsigned. Keep SmartScreen enabled.
 
-## 0.18.0 — Everyday Update (local preview)
+## 0.18.0 — Everyday Update
 
 - The upgrade helper now recognizes older native engine folders so a verified Frocko installer can deliver a newer Gecko version. Automatic downloads stay enabled across upgrades when selected. Opt-in update checks continue across UTC days in long-running sessions. Native engine fixes still require a reviewed Frocko rebuild and user-confirmed installer. Windows Default apps opens on request. The installer registers HTTP and HTTPS.
 - In Desk, collapse other groups, expand groups, reopen a closed tab or split two selected tabs. Enable split view first. Sleeping and workspace changes skip split tabs.
