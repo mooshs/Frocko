@@ -1,0 +1,32 @@
+*{box-sizing:border-box}
+body{margin:0;background:#091921;color:#f4f8ef;font:17px/1.6 "Segoe UI",system-ui,sans-serif}
+a{color:inherit;text-underline-offset:4px}
+a:hover{color:#b6f39a}
+.wrap,nav{width:min(1120px,88%);margin:auto}
+nav,.brand,.download,.choices,footer{display:flex;align-items:center}
+nav{gap:3vw;height:80px;font-size:15px;font-weight:600}
+nav a,.choices a,.download{text-decoration:none}
+.brand{margin-right:auto;gap:8px;font-size:26px;letter-spacing:-1px}
+.hero{background:linear-gradient(90deg,#071923 2%,#081924de 30%,transparent 75%),linear-gradient(transparent 89%,#091921),url(Moonlit-Pond.svg) center bottom/cover;padding:clamp(65px,8vw,125px) 0}
+.tag{color:#b6f39a;text-transform:uppercase;font:bold 13px monospace;letter-spacing:2px}
+h1,h2{line-height:1.05;letter-spacing:-.055em;margin:22px 0}
+h1{font-size:clamp(45px,7vw,100px)}
+em{font:italic 1.07em Georgia,serif;color:#b6f39a}
+p{max-width:445px;color:#e0edeb;font-size:19px}
+.download{width:fit-content;background:#b6f39a;color:#0c2821;font-weight:700;gap:13px;padding:15px 25px;border-radius:40px;margin:30px 0 16px}
+.download:hover,.choices a[aria-current]{background:#d6ffc1;color:#102a25}
+small,footer{display:block;font-size:14px;color:#c0d1d5}
+small a{display:inline-block;margin-bottom:10px;color:white}
+section.wrap{padding:70px 0}
+h2{font-size:clamp(38px,5vw,64px)}
+.choices{flex-wrap:wrap;gap:8px;margin:32px 0}
+.choices a{padding:8px 16px;border-radius:30px;background:#18303a;font-size:15px}
+#full img{display:block;width:100%;border-radius:14px;border:1px solid #39525c}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:4vw;color:#bbd0d4}
+h3{color:#b6f39a;font-size:22px;margin-bottom:8px}
+footer.wrap{border-top:1px solid #31454d;padding:40px 0 60px;margin-top:35px}
+@media(max-width:760px){
+nav{font-size:13px;height:68px}.brand{font-size:20px;gap:2px}.brand img{width:34px}
+.grid{display:block}.hero{background:linear-gradient(#091921 54%,transparent 75%,#091921),url(Moonlit-Pond.svg) bottom center/100% auto no-repeat;padding:40px 0 49vw}
+p{font-size:16px}small{font-size:13px}section.wrap{padding:35px 0}
+}

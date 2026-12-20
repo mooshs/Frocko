@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Frocko — A Firefox-based browser for Windows</title>
+<meta name="description" content="Explore Frocko for Windows x64. Switch workspaces, put idle tabs to sleep and choose a theme from Moonlit Pond to Windows 98.">
+<link rel="icon" href="frog.svg">
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+<header><nav><a class="brand" href="./"><img src="frog.svg" width="48" height="48" alt="">Frocko</a>
+<a href="#gallery">Gallery</a><a href="#features">Features</a><a href="https://github.com/mooshs/Frocko">GitHub ↗</a></nav></header>
+<main>
+<section class="hero"><div class="wrap">
+<div class="tag">Windows x64 &nbsp; / &nbsp; v0.16.0</div>
+<h1>Your browser.<br><em>Your pond.</em></h1>
+<p>A Firefox-based browser for Windows with focused workspaces, sleeping tabs and a little frog to keep you company.</p>
+<a class="download" href="https://github.com/mooshs/Frocko/releases/download/v0.16.0/Frocko-Setup-0.16.0-x64.exe"><svg width="21" height="21" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M1 3l8-1v7H1zm10-1L19 1v8h-8zM1 11h8v7l-8-1zm10 0h8v8l-8-1z"/></svg>Download for Windows</a>
+<small><a href="https://github.com/mooshs/Frocko/releases/tag/v0.16.0">Release notes &amp; checksums ↗</a><br>Unsigned installer. SmartScreen may show a warning.<br>Keep SmartScreen enabled. Engine updates are manual.</small>
+</div></section>
+<section id="gallery" class="wrap">
+<div class="tag">Inside Frocko</div><h2>Pick your look.</h2>
+<div class="choices">
+<a href="gallery/moonlit-pond.png" aria-current="true">Moonlit Pond</a>
+<a href="gallery/windows-98.png">Windows 98</a>
+<a href="gallery/windows-xp.png">Windows XP</a>
+<a href="gallery/classic-ie.png">Classic IE</a>
+<a href="gallery/settings.png">Settings</a>
+</div>
+<a id="full" href="gallery/moonlit-pond.png" target="_blank" rel="noopener"><img src="gallery/moonlit-pond.png" alt="Frocko with Moonlit Pond — open full size"></a>
+</section>
+<section class="wrap" id="features">
+<div class="tag">Browser tools</div><h2>Keep your place.</h2>
+<div class="grid">
+<article><h3>Workspaces</h3>Press <kbd>Ctrl + K</kbd> to open Desk. Switch between sets of tabs, save a session or jot down a note for the current site.</article>
+<article><h3>Sleeping tabs</h3>Choose when idle tabs go to sleep to free up memory. Review duplicates before closing them.</article>
+<article><h3>Privacy controls</h3>Keep Frocko in its own profile and use containers for separate logins. Workspaces alone share cookies.</article>
+</div></section>
+</main>
+<footer class="wrap"><img src="frog.svg" width="54" height="54" alt=""><div>Frocko by mooshs · Built with help from OpenAI Codex<br>Independent fork of <a href="https://www.mozilla.org/firefox/">Mozilla Firefox</a>. Thanks to Mozilla and the Firefox contributors. No Mozilla affiliation or endorsement.<br><a href="https://github.com/mooshs/Frocko">Source &amp; credits</a> · <a href="https://github.com/mooshs/Frocko/releases">All releases</a> · <a href="https://github.com/mooshs/Frocko/issues">Report an issue</a></div></footer>
+<script>
+const preview = document.querySelector('#full');
+for (const item of document.querySelectorAll('.choices a')) {
+  item.onclick = event => {
+    if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    document.querySelector('.choices [aria-current]').removeAttribute('aria-current');
+    item.setAttribute('aria-current', 'true');
+    preview.href = preview.firstChild.src = item.href;
+    preview.firstChild.alt = 'Frocko — ' + item.textContent + ' — open full size';
+  };
+}
+</script>
+</body>
+</html>
