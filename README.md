@@ -1,8 +1,8 @@
-# Frocko 0.17.0 preview | Windows x64
+# Frocko 0.17.0 | Windows x64
 
-**[Download stable Frocko 0.16.0 for Windows x64](https://github.com/mooshs/Frocko/releases/download/v0.16.0/Frocko-Setup-0.16.0-x64.exe)** · [Release notes and checksums](https://github.com/mooshs/Frocko/releases/tag/v0.16.0)
+**[Download stable Frocko 0.17.0 for Windows x64](https://github.com/mooshs/Frocko/releases/download/v0.17.0/Frocko-Setup-0.17.0-x64.exe)** · [Release notes and checksums](https://github.com/mooshs/Frocko/releases/tag/v0.17.0)
 
-Independent native build. Engine updates are manual. Windows may show an unknown publisher warning.
+Independent native build. [Website](https://mooshs.github.io/Frocko/) · Optional verified installer downloads require setup confirmation. Windows may show an unknown publisher warning.
 
 ![Moonlit Pond in Modern Dark, Windows 98, Windows XP and Classic IE](docs/gallery/themes.gif)
 
@@ -21,9 +21,9 @@ Frocko began as Froggo Gecko, a Windows browser project built around a separate 
 
 Double-click **Frocko.exe**. Keep the executable, frog.ico, assets, configuration and private runtime together. The executable is unsigned. Keep SmartScreen enabled.
 
-## 0.17.0 — Polish Update (local preview)
+## 0.17.0 — Polish Update
 
-- Native builds can check GitHub after the first window appears, download newer installers and verify their signatures. Enable this under Updates. Setup opens after exit for confirmation. Keep SmartScreen enabled. Automatic updates require a future signed release. Mozilla editions retain their separate updater.
+- Native builds can check GitHub after the first window appears, download newer installers and verify their signatures. Enable this under Updates. Setup opens after exit for confirmation. Keep SmartScreen enabled. Updates require a newer release with a valid Frocko update signature. Mozilla editions retain their separate updater.
 - The per-user installer preserves the prior installation and profile in a sibling Frocko.previous-* directory. To roll back, close the new browser and launch the previous folder’s Frocko.exe. Its profile is a snapshot. Changes after the upgrade stay with the newer copy.
 - Browser tools manages named local profiles and per-profile reaction triggers. Switch on restart. Archive retains files under runtime. These profiles share an engine and Windows account. Browser preferences open inside Frocko.
 - Welcome offers theme, privacy and extension choices. Appearance imports older palettes and exchanges local JSON theme packs with layout, colors and weather. No hosted marketplace is used.
