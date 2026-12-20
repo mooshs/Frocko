@@ -1,6 +1,6 @@
 # Run with PowerShell 7 after reviewing a local build.
 $ErrorActionPreference = 'Stop'
-$file = Get-Item "$PSScriptRoot\..\review-0.18.0/final\Frocko-Setup-0.18.0-x64.exe"
+$file = Get-Item "$PSScriptRoot\..\review-0.19.0/final\Frocko-Setup-0.19.0-x64.exe"
 $hash = (Get-FileHash $file.FullName).Hash.ToLowerInvariant()
 $key = [Security.Cryptography.RSACng]::new()
 try {

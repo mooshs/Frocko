@@ -171,6 +171,18 @@
       if(!q)heading("Frocko Desk");
       for(const [name,id] of [["Bookmarks","Browser:ShowAllBookmarks"],["History","Browser:ShowAllHistory"],["Downloads","Tools:Downloads"],["Screenshot · region or full page","Browser:Screenshot"]])
         action(name,()=>{if(id==="Browser:Screenshot")panel.hidden=true;document.getElementById(id).doCommand();});
+      function openTool(url){
+        gBrowser.selectedTab=gBrowser.addTrustedTab(url);
+        panel.hidden=true;
+      }
+      action("Translate text · Gecko",()=>openTool("about:translations"));
+      action("Manage custom search engines",()=>openTool("about:preferences#search"));
+      action("Task manager · tabs and processes",()=>openTool("about:processes"));
+      action("Privacy · protections report",()=>openTool("about:protections"));
+      action("Picture-in-picture · toggle video",()=>{
+        panel.hidden=true;
+        document.getElementById("View:PictureInPicture").doCommand();
+      });
       action("Reopen closed tab",()=>window.undoCloseTab());
       action("Collapse other tab groups",()=>{
         const current=gBrowser.selectedTab.group;

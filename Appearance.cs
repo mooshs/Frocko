@@ -51,6 +51,7 @@ static class Appearance {
         var json=new JavaScriptSerializer();
         var pond=File.ReadAllText(Path.Combine(dir,"chrome","Moonlit-Pond.svg"));
         return File.ReadAllText(Path.Combine(dir,"Settings.html")).Replace("NONCE",nonce)
+            .Replace("EVENT_CATEGORIES",Privacy.Counts(Path.Combine(Privacy.Root,"profile"),7,true))
             .Replace("DAILY_COUNTS",Privacy.Counts(Path.Combine(Privacy.Root,"profile"),14))
             .Replace("NATIVE_ONLY",Privacy.Native?"":"hidden").Replace("MOZ_CHANNEL",Privacy.Esr?"ESR":"stable")
             .Replace("ENGINE_VERSION",Privacy.Engine).Replace("ENGINE_NAME",Privacy.EngineName).Replace("ENGINE_HELP",Privacy.EngineHelp)

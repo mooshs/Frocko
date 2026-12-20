@@ -181,15 +181,18 @@ select{font:inherit;color:inherit;background:#353c4c;border:1px solid #6c7885;bo
 <label><input type="checkbox" id="clock"> Clock</label>
 <label><input type="checkbox" id="marks"> Recent bookmarks</label></div>
 <p>Shortcuts can reveal frequently visited sites. Recent bookmarks appear when available.</p>
-<h2>Moonlit Pond</h2><div class="row"><label><input type="checkbox" id="motion"> Animate pond</label><label>Weather <select id="weather"><option>Clear</option><option>Rain</option><option>Snow</option><option>Changing weather</option></select></label>
+<h2>Moonlit Pond</h2><div class="row"><label><input type="checkbox" id="motion"> Animate pond</label><label>Weather <select id="weather"><option>Clear</option><option>Rain</option><option>Snow</option><option>Changing weather</option><option>Rainy forest</option><option>Snowy pond</option></select></label><label>Frog accessory <select id="hat"><option>Follow weather</option><option>None</option><option>Sprout</option><option>Witch hat</option><option>Winter hat</option></select></label>
 <label>Light <select id="light"><option>Moonlight</option><option>Daylight</option><option>Sunset</option><option>Local time at startup</option><option>Day and night cycle</option></select></label></div>
 <p>Changing weather adds a seasonal frog hat and cycles through clear skies, rain and snow every three minutes. The day and night cycle lasts ten minutes. Both require animation and use no location data. Reset your personal wallpaper to see the pond.</p><p>Choose your own wallpaper with the pencil on a new tab.</p>
 </section>
-<section id="privacy" hidden><h2 class="title" tabindex="-1">Privacy</h2>
+<section id="privacy" hidden><h2 class="title" tabindex="-1">Privacy dashboard</h2>
 
 <div class="stats"><div><strong id="week">—</strong>Protection events<br><small>Last 7 days · UTC</small></div><div id="bars"></div></div>
 <p id="trend"></p><p>Local Gecko protection events, including repeated blocks. Missing dates count as zero. Today is incomplete. Separate extension counters are excluded.</p>
-<p>Local Firefox protection events, not unique trackers. uBlock Origin counts are separate. Reload to refresh.</p>
+<div class="privacyrow"><h3>Protection events by type · 7 days</h3>
+<div id="categories" role="list"></div>
+<p>Counts include repeated events, not unique sites. Only aggregate totals from this profile are shown.</p>
+<button data-tool="protections">Open Gecko protections report</button></div>
 <div class="privacyrow"><label><input id="tracking" type="checkbox">Block known tracking content</label>
 <p>Applies to regular tabs. Private tabs keep tracking protection enabled. Some embedded content may stop working.</p></div>
 <div class="privacyrow"><label><input id="clean" type="checkbox">Remove tracking parameters from links</label>
@@ -206,8 +209,8 @@ select{font:inherit;color:inherit;background:#353c4c;border:1px solid #6c7885;bo
 <div class="privacyrow"><b>ENGINE_NAME engine · ENGINE_VERSION</b><p>ENGINE_HELP This version number does not confirm the latest security fixes are installed.</p></div>
 </section>
 <section id="files" hidden><h2 class="title" tabindex="-1">Check download</h2>
-<div class="privacyrow"><h3>Check a download with VirusTotal</h3>
-<p>Choose a file or drop it here. Frocko calculates SHA-256 locally for files up to 128 MiB. Nothing goes to VirusTotal until you open the report.</p>
+<div class="privacyrow"><h3>Downloads</h3><button data-tool="downloads">Open download manager</button><p>Drag a saved file here to check its hash. Nothing is shared until you choose to open the report.</p></div><div class="privacyrow"><h3>Check a download with VirusTotal</h3>
+<p>Choose a file or drop it here. Frocko calculates SHA-256 locally for files up to 256 MiB. Nothing goes to VirusTotal until you open the report.</p>
 <label id="drop" style="display:block;border:1px dashed #9ae68f;border-radius:12px;padding:18px;margin:14px 0">
 <input type="file" id="pick" aria-label="Choose a file to check"></label>
 <output id="digest" style="overflow-wrap:anywhere;display:block" aria-live="polite"></output>
@@ -252,7 +255,7 @@ select{font:inherit;color:inherit;background:#353c4c;border:1px solid #6c7885;bo
 <div class="privacyrow"><h3>Startup diagnostics</h3><p>Last ten local launches. Total time ends when the launcher detects the browser tab strip. Page load time is separate.</p><button data-tool="status">Refresh timings</button><pre id="startupLog" style="white-space:pre-wrap"></pre></div>
 <div class="privacyrow"><h3>Performance</h3>
 <p id="usage" role="status">Measure private memory across accessible engine processes for this Frocko installation.</p>
-<button data-tool="performance">Measure processes</button>
+<button data-tool="performance">Measure processes</button> <button data-tool="processes">Inspect tabs and processes</button><p>Gecko shares processes between tabs. Memory totals belong to the process and may include multiple tabs.</p>
 <ol id="processRows"></ol><small>CPU time is cumulative since each process started.</small></div>
 <div class="privacyrow"><h3>Extensions</h3><div id="inventory"></div>
 <p>Local inventory from the last saved extension state. Use the add-ons manager to review permissions, enable, disable or remove extensions.</p>
@@ -268,7 +271,7 @@ select{font:inherit;color:inherit;background:#353c4c;border:1px solid #6c7885;bo
 <div class="privacyrow" style="background:linear-gradient(125deg,#173b38,#252a37)">
 <img src="FROG_ICON" width="84" height="84" alt=""><h3 style="font-size:28px">Frocko</h3>
 <strong style="font-size:18px;color:#b9f49e">Based on Mozilla Firefox</strong>
-<p>Frocko 0.18.0 · Windows x64 · ENGINE_NAME ENGINE_VERSION</p>
+<p>Frocko 0.19.0 · Windows x64 · ENGINE_NAME ENGINE_VERSION</p>
 <button data-tool="about">Open About &amp; Updates</button></div>
 <div class="privacyrow"><h3>Credits</h3>
 <p>Mozilla and Firefox contributors built the browser and its Gecko engine. Frocko is an independent project that adds its own launcher, themes, settings and power tools.</p><p>ENGINE_HELP</p>
@@ -282,6 +285,22 @@ const controls=['tracking','clean','gpc','containers'];
 controls.forEach((id,i)=>$(id).checked=initial[6][i]==='1');
 $('rtc').selectedIndex=Number(initial[6][4]);
 function privacyValues(){return controls.map(id=>Number($(id).checked)).join('')+$('rtc').selectedIndex}
+function showCategories(counts){
+ const host=$('categories');
+ if(!counts){host.textContent='No breakdown available for this profile yet.';return}
+ const labels=['Other cookies','Tracking content','Tracking cookies','Cryptomining','Fingerprinting','Social tracking','Suspected fingerprinting','Bounce tracking','Other events'];
+ const max=Math.max(1,...counts);
+ for(const [id,n] of counts.entries()){
+   if(!n)continue;
+   const row=document.createElement('div'),meter=document.createElement('meter');
+   row.setAttribute('role','listitem');
+   row.textContent=labels[id]+' · '+n.toLocaleString();
+   meter.min=0;meter.max=max;meter.value=n;meter.style.cssText='width:100%;display:block;margin:3px 0 10px';
+   meter.setAttribute('aria-label',labels[id]);row.append(meter);host.append(row);
+ }
+ if(!host.childElementCount)host.textContent='No recorded events in the last seven days.';
+}
+showCategories(EVENT_CATEGORIES);
 const historyDays=DAILY_COUNTS,days=historyDays?.slice(-7);
 function compareWeek(values){
  const sum=arr=>arr.reduce((a,b)=>a+b,0),current=sum(values.slice(-7)),previous=sum(values.slice(0,7));
@@ -322,6 +341,7 @@ const layoutIds=['vertical','shortcuts','clock','marks','rightMenu','custom'],o=
 layoutIds.forEach((id,i)=>$(id).checked=o[i]==='1');
 $('weather').selectedIndex=+o[6];$('light').selectedIndex=+o[7];
 $('panelColor').value='#'+o.slice(8,14);$('accentColor').value='#'+o.slice(14,20);
+$('hat').selectedIndex=Number(o[23]||0);
 const power=o.slice(20)||'111';
 $('split').checked=power[0]==='1';$('unload').checked=power[1]==='1';$('idle').selectedIndex=+power[2];
 $('sleepTabs').checked=initial[9][0]==='1';
@@ -329,13 +349,13 @@ $('eco').checked=initial[9][1]==='1';
 $('sleepTabs').onchange=$('unload').onchange=()=>{$('idle').disabled=!$('unload').checked&&!$('sleepTabs').checked};
 $('unload').onchange();
 function layoutValues(){
- return layoutIds.map(id=>+$(id).checked).join('')+$('weather').selectedIndex+$('light').selectedIndex+$('panelColor').value.slice(1)+$('accentColor').value.slice(1)+Number($('split').checked)+Number($('unload').checked)+$('idle').selectedIndex;
+ return layoutIds.map(id=>+$(id).checked).join('')+$('weather').selectedIndex+$('light').selectedIndex+$('panelColor').value.slice(1)+$('accentColor').value.slice(1)+Number($('split').checked)+Number($('unload').checked)+$('idle').selectedIndex+$('hat').selectedIndex;
 }
 function decodeColors(text){
  const x=JSON.parse(text);
  if(!['Frocko-1','Frocko-2'].includes(x?.format)||![x.panel,x.accent].every(c=>typeof c==='string'&&/^#[a-f0-9]{6}$/i.test(c)))throw Error();
  if(x.format==='Frocko-2'){
-  if(!Number.isInteger(x.theme)||x.theme<0||x.theme>8||typeof x.bits!=='string'||!/^[01]{8}[0-3][0-4]$/.test(x.bits))throw Error();
+  if(!Number.isInteger(x.theme)||x.theme<0||x.theme>8||typeof x.bits!=='string'||!/^[01]{8}[0-5][0-4]$/.test(x.bits))throw Error();
   return [x.panel,x.accent,x];
  }
  return [x.panel,x.accent,null];
@@ -396,7 +416,7 @@ function clearReport(){
 async function fingerprint(file){
  clearReport();if(!file)return;
  const ticket=revision;
- if(file.size>128*1024*1024){$('digest').textContent='Choose a file up to 128 MiB.';return}
+ if(file.size>256*1024*1024){$('digest').textContent='Choose a file up to 256 MiB.';return}
  $('digest').textContent='Calculating locally…';
  try{
   const bytes=await crypto.subtle.digest('SHA-256',await file.arrayBuffer());

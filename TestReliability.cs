@@ -95,8 +95,8 @@ class TestReliability {
         Check(Updates.Describe(Updates.Parse(Updates.MozillaVersion("153.9.0esr"))).Contains("Mozilla ESR"));
         Privacy.Channel="";
         Check(Updates.MozillaVersion("153.9.0esr")=="153.9.0esr");
-        Reject(()=>Updates.Asset("v0.10.0"));Reject(()=>Updates.Asset("v0.18.0"));Reject(()=>Updates.Asset("v0.19.0/../x"));
-        string name=Updates.Asset("v0.19.0"),part=Path.Combine(dir,"test.part");
+        Reject(()=>Updates.Asset("v0.10.0"));Reject(()=>Updates.Asset("v0.19.0"));Reject(()=>Updates.Asset("v0.20.0/../x"));
+        string name=Updates.Asset("v0.20.0"),part=Path.Combine(dir,"test.part");
         File.WriteAllText(part,"test");
         Updates.MarkInternet(part);
         using(var rsa=new RSACng()){
@@ -104,7 +104,7 @@ class TestReliability {
             string hash=BitConverter.ToString(SHA256.Create().ComputeHash(File.ReadAllBytes(part))).Replace("-","").ToLowerInvariant();
             File.WriteAllBytes(part+".sig",rsa.SignData(Encoding.UTF8.GetBytes(name+"\n"+hash),HashAlgorithmName.SHA256,RSASignaturePadding.Pkcs1));
             Check(Distribution.VerifyAs(part,name,part+".sig")==hash);
-            Reject(()=>Distribution.VerifyAs(part,Updates.Asset("v0.20.0"),part+".sig"));
+            Reject(()=>Distribution.VerifyAs(part,Updates.Asset("v0.21.0"),part+".sig"));
             string fixture=Path.Combine(Directory.CreateDirectory(Path.Combine(dir,"fixture")).FullName,name);
             File.Copy(part,fixture);File.Copy(part+".sig",fixture+".sig");
             File.AppendAllText(part,"!");Reject(()=>Distribution.VerifyAs(part,name,part+".sig"));

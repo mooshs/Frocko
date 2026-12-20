@@ -5,7 +5,7 @@ s.optimized=True
 s.obj=s.root/'gecko-obj-opt'
 s.dist=s.obj/'dist/bin'
 s.stamp=s.root/'gecko-tools/build-opt.ok'
-s.dest=s.app/'preview/desk018b'
+s.dest=s.app/'preview/desk019'
 if s.dest.resolve()!=s.dest: raise ValueError(s.dest)
 version=s.validate()
 s.stage(version)
@@ -66,7 +66,7 @@ script=script.replace('    function open(){panel.hidden', '''    window.setTimeo
         activate("Main");
         if(t.hidden)throw Error("reveal");
         showAll();
-        for(const id of ["Browser:Screenshot","Browser:ShowAllHistory","Browser:ShowAllBookmarks","Tools:Downloads"])
+        for(const id of ["View:PictureInPicture","Browser:Screenshot","Browser:ShowAllHistory","Browser:ShowAllBookmarks","Tools:Downloads"])
           if(!document.getElementById(id)?.doCommand)throw Error(id);
         const run=label=>{
           render();

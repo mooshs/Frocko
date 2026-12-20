@@ -76,7 +76,7 @@ static class Privacy {
     static extern int sqlite3_finalize(IntPtr stmt);
     [DllImport("winsqlite3.dll",CallingConvention=CallingConvention.Cdecl)]
     static extern int sqlite3_close(IntPtr db);
-    internal static string Counts(string profile,int span=7){
+    internal static string Counts(string profile,int span=7,bool categories=false){
         if(span!=7 && span!=14)throw new ArgumentException();
         string path=Path.Combine(profile,"protections.sqlite");
         if(!File.Exists(path))return "null";
@@ -84,11 +84,13 @@ static class Privacy {
         try{
             if(sqlite3_open_v2(Encoding.UTF8.GetBytes(path+"\0"),out db,1,IntPtr.Zero)!=0)return "null";
             string query="SELECT CAST(julianday(date('now'))-julianday(timestamp) AS INTEGER),sum(count) FROM events WHERE timestamp BETWEEN date('now','-"+(span-1)+" days') AND date('now') GROUP BY timestamp";
+            // Gecko nsITrackingDBService IDs 0..7. Preserve new categories in Other.
+            if(categories)query="SELECT CASE WHEN type BETWEEN 0 AND 7 THEN type ELSE 8 END,sum(count) FROM events WHERE timestamp BETWEEN date('now','-"+(span-1)+" days') AND date('now') GROUP BY 1";
             if(sqlite3_prepare_v2(db,query,-1,out stmt,IntPtr.Zero)!=0)return "null";
-            long[] days=new long[span];int rc;
+            long[] days=new long[categories?9:span];int rc;
             while((rc=sqlite3_step(stmt))==100){
                 long age=sqlite3_column_int64(stmt,0);
-                if(age>=0&&age<span)days[span-1-age]=sqlite3_column_int64(stmt,1);
+                if(age>=0&&age<days.Length)days[categories?age:span-1-age]=sqlite3_column_int64(stmt,1);
             }
             return rc==101?"["+string.Join(",",days)+"]":"null";
         }catch(DllNotFoundException){return "null";}

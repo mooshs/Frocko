@@ -24,7 +24,7 @@ class Upgrade {
             if(!File.Exists(Path.Combine(root,"Frocko.exe")))return 0;
             Check(root);Check(runtime);
             var ver=FileVersionInfo.GetVersionInfo(Path.Combine(root,"Frocko.exe")).FileVersion;
-            if(new Version(ver)>new Version("0.18.0.0"))return 2;
+            if(new Version(ver)>new Version("0.19.0.0"))return 2;
             // An older installation can have a different native engine version.
             bool native=false;
             foreach(string engine in Directory.GetDirectories(runtime,"engine-*")){

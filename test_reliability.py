@@ -30,7 +30,7 @@ with tempfile.TemporaryDirectory(dir=root/'preview') as tmp:
     dist=Path(tmp)/'TestDistribution.exe'
     subprocess.run([compiler,'/nologo','/out:'+str(dist),'/resource:'+str(Path(tmp)/'public.xml')+',FrockoKey',
         '/r:System.Windows.Forms.dll','Distribution.cs','TestDistribution.cs'],cwd=root,env=env,check=True)
-    subprocess.run([dist,Path(tmp)/'fixture'/'Frocko-Setup-0.19.0-x64.exe'],cwd=tmp,env=env,check=True)
+    subprocess.run([dist,Path(tmp)/'fixture'/'Frocko-Setup-0.20.0-x64.exe'],cwd=tmp,env=env,check=True)
     subprocess.run(['powershell.exe','-NoProfile','-Command',"""
         if((Get-Content .\\test.part -Stream Zone.Identifier) -notcontains 'ZoneId=3'){throw 'Missing zone'}
     """],cwd=tmp,env=env,check=True)
@@ -48,7 +48,7 @@ global.fetch=()=>{throw Error("Unexpected network access")};
  await fingerprint({name:'private.txt',size:3,arrayBuffer:async()=>Buffer.from('abc')});
  assert.equal(opened,undefined);$('report').onclick();
  assert.equal(opened,'https://www.virustotal.com/gui/file/ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad');
- await fingerprint({size:129*1024*1024});
+ await fingerprint({size:257*1024*1024});
  assert.equal($('report').onclick,null);
  assert.equal($('share').hidden,true);
  console.log('Local SHA-256, report URL, size limit and clearing passed');
@@ -107,3 +107,20 @@ with tempfile.TemporaryDirectory(dir=root/'preview') as tmp:
         assert marker.exists()==enabled
         assert not engine.exists() and not (runtime/'update-old').exists()
 print('Upgrade retains automatic update choice and skips stale downloads')
+
+dashboard=script[script.index('function showCategories('):script.index('showCategories(EVENT_CATEGORIES)')]
+subprocess.run(['node','-e',dashboard+"""
+const assert=require('node:assert/strict');
+let host;
+const $=()=>host;
+const document={createElement:()=>({style:{},setAttribute(){},append(){}})};
+function render(data){
+ host={rows:[],get childElementCount(){return this.rows.length},append(row){this.rows.push(row.textContent)}};
+ showCategories(data);
+ return host;
+}
+assert.match(render(null).textContent,/No breakdown/);
+assert.match(render(Array(9).fill(0)).textContent,/No recorded/);
+assert.deepEqual(render([0,4,0,0,0,0,0,2,3]).rows,['Tracking content · 4','Bounce tracking · 2','Other events · 3']);
+console.log('Dashboard missing data, empty week and event labels passed');
+"""],check=True)

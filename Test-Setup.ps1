@@ -1,6 +1,6 @@
 $ErrorActionPreference='Stop'
 Add-Type -AssemblyName UIAutomationClient,UIAutomationTypes
-$root=(Resolve-Path "$PSScriptRoot\..\review-0.18.0\final").Path
+$root=(Resolve-Path "$PSScriptRoot\..\review-0.19.0\final").Path
 $env:TEMP=$root
 $env:TMP=$root
 $app="$root\lab\App"

@@ -63,6 +63,7 @@ class TestAppearance {
                 if(!flags.Contains(names[k]+(char)34+", "+(on?"true":"false")))throw new Exception(bits+" "+names[k]);
             }
         }
+        if(Privacy.Counts(profile,7,true)!="[1,0,0,0,0,0,0,2,3]")throw new Exception("Protection categories");
         if(Privacy.Counts(profile)!="[1,0,0,0,0,0,5]")throw new Exception("Daily totals");
         string option="11111113213431acf095";
         if(!Appearance.Save("0|1|1|Frocko|0|1|11100|"+option) ||
@@ -108,6 +109,8 @@ class TestAppearance {
         var doc=new System.Xml.XmlDocument();
         foreach(var month in new[]{1,10,12})doc.LoadXml("<svg>"+Customize.Costume(month)+"</svg>");
         if(Customize.Costume(10)==Customize.Costume(12))throw new Exception("Seasonal costumes");
+        foreach(char kind in "45")doc.LoadXml("<svg>"+Customize.DynamicScene(kind,'0',12,true)+"</svg>");
+        if(!Customize.Valid(Customize.Default+"1114")||Customize.Valid(Customize.Default+"1115"))throw new Exception("Accessory bounds");
         doc.LoadXml("<svg>"+scene+"</svg>");
         if(!scene.Contains("600s")||!scene.Contains("180s")||Customize.DynamicScene('3','4',10,false).Contains("animate"))throw new Exception("Animation");
         if(Appearance.Save(saverSettings+"|1|12") || !Appearance.Save(saverSettings+"|0|11") || !Appearance.Save(saverSettings))throw new Exception("Migration");

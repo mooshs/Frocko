@@ -1,4 +1,4 @@
-# Frocko 0.18.0 | Windows x64
+# Frocko 0.19.0 preview | Windows x64
 
 **[Download stable Frocko 0.18.0 for Windows x64](https://github.com/mooshs/Frocko/releases/download/v0.18.0/Frocko-Setup-0.18.0-x64.exe)** · [Release notes and checksums](https://github.com/mooshs/Frocko/releases/tag/v0.18.0)
 
@@ -20,6 +20,13 @@ Frocko began as Froggo Gecko, a Windows browser project built around a separate 
 **mooshs** created Frocko, directed its design and tested it on Windows. **ChatGPT (OpenAI Codex)** contributed implementation, debugging, automated tests and documentation. Thanks to Mozilla and the Firefox contributors for the browser underneath, and to the independent extension developers. Frocko is an independent project.
 
 Double-click **Frocko.exe**. Keep the executable, frog.ico, assets, configuration and private runtime together. The executable is unsigned. Keep SmartScreen enabled.
+
+## 0.19.0 — Information Update (local preview)
+
+- Privacy dashboard shows seven days of local Gecko protection events by category. Counts include repeat events and exclude extension counters. Reopen settings to refresh.
+- Press Ctrl+K in a normal native window for Gecko text translation, picture-in-picture, search settings, protections and the task manager. Shared process memory can cover several tabs.
+- Check download opens the download manager and accepts local files up to 256 MiB for SHA-256 lookup. Opening a report shares the hash with VirusTotal. Files stay local.
+- New tab settings include Rainy forest and Snowy pond, with independent sprout, witch hat and winter hat choices.
 
 ## 0.18.0 — Everyday Update
 
@@ -76,7 +83,7 @@ Launch the staged native Frocko build below. Save settings and restart to apply 
 - **Privacy** compares local Gecko protection events across two seven-day windows. **Engine update manager** can check Mozilla separately and compare the upstream version. Rebuilding and installing a new engine remain manual.
 - **New tab** adds simulated weather and a ten-minute lighting cycle. Enable pond motion, turn off Battery saver and use the built-in wallpaper.
 
-Staging appends frocko-tabs.js and frocko-desk.js only to the native copy of browser-init.js. Run node test_tabs.js for tab policy tests. test_native_tabs.py creates an instrumented disposable lab in preview/desk018b. Launch that lab once and inspect runtime/profile/frocko-result.txt and desk-result.txt for PASS. Never distribute that lab.
+Staging appends frocko-tabs.js and frocko-desk.js only to the native copy of browser-init.js. Run node test_tabs.js for tab policy tests. test_native_tabs.py creates an instrumented disposable lab in preview/desk019. Launch that lab once and inspect runtime/profile/frocko-result.txt and desk-result.txt for PASS. Never distribute that lab.
 
 ## 0.14.0 - Performance Update
 
@@ -92,7 +99,7 @@ Run these commands from the launcher directory with the isolated toolchain descr
 .\Test-Gecko.ps1 -Optimized
 ```
 
-Launch C:\Froggo\Frocko-0.18.0-opt\Frocko.exe to use this development build. It is unsigned and requires manual engine updates.
+Launch C:\Froggo\Frocko-0.19.0-opt\Frocko.exe to use this development build. It is unsigned and requires manual engine updates.
 
 - **Tabs & playback** can defer background pinned tabs during session restore. Save changes and restart. This can delay pinned apps until selected.
 - **Browser tools** measures private memory for accessible processes with this exact engine path. The launcher is excluded.
@@ -179,7 +186,7 @@ For manual verification put the original setup filename and matching .exe.sig to
 
 Use Windows x64 with .NET Framework 4.8, PowerShell 7 and a project Python environment with PySide6. Run python make_icon.py if frog.ico is missing, then Build Frocko.bat. Build optimized Gecko using the commands above. Packaging stages a clean native runtime directly from gecko-obj-opt and writes payload.sha256 for the installer test. The legacy engine.sha256 is for the earlier runtime only. Run python test_frocko.py.
 
-Use --lab-only after the compiler path to build only the test installer. Run python build_setup.py with the path to NSIS 3.13 makensis.exe. It expects a fresh sibling review-0.18.0/final output directory. Test-Setup.ps1 runs the isolated lab build with redirected shortcuts and no registry writes. Run it only on your own build. Sign-Frocko.ps1 requires the original developer account and external private key. Run python test_distribution.py after signing. Never commit installers, profiles, clips or key material other than the public XML.
+Use --lab-only after the compiler path to build only the test installer. Run python build_setup.py with the path to NSIS 3.13 makensis.exe. It expects a fresh sibling review-0.19.0/final output directory. Test-Setup.ps1 runs the isolated lab build with redirected shortcuts and no registry writes. Run it only on your own build. Sign-Frocko.ps1 requires the original developer account and external private key. Run python test_distribution.py after signing. Never commit installers, profiles, clips or key material other than the public XML.
 
 ## 0.8.0 - Privacy
 

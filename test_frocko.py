@@ -19,9 +19,9 @@ with tempfile.TemporaryDirectory(dir=preview) as tmp:
     profile.mkdir(parents=True)
     db = sqlite3.connect(profile/'protections.sqlite')
     try:
-        db.executescript("""CREATE TABLE events(count INTEGER,timestamp DATE);
-            INSERT INTO events VALUES (1,date('now','-6 days')),(2,date('now')),
-                (3,date('now')),(99,date('now','-7 days'));""")
+        db.executescript("""CREATE TABLE events(count INTEGER,timestamp DATE,type INTEGER);
+            INSERT INTO events VALUES (1,date('now','-6 days'),0),(2,date('now'),7),
+                (3,date('now'),42),(99,date('now','-7 days'),1);""")
     finally:
         db.close()
     exe = lab/'TestAppearance.exe'

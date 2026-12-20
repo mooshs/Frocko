@@ -6,7 +6,7 @@ using System.Text.RegularExpressions;
 static class Customize {
     // Vertical tabs, shortcuts, clock, bookmarks, right menu, custom colors, weather, light, panel and accent.
     internal const string Default="000000002b2a339ce582";
-    internal static bool Valid(string s){return Regex.IsMatch(s,@"\A[01]{6}[0-3][0-4][a-f0-9]{12}([01]{2}[0-3])?\z");}
+    internal static bool Valid(string s){return Regex.IsMatch(s,@"\A[01]{6}[0-5][0-4][a-f0-9]{12}([01]{2}[0-3][0-4]?)?\z");}
     static double Light(string panel){
         double l=0;
         for(int i=0;i<3;i++){
@@ -48,7 +48,9 @@ static class Customize {
         var svg=File.ReadAllText(Path.Combine(dir,"chrome","Moonlit-Pond.svg")).Replace("\r\n","\n");
         int start=svg.IndexOf("<style>"),end=svg.IndexOf("</style>");
         if(!motion && start>=0 && end>start)svg=svg.Remove(start,end+8-start);
-        if(o[6]=='3')svg=svg.Replace("</svg>",Costume(DateTime.Now.Month)+"</svg>");
+        int hat=o.Length>23?o[23]-'0':0;
+        if(hat>=2 || (hat==0 && o[6]=='3'))
+            svg=svg.Replace("</svg>",Costume(hat==0?DateTime.Now.Month:hat==4?12:hat==3?10:1)+"</svg>");
         svg=svg.Replace("</svg>",DynamicScene(o[6],o[7],DateTime.Now.Hour,motion)+"</svg>");
         const string marker="background-image: url(\"data:image/svg+xml;base64,";
         int pos=content.IndexOf(marker);
@@ -69,6 +71,17 @@ static class Customize {
                 result="<rect width='1600' height='960' fill='#92dfed' opacity='0'><animate attributeName='opacity' values='0;.24;.24;0;0' dur='600s' repeatCount='indefinite'/><animate attributeName='fill' values='#92dfed;#92dfed;#ff955a;#ff955a;#92dfed' dur='600s' repeatCount='indefinite'/></rect>";
                 light='0';
             }else light='3';
+        }
+        if(weather=='4'||weather=='5'){
+            bool snow=weather=='5';
+            var trees=new StringBuilder("<g fill='#102e34'>");
+            for(int i=0;i<24;i++){
+                int x=i<12?i*30:1600-(i-12)*30;
+                trees.Append("<g transform='translate("+x+" 650) scale(1."+(i*7%10)+")'><path d='M-5 0v-27h-42l29-45h-20l38-82 38 82H18l29 45H5V0Z'/>");
+                if(snow)trees.Append("<path fill='#c2e3ee' d='M0 -154l20 44-20-9-20 9Z'/>");
+                trees.Append("</g>");
+            }
+            return result+trees.Append("</g>").ToString()+Scene(snow?'2':'1',light,hour);
         }
         if(weather!='3')return result+Scene(weather,light,hour);
         result+=Scene('0',light,hour);
