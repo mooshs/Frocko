@@ -1,4 +1,8 @@
-# Frocko 0.15.1 | Windows x64
+# Frocko 0.16.0 | Windows x64
+
+**[Download Frocko 0.16.0 for Windows x64](https://github.com/mooshs/Frocko/releases/download/v0.16.0/Frocko-Setup-0.16.0-x64.exe)** · [Release notes and checksums](https://github.com/mooshs/Frocko/releases/tag/v0.16.0)
+
+Independent native build. Engine updates are manual. Windows may show an unknown publisher warning.
 
 ![Moonlit Pond in Modern Dark, Windows 98, Windows XP and Classic IE](docs/gallery/themes.gif)
 
@@ -18,6 +22,9 @@ Frocko began as Froggo Gecko, a Windows browser project built around a separate 
 Double-click **Frocko.exe**. Keep the executable, frog.ico, assets, configuration and private runtime together. The executable is unsigned. Keep SmartScreen enabled.
 
 ## 0.16.0 — Productivity Update
+
+**Engine source and licenses.** This independent build uses [Mozilla source at ce6adfe](https://github.com/mozilla-firefox/firefox/tree/ce6adfe35a9021167733ceda961c17a59df8928b) with [Frocko changes](frocko-gecko.patch), [tab code](frocko-tabs.js) and [Desk](frocko-desk.js). Mozilla-covered source and its modifications are available under the [Mozilla Public License 2.0](https://www.mozilla.org/MPL/2.0/). See about:license in the browser for third-party notices.
+
 
 Open **Desk** or press **Ctrl+K** in a normal native window. Search commands for screenshots, bookmarks, history, downloads, workspaces, site notes, session snapshots and media controls. Escape dismisses the sidebar.
 
@@ -54,7 +61,7 @@ Launch the staged native Frocko build below. Save settings and restart to apply 
 - **Privacy** compares local Gecko protection events across two seven-day windows. **Engine update manager** can check Mozilla separately and compare the upstream version. Rebuilding and installing a new engine remain manual.
 - **New tab** adds simulated weather and a ten-minute lighting cycle. Enable pond motion, turn off Battery saver and use the built-in wallpaper.
 
-Staging appends frocko-tabs.js only to the native copy of browser-init.js. Run node test_tabs.js for tab policy tests. test_native_tabs.py creates an instrumented disposable lab in preview/desk016b. Launch that lab once and inspect runtime/profile/frocko-result.txt. Never distribute that lab.
+Staging appends frocko-tabs.js and frocko-desk.js only to the native copy of browser-init.js. Run node test_tabs.js for tab policy tests. test_native_tabs.py creates an instrumented disposable lab in preview/desk016b. Launch that lab once and inspect runtime/profile/frocko-result.txt. Never distribute that lab.
 
 ## 0.14.0 - Performance Update
 
@@ -147,7 +154,7 @@ Open **Frocko Settings → Layout** from the bookmarks toolbar. Save changes and
 
 ## 0.9.0 - Distribution
 
-Source-only release. Keep builds local pending redistribution review. The installer installs for the current account, adds Start menu shortcuts and offers a desktop shortcut. Choose Frocko for HTTP and HTTPS in Windows Default apps if desired. Existing defaults stay unchanged. External links target the dedicated profile, including when the browser is open.
+The installer installs for the current account, adds Start menu shortcuts and offers a desktop shortcut. Choose Frocko for HTTP and HTTPS in Windows Default apps if desired. Existing defaults stay unchanged. External links target the dedicated profile, including when the browser is open.
 
 The new installation has its own profile. It excludes personal files and sound packs. Close Frocko before uninstalling through Installed apps. Uninstall retains local browsing data and preferences under %LOCALAPPDATA%\Programs\Frocko\runtime. Uninstall before reinstalling in that location.
 
