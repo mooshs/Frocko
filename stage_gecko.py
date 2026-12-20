@@ -12,7 +12,7 @@ optimized = __name__ == '__main__' and '--optimized' in sys.argv[1:]
 obj = root / ('gecko-obj-opt' if optimized else 'gecko-obj')
 stamp = root/'gecko-tools'/('build-opt.ok' if optimized else 'build.ok')
 dist = obj / 'dist/bin'
-dest = root / ('Frocko-0.15.1-opt' if optimized else 'Frocko-0.15.1-dev')
+dest = root / ('Frocko-0.16.0-opt' if optimized else 'Frocko-0.16.0-dev')
 assets = ['New-MozillaEdition.ps1', 'Frocko.exe', 'frog.ico', 'Choose Extensions.bat', 'Recover Frocko.bat',
           'user.js', 'Settings.html', 'Soundboard.html', 'Welcome.html',
           'chrome/frog.svg', 'chrome/Moonlit-Pond.svg', 'chrome/userContent.css',
@@ -82,7 +82,9 @@ def stage(version):
     if init.resolve()!=init or overlay.resolve()!=overlay or b'var delayedStartupPromise' not in init.read_bytes():
         raise ValueError('Unexpected native startup script')
     with init.open('ab') as js:
-        js.write(b'\n'+overlay.read_bytes())
+        desk=app/'frocko-desk.js'
+        if desk.resolve()!=desk: raise ValueError(desk)
+        js.write(b'\n'+overlay.read_bytes()+b'\n'+desk.read_bytes())
     for item in assets:
         (dest/item).parent.mkdir(exist_ok=True,parents=True)
         shutil.copyfile(app/item,dest/item)
@@ -96,7 +98,7 @@ if __name__=='__main__':
     if optimized: sys.argv.remove('--optimized')
     lab = sys.argv[1:]==['--benchmark']
     if lab:
-        dest=app/'preview'/('saver015' if optimized else 'baseline015')
+        dest=app/'preview'/('saver016' if optimized else 'baseline016')
         if dest.resolve()!=dest:
             raise ValueError('Unexpected benchmark path')
     v=validate()

@@ -125,6 +125,8 @@ select{font:inherit;color:inherit;background:#353c4c;border:1px solid #6c7885;bo
 <h2>Make your own theme</h2>
 <div class="row"><label><input type="checkbox" id="custom"> Use custom colors</label>
 <label>Toolbar <input id="panelColor" type="color"></label><label>Accent <input id="accentColor" type="color"></label></div>
+<button id="exportTheme">Export colors</button> <button id="importTheme">Import colors</button>
+<input hidden type="file" id="themeFile" accept=".json"><span role="status" id="themeStatus"></span>
 <div id="preview" style="padding:16px;border-radius:14px;margin:14px 0"><b style="border-top:3px solid var(--edge);padding:6px">Frocko</b>　＋<div style="margin-top:14px">←　→　↻　　Search or enter address</div></div>
 <p>Text and low-contrast accents switch to black or white for readability. Selecting a preset turns off custom colors.</p>
 </section>
@@ -222,6 +224,7 @@ select{font:inherit;color:inherit;background:#353c4c;border:1px solid #6c7885;bo
 <p>After a crash, use History → Restore Previous Session. Ctrl+Shift+T reopens closed tabs.</p></div>
 </section>
 <section id="tools" hidden><h2 class="title" tabindex="-1">Browser tools</h2>
+<div class="privacyrow"><h3>Startup diagnostics</h3><p>Last ten local launches. Total time ends when the launcher detects the browser tab strip. Page load time is separate.</p><button data-tool="status">Refresh timings</button><pre id="startupLog" style="white-space:pre-wrap"></pre></div>
 <div class="privacyrow"><h3>Performance</h3>
 <p id="usage" role="status">Measure private memory across accessible engine processes for this Frocko installation.</p>
 <button data-tool="performance">Measure processes</button>
@@ -240,7 +243,7 @@ select{font:inherit;color:inherit;background:#353c4c;border:1px solid #6c7885;bo
 <div class="privacyrow" style="background:linear-gradient(125deg,#173b38,#252a37)">
 <img src="FROG_ICON" width="84" height="84" alt=""><h3 style="font-size:28px">Frocko</h3>
 <strong style="font-size:18px;color:#b9f49e">Based on Mozilla Firefox</strong>
-<p>Frocko 0.15.1 · Windows x64 · ENGINE_NAME ENGINE_VERSION</p>
+<p>Frocko 0.16.0 · Windows x64 · ENGINE_NAME ENGINE_VERSION</p>
 <button data-tool="about">Open About &amp; Updates</button></div>
 <div class="privacyrow"><h3>Credits</h3>
 <p>Mozilla and Firefox contributors built the browser and its Gecko engine. Frocko is an independent project that adds its own launcher, themes, settings and power tools.</p><p>ENGINE_HELP</p>
@@ -303,6 +306,26 @@ $('unload').onchange();
 function layoutValues(){
  return layoutIds.map(id=>+$(id).checked).join('')+$('weather').selectedIndex+$('light').selectedIndex+$('panelColor').value.slice(1)+$('accentColor').value.slice(1)+Number($('split').checked)+Number($('unload').checked)+$('idle').selectedIndex;
 }
+function decodeColors(text){
+ const x=JSON.parse(text);
+ if(x?.format!=='Frocko-1'||![x.panel,x.accent].every(c=>typeof c==='string'&&/^#[a-f0-9]{6}$/i.test(c)))throw Error();
+ return [x.panel,x.accent];
+}
+$('exportTheme').onclick=()=>{
+ const blob=new Blob([JSON.stringify({format:'Frocko-1',panel:$('panelColor').value,accent:$('accentColor').value})],{type:'application/json'});
+ const link=document.createElement('a');link.href=URL.createObjectURL(blob);link.download='Frocko-colors.json';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),30000);
+};
+$('importTheme').onclick=()=>$('themeFile').click();
+$('themeFile').onchange=async e=>{
+ const file=e.target.files[0];if(!file)return;
+ try{
+  if(file.size>4096)throw Error();
+  const [panel,accent]=decodeColors(await file.text());
+  $('panelColor').value=panel;$('accentColor').value=accent;$('custom').checked=true;paint();changed();
+  $('themeStatus').textContent='Colors imported. Save changes to keep them.';
+ }catch{$('themeStatus').textContent='Invalid Frocko color file.'}
+ e.target.value='';
+};
 function paint(){
  const theme=palettes[selected],custom=$('custom').checked,bg=custom?$('panelColor').value:'#'+theme[2];
  const lightValue=color=>color.slice(1).match(/../g).reduce((v,x,i)=>{const c=parseInt(x,16)/255;return v+[.2126,.7152,.0722][i]*(c<=.04045?c/12.92:((c+.055)/1.055)**2.4)},0);
@@ -366,6 +389,7 @@ async function tool(action){
   }
   const data=await r.json();
   $('automatic').checked=data.automatic;$('automatic').disabled=false;
+  $('startupLog').textContent=data.startupLog;
   $('engineDate').textContent='Last successful Mozilla check · '+data.checked;
   $('engineCheck').textContent='Engine '+data.engineVersion+' · '+data.engine;
   $('appCheck').textContent='Frocko '+data.version+' · '+data.app;

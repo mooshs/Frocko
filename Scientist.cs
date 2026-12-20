@@ -32,6 +32,23 @@ class Scientist : Form {
     readonly Timer timer=new Timer();
     readonly string engine;
     DateTime ready=DateTime.Now.AddSeconds(30),cooldown;
+    static readonly Stopwatch startup=Stopwatch.StartNew();
+    static long prepared,launched;
+    static volatile string diagnosis="Waiting for a browser window";
+    static void RecordStartup(bool found){
+        if(!startup.IsRunning || launched==0 || (!found && startup.ElapsedMilliseconds<30000))return;
+        startup.Stop();
+        var line=DateTime.UtcNow.ToString("yyyy-MM-dd HH:mm:ss")+" UTC | prepare "+prepared+" ms | services "+(launched-prepared)+" ms | "+(found?"tab strip detected":"timeout")+" at "+startup.ElapsedMilliseconds+" ms";
+        diagnosis=line;
+        try{
+            string path=Path.Combine(root,"startup.log");
+            if(File.Exists(path) && (File.GetAttributes(path)&FileAttributes.ReparsePoint)!=0)return;
+            var previous=File.Exists(path)&&new FileInfo(path).Length<8192?File.ReadAllLines(path):new string[0];
+            var rows=new[]{line}.Concat(previous.Take(9)).ToArray();
+            File.WriteAllLines(path,rows);
+            diagnosis=string.Join("\n",rows);
+        }catch(IOException){}catch(UnauthorizedAccessException){}
+    }
     bool scanning;
     readonly bool eco=Appearance.Eco;
     Dictionary<IntPtr,int> counts=new Dictionary<IntPtr,int>();
@@ -109,7 +126,7 @@ class Scientist : Form {
                 }
             }catch(Exception){installed["error"]="Extension inventory unavailable";}
             return new System.Web.Script.Serialization.JavaScriptSerializer().Serialize(new{
-                engine=Updates.Engine,@checked=Updates.Checked,app=Updates.App,automatic=Updates.Automatic,backup=Recovery.Status,backups=Recovery.Enabled(root),
+                startupLog=diagnosis,engine=Updates.Engine,@checked=Updates.Checked,app=Updates.App,automatic=Updates.Automatic,backup=Recovery.Status,backups=Recovery.Enabled(root),
                 extensions=installed,version=Distribution.Version,engineVersion=Privacy.Engine});
         }
         if(action=="engine-only")Updates.Check(true,true);
@@ -217,6 +234,7 @@ class Scientist : Form {
             }finally{
                 if(!IsDisposed)BeginInvoke((Action)delegate{
                     scanning=false;
+                    RecordStartup(current.Count>0);
                     if(running)ready=DateTime.Now.AddSeconds(8);
                     if(!running&&DateTime.Now>ready){Application.Exit();return;}
                     foreach(var entry in current){
@@ -306,6 +324,7 @@ class Scientist : Form {
         return "http://"+host+path;
     }
     [STAThread] static void Main(string[] args){
+        startup.Restart();
         Application.EnableVisualStyles();
         try {
         if(args.Length==1 && args[0]=="--about"){Frocko.About();return;}
@@ -314,12 +333,14 @@ class Scientist : Form {
         string link=Distribution.Link(args);
         string engine=Frocko.Prepare(link);
         if(engine==null)return;
+        prepared=startup.ElapsedMilliseconds;
         var panel=new Scientist(engine);
         string boardUrl=panel.Serve(true);
         panel.settingsUrl=boardUrl.Replace("/scientist","/settings");
         string policy=Path.Combine(Path.GetDirectoryName(engine),"distribution","policies.json");
         File.WriteAllText(policy,File.ReadAllText(policy).Replace("BOARD_URL",boardUrl).Replace("CONFIG_URL",boardUrl.Replace("/scientist","/settings")));
         var page=audit?boardUrl:File.Exists(choices) && Array.IndexOf(args,"addons")<0?"about:newtab":panel.Serve(false);
+        launched=startup.ElapsedMilliseconds;
         if(link!=null)page=(page=="about:newtab"?"":page+" ")+"\""+link+"\"";
         Process.Start(new ProcessStartInfo(engine,"-profile \""+Path.Combine(root,"profile")+"\" "+page+(audibleTest?" about:blank about:blank about:blank about:blank":audit?" about:blank":"")){UseShellExecute=false});
 

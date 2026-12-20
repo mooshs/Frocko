@@ -1,19 +1,19 @@
 # Test only a freshly staged native build in the dedicated development folder.
 param([switch]$Optimized,[switch]$Baseline,[switch]$Saver,[switch]$Repeat)
 $ErrorActionPreference='Stop'
-$app='C:\Froggo\Frocko-0.15.1-dev'
+$app='C:\Froggo\Frocko-0.16.0-dev'
 $stamp='C:\Froggo\gecko-tools\build.ok'
 if($Baseline){
     if($Optimized){throw 'Choose a single build'}
-    $app="$PSScriptRoot\preview\baseline015"
+    $app="$PSScriptRoot\preview\baseline016"
 }
 if($Optimized){
-    $app='C:\Froggo\Frocko-0.15.1-opt'
+    $app='C:\Froggo\Frocko-0.16.0-opt'
     $stamp='C:\Froggo\gecko-tools\build-opt.ok'
 }
 if($Saver){
     if(!$Optimized){throw 'Saver test requires optimized build'}
-    $app="$PSScriptRoot\preview\saver015"
+    $app="$PSScriptRoot\preview\saver016"
 }
 $engine=Join-Path $app 'runtime\engine-162.0.1'
 $binary=Join-Path $engine 'frocko.exe'
