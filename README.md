@@ -23,7 +23,7 @@ Double-click **Frocko.exe**. Keep the executable, frog.ico, assets, configuratio
 
 ## 0.18.0 — Everyday Update (local preview)
 
-- Opt-in update checks continue across UTC days in long-running sessions. Native engine fixes still require a reviewed Frocko rebuild and user-confirmed installer. Windows Default apps opens on request. The installer registers HTTP and HTTPS.
+- Automatic downloads stay enabled across upgrades when selected. Opt-in update checks continue across UTC days in long-running sessions. Native engine fixes still require a reviewed Frocko rebuild and user-confirmed installer. Windows Default apps opens on request. The installer registers HTTP and HTTPS.
 - In Desk, collapse other groups, expand groups, reopen a closed tab or split two selected tabs. Enable split view first. Sleeping and workspace changes skip split tabs.
 - Recovery skips empty and oversized session files. Browser tools can cover regions of a saved screenshot and save a flattened PNG. New shortcut destinations include Browser tools, tab settings and import settings.
 - Changing weather adds a seasonal frog accessory. Extreme mode can react to a saved workspace launch with the new-tab reaction enabled.

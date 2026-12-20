@@ -86,3 +86,23 @@ for(const x of [{theme:-1},{bits:"0000000099"},{panel:"url(test)"},{accent:123}]
 a.equal(decodeColors(JSON.stringify({...pack,format:"Frocko-1"}))[2],null);
 '''],check=True)
 print('Theme import, legacy palette and malicious input rejection passed')
+
+# Exercise upgrade migration without launching a browser or touching an installation.
+with tempfile.TemporaryDirectory(dir=root/'preview') as tmp:
+    helper=Path(tmp)/'Upgrade.exe'
+    subprocess.run([compiler,'/nologo','/out:'+str(helper),'Upgrade.cs'],cwd=root,check=True)
+    for enabled in (True,False):
+        app=Path(tmp)/str(enabled)
+        runtime=app/'runtime'
+        engine=runtime/'engine-162.0.1'
+        engine.mkdir(parents=True)
+        (engine/'.ready').touch()
+        (app/'Frocko.exe').write_bytes(helper.read_bytes())
+        (runtime/'update-old').mkdir()
+        marker=runtime/'auto-install'
+        if enabled:
+            marker.write_text('checked')
+        subprocess.run([helper,app],check=True)
+        assert marker.exists()==enabled
+        assert not engine.exists() and not (runtime/'update-old').exists()
+print('Upgrade retains automatic update choice and skips stale downloads')

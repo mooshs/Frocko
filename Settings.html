@@ -219,13 +219,13 @@ select{font:inherit;color:inherit;background:#353c4c;border:1px solid #6c7885;bo
 <p>After installing Frocko, open Windows Default apps and select Frocko for HTTP and HTTPS. Windows controls this choice.</p>
 <button data-tool="default-apps">Open Windows Default apps</button></div>
 <div class="privacyrow"><h3>Updates</h3>
-<div NATIVE_ONLY><label><input type="checkbox" id="autoInstall" disabled> Automatically download signed Frocko updates</label>
+<div NATIVE_ONLY><label><input type="checkbox" id="autoInstall" disabled> Automatically download verified Frocko updates</label>
 <p>Checks GitHub after startup. Verified setup opens on exit for confirmation. Close all windows first.</p></div>
 <label><input type="checkbox" id="automatic" disabled> Check Mozilla MOZ_CHANNEL once daily at startup (version notification only)</label>
 <h3>Engine update manager</h3>
 <p id="engineDate"></p>
 <p id="engineCheck">Reading status…</p><p id="appCheck"></p>
-<p>Check now contacts Mozilla and GitHub. Native engine updates require a new Frocko build. Verified setup requires confirmation. Optional checks continue while Frocko stays open. New engine builds arrive through Frocko releases.</p>
+<p>Check now contacts Mozilla and GitHub. Native engine updates require a new Frocko build. Verified setup requires confirmation. Enable automatic downloads to check now and daily while Frocko is open. Confirm setup after closing Frocko. This preference carries over to the next version. New engine builds arrive through Frocko releases.</p>
 <div class="row"><button data-tool="engine-only">Check Mozilla only</button><button data-tool="check">Check now</button><button data-tool="download" id="getUpdate" disabled>Download signed update</button></div></div>
 <div class="privacyrow"><h3>Profile recovery</h3><label><input type="checkbox" id="backups" disabled> Save a daily snapshot at startup</label><p id="snapshot"></p>
 <p>Frocko keeps up to seven Windows-account-encrypted snapshots on this device. Close Frocko, then use Recover Frocko in Start or run Frocko.exe --recover. Sessions and bookmark backups depend on what Firefox saved. Login and cookie databases are excluded. Saved tabs can contain sensitive page and session data. Turning backups off retains previous snapshots.</p>

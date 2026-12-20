@@ -11,7 +11,7 @@ class Upgrade {
         Directory.CreateDirectory(dest);
         foreach(string path in Directory.GetFileSystemEntries(source)){
             string name=Path.GetFileName(path);
-            if(top && (name.StartsWith("engine-")||name.StartsWith("update-")||name=="auto-install"))continue;
+            if(top && (name.StartsWith("engine-")||name.StartsWith("update-")))continue;
             Check(path);
             var target=Path.Combine(dest,name);
             if(Directory.Exists(path))Copy(path,target,false);
