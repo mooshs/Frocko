@@ -48,12 +48,19 @@ static class Customize {
         var svg=File.ReadAllText(Path.Combine(dir,"chrome","Moonlit-Pond.svg")).Replace("\r\n","\n");
         int start=svg.IndexOf("<style>"),end=svg.IndexOf("</style>");
         if(!motion && start>=0 && end>start)svg=svg.Remove(start,end+8-start);
+        if(o[6]=='3')svg=svg.Replace("</svg>",Costume(DateTime.Now.Month)+"</svg>");
         svg=svg.Replace("</svg>",DynamicScene(o[6],o[7],DateTime.Now.Hour,motion)+"</svg>");
         const string marker="background-image: url(\"data:image/svg+xml;base64,";
         int pos=content.IndexOf(marker);
         if(pos<0){Appearance.WriteChanged(path,content);return;}
         pos+=marker.Length;
         Appearance.WriteChanged(path,content.Substring(0,pos)+Convert.ToBase64String(Encoding.UTF8.GetBytes(svg))+content.Substring(content.IndexOf('"',pos)));
+    }
+    internal static string Costume(int month){
+        string hat=month==12?"<path fill='#c54b51' d='M-15 0 Q-2 -24 18 -8 Q9 -9 14 0Z'/><circle fill='white' cx='18' cy='-8' r='3'/><rect x='-16' y='-2' width='32' height='5' rx='2' fill='white'/>":
+            month==10?"<path fill='#534376' d='M-18 1 H18 L10 -3 L0 -23 L-11 -3Z'/><path stroke='#ffa849' stroke-width='3' d='M-10 -4 H10'/>":
+            "<path fill='#88b958' d='M0 0 Q-18 -1 -15 -13 Q0 -12 0 0 Q1 -14 14 -12 Q14 -2 0 0'/>";
+        return "<g transform='translate(1077 795)'>"+hat+"</g>";
     }
     internal static string DynamicScene(char weather,char light,int hour,bool motion){
         string result="";

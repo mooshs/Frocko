@@ -48,7 +48,7 @@
         if(!target)target=gBrowser.addTrustedTab("about:newtab");
         gBrowser.selectedTab=move&&!source.pinned?source:target;
         for(const t of tabs()){
-          if(t.pinned||t.hidden||t.selected||t.splitView||t.group||group(t)===name)continue;
+          if(t.pinned||t.hidden||t.selected||(t.splitview || t.splitView)||t.group||group(t)===name)continue;
           gBrowser.hideTab(t,"frocko");
           if(t.hidden)store.setCustomTabValue(t,"frocko.hidden","1");
         }
@@ -128,6 +128,24 @@
       if(!q)heading("Frocko Desk");
       for(const [name,id] of [["Bookmarks","Browser:ShowAllBookmarks"],["History","Browser:ShowAllHistory"],["Downloads","Tools:Downloads"],["Screenshot · region or full page","Browser:Screenshot"]])
         action(name,()=>{if(id==="Browser:Screenshot")panel.hidden=true;document.getElementById(id).doCommand();});
+      action("Reopen closed tab",()=>window.undoCloseTab());
+      action("Collapse other tab groups",()=>{
+        const current=gBrowser.selectedTab.group;
+        for(const group of new Set(tabs().map(t=>t.group).filter(Boolean)))
+          if(group!==current)group.collapsed=true;
+      });
+      action("Expand tab groups",()=>{
+        for(const group of new Set(tabs().map(t=>t.group).filter(Boolean)))group.collapsed=false;
+      });
+      if(Services.prefs.getBoolPref("browser.tabs.splitView.enabled",false))
+        action("Split view · two selected tabs",()=>{
+          const pair=[...gBrowser.selectedTabs];
+          if(pair.length!==2 || pair.some(t=>t.pinned || t.hidden || (t.splitview || t.splitView) || t.group))
+            throw Error("Ctrl-click two visible, unpinned tabs outside groups and split views.");
+          const first=gBrowser.selectedTab;
+          gBrowser.addTabSplitView([first,pair.find(t=>t!==first)],{insertBefore:first,trigger:"menu_open"});
+          panel.hidden=true;
+        });
       action("Site note · read or edit",note);
       action("Save session · visible web tabs",snapshot);
       action("Session timeline",timeline);

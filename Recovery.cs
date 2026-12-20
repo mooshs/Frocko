@@ -28,7 +28,9 @@ static class Recovery {
         var bookmarks=Safe(Path.Combine(profile,"bookmarkbackups"));
         var session=new[]{Path.Combine(profile,names[3]),Path.Combine(sessions,"recovery.jsonlz4"),
             Path.Combine(sessions,"recovery.baklz4"),Path.Combine(sessions,"previous.jsonlz4")}
-            .Where(File.Exists).OrderByDescending(File.GetLastWriteTimeUtc).FirstOrDefault();
+            .Where(path=>File.Exists(path) && (File.GetAttributes(path)&FileAttributes.ReparsePoint)==0)
+            .Where(path=>{long size=new FileInfo(path).Length;return size>0 && size<=limit;})
+            .OrderByDescending(File.GetLastWriteTimeUtc).FirstOrDefault();
         var bookmark=Directory.Exists(bookmarks)?Directory.GetFiles(bookmarks,"bookmarks-*.jsonlz4")
             .OrderByDescending(File.GetLastWriteTimeUtc).FirstOrDefault():null;
         return names.Take(3).Select(n=>Path.Combine(root,n)).Concat(new[]{session,bookmark}).ToArray();

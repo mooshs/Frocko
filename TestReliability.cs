@@ -18,6 +18,14 @@ class TestReliability {
         string bookmarks=Directory.CreateDirectory(Path.Combine(profile,"bookmarkbackups")).FullName;
         File.WriteAllText(Path.Combine(bookmarks,"bookmarks-test.jsonlz4"),"testbookmarks");
         File.WriteAllText(Path.Combine(profile,"sessionstore.jsonlz4"),"testsession");
+        var backups=Directory.CreateDirectory(Path.Combine(profile,"sessionstore-backups")).FullName;
+        var empty=Path.Combine(backups,"recovery.jsonlz4");
+        File.WriteAllText(empty,"");
+        File.SetLastWriteTimeUtc(empty,DateTime.UtcNow.AddMinutes(1));
+        var day=DateTime.UtcNow.Date;
+        Check(Updates.Due(true,false,day.AddDays(-1),day));
+        Check(!Updates.Due(true,false,day,day) && !Updates.Due(true,true,day.AddDays(-1),day));
+        Check(!Updates.Due(false,false,day.AddDays(-1),day));
         File.WriteAllText(Path.Combine(profile,"logins.json"),"exclude");
         File.WriteAllText(Path.Combine(root,"appearance.txt"),"testpalette");
         Recovery.Save(root,false);Recovery.Save(root,false);
@@ -43,13 +51,13 @@ class TestReliability {
         Check(File.ReadAllText(Path.Combine(root,"appearance.txt"))=="testpalette" &&
             File.ReadAllText(Path.Combine(profile,"sessionstore.jsonlz4"))=="testsession" && File.Exists(Path.Combine(root,"resume-next")));
         Recovery.Toggle(root,true);Check(Recovery.Enabled(root));
-        var pref=new Power{gestures=true,keys=new[]{"commands","files","unloads",""},
+        var pref=new Power{gestures=true,keys=new[]{"commands","tools","layout","import"},
             spaces=new[]{new Power.Space{name="Research",urls=new[]{"https://example.org/a b","http://localhost:1234"}}},
             allow=new[]{"https://music.example.org/"},block=new[]{"https://news.example.org"}};
         var json=new System.Web.Script.Serialization.JavaScriptSerializer().Serialize(pref);
         Power.Save(json);Power.Current=new Power();Power.Load();
         var live=Power.Current;
-        Check(live.keys[0]=="commands" && live.gestures && live.spaces[0].name=="Research");
+        Check(live.keys[0]=="commands" && live.keys[1]=="tools" && live.keys[2]=="layout" && live.keys[3]=="import" && live.gestures && live.spaces[0].name=="Research");
         Check(live.Tabs(0)=="-new-tab \"https://example.org/a%20b\" -new-tab \"http://localhost:1234/\"");
         Check(live.Audio(true)["Allow"].Length==4 && live.Audio(false)["Block"].Length==4);
         Reject(()=>Power.Parse(json.Replace("commands","other")));
@@ -87,8 +95,8 @@ class TestReliability {
         Check(Updates.Describe(Updates.Parse(Updates.MozillaVersion("153.9.0esr"))).Contains("Mozilla ESR"));
         Privacy.Channel="";
         Check(Updates.MozillaVersion("153.9.0esr")=="153.9.0esr");
-        Reject(()=>Updates.Asset("v0.10.0"));Reject(()=>Updates.Asset("v0.17.0"));Reject(()=>Updates.Asset("v0.18.0/../x"));
-        string name=Updates.Asset("v0.18.0"),part=Path.Combine(dir,"test.part");
+        Reject(()=>Updates.Asset("v0.10.0"));Reject(()=>Updates.Asset("v0.18.0"));Reject(()=>Updates.Asset("v0.19.0/../x"));
+        string name=Updates.Asset("v0.19.0"),part=Path.Combine(dir,"test.part");
         File.WriteAllText(part,"test");
         Updates.MarkInternet(part);
         using(var rsa=new RSACng()){
@@ -96,7 +104,7 @@ class TestReliability {
             string hash=BitConverter.ToString(SHA256.Create().ComputeHash(File.ReadAllBytes(part))).Replace("-","").ToLowerInvariant();
             File.WriteAllBytes(part+".sig",rsa.SignData(Encoding.UTF8.GetBytes(name+"\n"+hash),HashAlgorithmName.SHA256,RSASignaturePadding.Pkcs1));
             Check(Distribution.VerifyAs(part,name,part+".sig")==hash);
-            Reject(()=>Distribution.VerifyAs(part,Updates.Asset("v0.19.0"),part+".sig"));
+            Reject(()=>Distribution.VerifyAs(part,Updates.Asset("v0.20.0"),part+".sig"));
             string fixture=Path.Combine(Directory.CreateDirectory(Path.Combine(dir,"fixture")).FullName,name);
             File.Copy(part,fixture);File.Copy(part+".sig",fixture+".sig");
             File.AppendAllText(part,"!");Reject(()=>Distribution.VerifyAs(part,name,part+".sig"));

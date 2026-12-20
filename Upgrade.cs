@@ -24,7 +24,7 @@ class Upgrade {
             if(!File.Exists(Path.Combine(root,"Frocko.exe")))return 0;
             Check(root);Check(runtime);
             var ver=FileVersionInfo.GetVersionInfo(Path.Combine(root,"Frocko.exe")).FileVersion;
-            if(new Version(ver)>new Version("0.17.0.0"))return 2;
+            if(new Version(ver)>new Version("0.18.0.0"))return 2;
             if(!File.Exists(Path.Combine(runtime,"engine-162.0.1",".ready")))return 3;
             foreach(var p in Process.GetProcessesByName("frocko")){
                 using(p)if(p.MainModule.FileName.StartsWith(root+"\\",StringComparison.OrdinalIgnoreCase))return 4;

@@ -106,6 +106,8 @@ class TestAppearance {
         if(!Customize.Valid("000000342b2a339ce582") || Customize.Valid("000000352b2a339ce582"))throw new Exception("Weather flags");
         var scene=Customize.DynamicScene('3','4',10,true);
         var doc=new System.Xml.XmlDocument();
+        foreach(var month in new[]{1,10,12})doc.LoadXml("<svg>"+Customize.Costume(month)+"</svg>");
+        if(Customize.Costume(10)==Customize.Costume(12))throw new Exception("Seasonal costumes");
         doc.LoadXml("<svg>"+scene+"</svg>");
         if(!scene.Contains("600s")||!scene.Contains("180s")||Customize.DynamicScene('3','4',10,false).Contains("animate"))throw new Exception("Animation");
         if(Appearance.Save(saverSettings+"|1|12") || !Appearance.Save(saverSettings+"|0|11") || !Appearance.Save(saverSettings))throw new Exception("Migration");

@@ -38,7 +38,10 @@ class Scientist : Form {
     static void RecordStartup(bool found){
         if(!startup.IsRunning || launched==0 || (!found && startup.ElapsedMilliseconds<30000))return;
         startup.Stop();
-        if(!audit)Updates.Check(false);
+        if(!audit){
+            Updates.Check(false);
+            nextCheck=Stopwatch.StartNew();
+        }
         var line=DateTime.UtcNow.ToString("yyyy-MM-dd HH:mm:ss")+" UTC | prepare "+prepared+" ms | services "+(launched-prepared)+" ms | "+(found?"tab strip detected":"timeout")+" at "+startup.ElapsedMilliseconds+" ms";
         diagnosis=line;
         try{
@@ -128,7 +131,7 @@ class Scientist : Form {
         if(action.StartsWith("space:")){
             int index;
             if(!int.TryParse(action.Substring(6),out index)||index<0||index>=Power.Current.spaces.Length)return null;
-            Forward(Power.Current.Tabs(index));return "OK";
+            Forward(Power.Current.Tabs(index));if(mode==2 && triggers[1]=='1')React("letsgo","alright");return "OK";
         }
         if(action=="status"){
             var installed=new System.Collections.Generic.Dictionary<string,string>();
@@ -146,7 +149,10 @@ class Scientist : Form {
                 triggers=triggers,people=Privacy.People(),currentProfile=Privacy.Active,nextProfile=Privacy.Next,startupLog=diagnosis,engine=Updates.Engine,@checked=Updates.Checked,app=Updates.App,autoInstall=Updates.Auto,automatic=Updates.Automatic,backup=Recovery.Status,backups=Recovery.Enabled(root),
                 extensions=installed,version=Distribution.Version,engineVersion=Privacy.Engine});
         }
-        if(action=="engine-only")Updates.Check(true,true);
+        if(action=="default-apps"){
+            Process.Start(new ProcessStartInfo("ms-settings:defaultapps"){UseShellExecute=true});
+        }
+        else if(action=="engine-only")Updates.Check(true,true);
         else if(action=="check")Updates.Check(true);
         else if(action=="download")Updates.Download();
         else if(action=="backup-on"||action=="backup-off")Recovery.Toggle(root,action=="backup-on");
@@ -155,7 +161,7 @@ class Scientist : Form {
         else {
             string page=action=="privacy-settings"?"about:preferences#privacy":action=="search-settings"?"about:preferences#search":action=="general-settings"?"about:preferences#general":action=="addons"?"about:addons":action=="import"?"about:preferences#general":
                 action=="support"?"about:support":action=="unloads"?"about:unloads":action=="processes"?"about:processes":null;
-            if(action=="settings"||action=="commands"||action=="files")page=settingsUrl+"#"+action;
+            if(action=="settings"||action=="commands"||action=="files"||action=="tools"||action=="layout")page=settingsUrl+"#"+action;
             if(page==null)return null;
             Process.Start(new ProcessStartInfo(engine,"-profile \""+Path.Combine(root,"profile")+"\" -new-tab "+page){UseShellExecute=false});
         }
@@ -214,7 +220,12 @@ class Scientist : Form {
         }
         var handle=Handle;
     }
+    static Stopwatch nextCheck;
     void Scan(){
+        if(nextCheck!=null && nextCheck.Elapsed>=TimeSpan.FromHours(1)){
+            nextCheck.Restart();
+            Updates.Check(false);
+        }
         if(scanning)return;
         // Only the UI thread owns counts. Zero means the tab count is unknown.
         bool trackTabs=SoundPack.TrackTabs(mode,names.Length,audit);

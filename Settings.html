@@ -183,7 +183,7 @@ select{font:inherit;color:inherit;background:#353c4c;border:1px solid #6c7885;bo
 <p>Shortcuts can reveal frequently visited sites. Recent bookmarks appear when available.</p>
 <h2>Moonlit Pond</h2><div class="row"><label><input type="checkbox" id="motion"> Animate pond</label><label>Weather <select id="weather"><option>Clear</option><option>Rain</option><option>Snow</option><option>Changing weather</option></select></label>
 <label>Light <select id="light"><option>Moonlight</option><option>Daylight</option><option>Sunset</option><option>Local time at startup</option><option>Day and night cycle</option></select></label></div>
-<p>Changing weather cycles through clear skies, rain and snow every three minutes. The day and night cycle lasts ten minutes. Both require animation and use no location data. Reset your personal wallpaper to see the pond.</p><p>Choose your own wallpaper with the pencil on a new tab.</p>
+<p>Changing weather adds a seasonal frog hat and cycles through clear skies, rain and snow every three minutes. The day and night cycle lasts ten minutes. Both require animation and use no location data. Reset your personal wallpaper to see the pond.</p><p>Choose your own wallpaper with the pencil on a new tab.</p>
 </section>
 <section id="privacy" hidden><h2 class="title" tabindex="-1">Privacy</h2>
 
@@ -215,6 +215,9 @@ select{font:inherit;color:inherit;background:#353c4c;border:1px solid #6c7885;bo
 <button id="report">Share hash and open VirusTotal ↗</button> <button id="clearFile">Clear</button></div></div>
 </section>
 <section id="security" hidden><h2 class="title" tabindex="-1">Security & recovery</h2>
+<div class="privacyrow" NATIVE_ONLY><h3>Default browser</h3>
+<p>After installing Frocko, open Windows Default apps and select Frocko for HTTP and HTTPS. Windows controls this choice.</p>
+<button data-tool="default-apps">Open Windows Default apps</button></div>
 <div class="privacyrow"><h3>Updates</h3>
 <div NATIVE_ONLY><label><input type="checkbox" id="autoInstall" disabled> Automatically download signed Frocko updates</label>
 <p>Checks GitHub after startup. Verified setup opens on exit for confirmation. Close all windows first.</p></div>
@@ -222,18 +225,24 @@ select{font:inherit;color:inherit;background:#353c4c;border:1px solid #6c7885;bo
 <h3>Engine update manager</h3>
 <p id="engineDate"></p>
 <p id="engineCheck">Reading status…</p><p id="appCheck"></p>
-<p>Check now contacts Mozilla and GitHub. Native engine updates require a new Frocko build. Verified setup requires confirmation. Automatic downloads are optional.</p>
+<p>Check now contacts Mozilla and GitHub. Native engine updates require a new Frocko build. Verified setup requires confirmation. Optional checks continue while Frocko stays open. New engine builds arrive through Frocko releases.</p>
 <div class="row"><button data-tool="engine-only">Check Mozilla only</button><button data-tool="check">Check now</button><button data-tool="download" id="getUpdate" disabled>Download signed update</button></div></div>
 <div class="privacyrow"><h3>Profile recovery</h3><label><input type="checkbox" id="backups" disabled> Save a daily snapshot at startup</label><p id="snapshot"></p>
 <p>Frocko keeps up to seven Windows-account-encrypted snapshots on this device. Close Frocko, then use Recover Frocko in Start or run Frocko.exe --recover. Sessions and bookmark backups depend on what Firefox saved. Login and cookie databases are excluded. Saved tabs can contain sensitive page and session data. Turning backups off retains previous snapshots.</p>
 <p>After a crash, use History → Restore Previous Session. Ctrl+Shift+T reopens closed tabs.</p></div>
 </section>
 <section id="tools" hidden><h2 class="title" tabindex="-1">Browser tools</h2>
+<div class="privacyrow"><h3>Screenshot editor</h3>
+<p>Choose a saved screenshot. Drag over the preview to cover an area with a solid rectangle. Edits stay local.</p>
+<input type="file" id="shotFile" accept="image/png,image/jpeg,image/webp">
+<p id="shotStatus" role="status"></p>
+<canvas id="shot" hidden style="width:100%;touch-action:none;cursor:crosshair"></canvas>
+<div class="row"><button id="shotUndo" disabled>Undo</button><button id="shotSave" disabled>Save edited PNG</button><button id="shotClear">Clear</button></div></div>
 <div class="privacyrow"><h3>Browser preferences</h3>
 <button data-tool="general-settings">General</button> <button data-tool="search-settings">Search engines</button> <button data-tool="privacy-settings">Site permissions</button></div>
 <div class="privacyrow"><h3>Scientist reactions</h3>
 <label><input id="greet" type="checkbox"> Greeting</label>
-<label><input id="newReaction" type="checkbox"> New tab (extreme mode)</label>
+<label><input id="newReaction" type="checkbox"> New tab or workspace launch (extreme mode)</label>
 <label><input id="screams" type="checkbox"> Random tab-close screams</label>
 <a href="/scientist">Soundboard and volume</a></div>
 <div class="privacyrow"><h3>Profiles</h3><p id="profileInfo"></p>
@@ -247,10 +256,10 @@ select{font:inherit;color:inherit;background:#353c4c;border:1px solid #6c7885;bo
 <ol id="processRows"></ol><small>CPU time is cumulative since each process started.</small></div>
 <div class="privacyrow"><h3>Extensions</h3><div id="inventory"></div>
 <p>Local inventory from the last saved extension state. Use the add-ons manager to review permissions, enable, disable or remove extensions.</p>
-<button data-tool="addons">Manage extensions</button></div>
+<p>For per-site dark mode, enable Dark Reader if installed, then open its toolbar menu on the site and toggle the current domain.</p><button data-tool="addons">Manage extensions</button></div>
 <div class="privacyrow"><h3>Import browser data</h3>
-<p>Open General settings, then choose Import Data. Choose a source and review bookmarks, history and saved passwords before confirming. Available choices depend on the source. Opening settings imports nothing.</p>
-<button data-tool="import">Open import settings</button></div>
+<p>Open General settings, then choose Import Data. Choose a source and select just bookmarks and history if you want to leave passwords behind. Available choices depend on the source. Opening settings imports nothing.</p>
+<button data-tool="import">Import bookmarks or history…</button></div>
 <div class="privacyrow"><h3>Troubleshooting</h3><pre id="diagnosis" style="white-space:pre-wrap"></pre>
 <p>Copy the summary above for support. Review detailed troubleshooting data before sharing it. It can contain personal information.</p>
 <button data-tool="status">Refresh summary</button> <button data-tool="support">Open troubleshooting details</button></div>
@@ -259,7 +268,7 @@ select{font:inherit;color:inherit;background:#353c4c;border:1px solid #6c7885;bo
 <div class="privacyrow" style="background:linear-gradient(125deg,#173b38,#252a37)">
 <img src="FROG_ICON" width="84" height="84" alt=""><h3 style="font-size:28px">Frocko</h3>
 <strong style="font-size:18px;color:#b9f49e">Based on Mozilla Firefox</strong>
-<p>Frocko 0.17.0 · Windows x64 · ENGINE_NAME ENGINE_VERSION</p>
+<p>Frocko 0.18.0 · Windows x64 · ENGINE_NAME ENGINE_VERSION</p>
 <button data-tool="about">Open About &amp; Updates</button></div>
 <div class="privacyrow"><h3>Credits</h3>
 <p>Mozilla and Firefox contributors built the browser and its Gecko engine. Frocko is an independent project that adds its own launcher, themes, settings and power tools.</p><p>ENGINE_HELP</p>
@@ -489,7 +498,7 @@ async function readPower(){
   config.keys.forEach((value,i)=>{
    const label=document.createElement('label');label.textContent='Ctrl + Shift + '+(i+1);
    const select=document.createElement('select');
-   for(const [key,name] of Object.entries({'':'Off',commands:'Commands',settings:'Settings',files:'Check download',addons:'Extensions',unloads:'Tab memory',processes:'Processes'}))select.add(new Option(name,key));
+   for(const [key,name] of Object.entries({'':'Off',commands:'Commands',settings:'Settings',files:'Check download',tools:'Screenshot editor',layout:'Tabs and playback',import:'Import settings',addons:'Extensions',unloads:'Tab memory',processes:'Processes'}))select.add(new Option(name,key));
    select.value=value;label.append(select);$('keyGrid').append(label);
   });
   $('gestures').checked=config.gestures;
@@ -565,10 +574,58 @@ function changed(){
 }
 document.querySelector('main').addEventListener('input',e=>{
  if(e.target.closest('#power'))return;
- if(!['greet','newReaction','screams','people','autoInstall','automatic','backups','pick','query'].includes(e.target.id))changed();
+ if(!['greet','newReaction','screams','people','autoInstall','automatic','backups','pick','query','shotFile'].includes(e.target.id))changed();
 });
 $('themes').addEventListener('click',changed);
 $('feed').addEventListener('click',changed);
 window.addEventListener('hashchange',showPage);
 showPage();
+(()=>{
+ const canvas=$('shot'), ctx=canvas.getContext('2d'), picker=$('shotFile');
+ let image, start, revision=0, boxes=[];
+ function paint(extra){
+   ctx.clearRect(0,0,canvas.width,canvas.height);
+   ctx.drawImage(image,0,0);
+   ctx.fillStyle='#000';
+   for(const [x,y,w,h] of extra?[...boxes,extra]:boxes)ctx.fillRect(x,y,w,h);
+   $('shotUndo').disabled=!boxes.length;
+ }
+ function clear(){
+   revision++; image?.close(); image=start=null; boxes=[];
+   canvas.width=canvas.height=1; canvas.hidden=true;
+   $('shotUndo').disabled=$('shotSave').disabled=true;
+   $('shotStatus').textContent='';picker.value='';
+ }
+ $('shotClear').onclick=clear;
+ picker.onchange=async()=>{
+   const file=picker.files[0]; clear(); const rev=revision;
+   if(!file)return;
+   try{
+     if(file.size>24*1024*1024 || !['image/png','image/jpeg','image/webp'].includes(file.type))throw Error();
+     const bitmap=await createImageBitmap(file);
+     if(rev!==revision){bitmap.close();return}
+     if(bitmap.width*bitmap.height>16000000){bitmap.close();throw Error()}
+     image=bitmap;canvas.width=image.width;canvas.height=image.height;
+     canvas.hidden=false;$('shotSave').disabled=false;paint();
+   }catch{if(rev===revision)$('shotStatus').textContent='Choose a readable PNG, JPEG or WebP up to 24 MiB and 16 megapixels.'}
+ };
+ function point(e){
+   const r=canvas.getBoundingClientRect();
+   return [Math.round((e.clientX-r.left)*canvas.width/r.width),Math.round((e.clientY-r.top)*canvas.height/r.height)];
+ }
+ function rect(e){const [x,y]=point(e);return [...start,x-start[0],y-start[1]]}
+ canvas.onpointerdown=e=>{if(e.isPrimary && e.button===0){canvas.setPointerCapture(e.pointerId);start=point(e)}};
+ canvas.onpointermove=e=>{if(start && e.isPrimary)paint(rect(e))};
+ canvas.onpointerup=e=>{if(start && e.isPrimary){const b=rect(e);if(b[2] && b[3])boxes.push(b);start=null;paint()}};
+ canvas.onlostpointercapture=()=>{if(start){start=null;paint()}};
+ $('shotUndo').onclick=()=>{boxes.pop();paint()};
+ $('shotSave').onclick=()=>{
+   const rev=revision;
+   canvas.toBlob(blob=>{
+     if(!blob || rev!==revision)return;
+     const a=document.createElement('a');a.download='Frocko-edited.png';a.href=URL.createObjectURL(blob);
+     a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000);
+   },'image/png');
+ };
+})();
 </script></html>

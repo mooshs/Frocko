@@ -3,7 +3,7 @@
   function eligible(tab, now, delay) {
     return tab.isConnected && !tab.selected && !tab.multiselected && !tab.pinned &&
       !tab.closing && !tab.hidden && !tab.undiscardable && !tab.pictureinpicture &&
-      !tab.soundPlaying && !tab.muted && !tab.splitView && !tab.closest("tab-split-view-wrapper") &&
+      !tab.soundPlaying && !tab.muted && !tab.splitview && !tab.splitView && !tab.closest("tab-split-view-wrapper") &&
       !["pending","busy","sharing","soundplaying","activemedia-blocked","pictureinpicture"].some(a => tab.hasAttribute(a)) &&
       tab.lastAccessed > 0 && now-tab.lastAccessed >= delay &&
       tab.linkedBrowser.isConnected && tab.linkedBrowser.isRemoteBrowser && web(tab);

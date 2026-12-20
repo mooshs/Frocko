@@ -1,4 +1,4 @@
-# Frocko 0.17.0 | Windows x64
+# Frocko 0.18.0 preview | Windows x64
 
 **[Download stable Frocko 0.17.0 for Windows x64](https://github.com/mooshs/Frocko/releases/download/v0.17.0/Frocko-Setup-0.17.0-x64.exe)** · [Release notes and checksums](https://github.com/mooshs/Frocko/releases/tag/v0.17.0)
 
@@ -20,6 +20,14 @@ Frocko began as Froggo Gecko, a Windows browser project built around a separate 
 **mooshs** created Frocko, directed its design and tested it on Windows. **ChatGPT (OpenAI Codex)** contributed implementation, debugging, automated tests and documentation. Thanks to Mozilla and the Firefox contributors for the browser underneath, and to the independent extension developers. Frocko is an independent project.
 
 Double-click **Frocko.exe**. Keep the executable, frog.ico, assets, configuration and private runtime together. The executable is unsigned. Keep SmartScreen enabled.
+
+## 0.18.0 — Everyday Update (local preview)
+
+- Opt-in update checks continue across UTC days in long-running sessions. Native engine fixes still require a reviewed Frocko rebuild and user-confirmed installer. Windows Default apps opens on request. The installer registers HTTP and HTTPS.
+- In Desk, collapse other groups, expand groups, reopen a closed tab or split two selected tabs. Enable split view first. Sleeping and workspace changes skip split tabs.
+- Recovery skips empty and oversized session files. Browser tools can cover regions of a saved screenshot and save a flattened PNG. New shortcut destinations include Browser tools, tab settings and import settings.
+- Changing weather adds a seasonal frog accessory. Extreme mode can react to a saved workspace launch with the new-tab reaction enabled.
+- Import uses the native wizard. Per-site dark mode currently uses optional Dark Reader.
 
 ## 0.17.0 — Polish Update
 

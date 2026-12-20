@@ -7,7 +7,7 @@ function tab(id=0,url="https://example.org/"){
 const allowed=t=>eligible(t,300001,300000);
 assert(allowed(tab()));
 assert(!eligible(tab(),300000,300000));
-for(const key of ["selected","multiselected","closing","pinned","undiscardable","pictureinpicture","muted","soundPlaying","hidden","splitView"])
+for(const key of ["selected","multiselected","closing","pinned","undiscardable","pictureinpicture","muted","soundPlaying","hidden","splitview","splitView"])
  assert(!allowed({...tab(),[key]:true}),key);
 for(const a of ["pending","busy","sharing","pictureinpicture","soundplaying"])
  assert(!allowed({...tab(),hasAttribute:n=>n===a}),a);

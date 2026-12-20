@@ -44,7 +44,7 @@ public class Power {
             if(space.urls.Sum(s=>s.Length)>24000)throw new InvalidDataException();
         }
         foreach(var key in p.keys){
-            if(!new[]{"","commands","settings","unloads","processes","addons","files"}.Contains(key))
+            if(!new[]{"","commands","settings","unloads","processes","addons","files","import","tools","layout"}.Contains(key))
                 throw new InvalidDataException();
         }
         p.allow=p.allow.Select(s=>Url(s,true)).ToArray();

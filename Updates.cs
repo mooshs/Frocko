@@ -79,7 +79,7 @@ static class Updates {
     internal static bool Auto {get{return Privacy.Native && File.Exists(opt);}}
     internal static void SetAuto(bool value){
         if(value && Privacy.Native){if(!File.Exists(opt))using(File.Open(opt,FileMode.CreateNew)){}}
-        else if(File.Exists(opt))File.Delete(opt);
+        else if(File.Exists(opt)){File.Delete(opt);ready=null;}
     }
     static volatile string ready;
     internal static void Finish(){
@@ -90,14 +90,18 @@ static class Updates {
             System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(path){UseShellExecute=true});
         }
     }
+    internal static bool Due(bool enabled,bool staged,DateTime last,DateTime now){
+        return enabled && !staged && (last.Date!=now.Date || last>now);
+    }
     internal static void Check(bool manual,bool engineOnly=false){
+        if(!manual && ready!=null)return;
         string cache=Path.Combine(root,"engine-check.txt");
         bool auto=!manual && Auto;
         if(!manual && !Automatic && !auto){Engine="Automatic checks off";return;}
         if(Interlocked.CompareExchange(ref active,1,0)!=0)return;
         ThreadPool.QueueUserWorkItem(delegate{
             try{
-                if(auto && File.GetLastWriteTimeUtc(opt).Date==DateTime.UtcNow.Date && new FileInfo(opt).Length>0)auto=false;
+                if(auto && new FileInfo(opt).Length>0)auto=Due(auto,ready!=null,File.GetLastWriteTimeUtc(opt),DateTime.UtcNow);
                 if(manual || Automatic){
                 if(!manual && File.Exists(cache) && File.GetLastWriteTimeUtc(cache).Date==DateTime.UtcNow.Date &&
                    new FileInfo(cache).Length<100){
