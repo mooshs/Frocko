@@ -8,7 +8,6 @@ nav{gap:3vw;height:80px;font-size:15px;font-weight:600}
 nav a,.choices a,.download{text-decoration:none}
 .brand{margin-right:auto;gap:8px;font-size:26px;letter-spacing:-1px}
 .hero{background:linear-gradient(90deg,#071923 2%,#081924de 30%,transparent 75%),linear-gradient(transparent 89%,#091921),url(Moonlit-Pond.svg) center bottom/cover;padding:clamp(65px,8vw,125px) 0}
-.tag{color:#b6f39a;text-transform:uppercase;font:bold 13px monospace;letter-spacing:2px}
 h1,h2{line-height:1.05;letter-spacing:-.055em;margin:22px 0}
 h1{font-size:clamp(45px,7vw,100px)}
 em{font:italic 1.07em Georgia,serif;color:#b6f39a}
